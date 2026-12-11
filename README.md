@@ -1,1 +1,17 @@
-# tableau-TBI
+# Tableau TBI
+
+Outil de classe plein écran pour tableau ou vidéoprojecteur interactif (cycle 3) : diaporama du jour en PDF, annotations, minuteur, tirage au sort, groupes, numération, fractions, géométrie, cartes, quiz par équipes, jeux…
+
+## Utiliser l'outil
+- **Sans rien installer** (Chrome ou Edge, tout ordinateur) : https://juannieve-hub.github.io/tableau-tbi/
+- **Application Windows** (plein écran sur le TBI, fonctionne hors ligne, mise à jour automatique) : téléchargez [Installer Tableau TBI.bat](https://juannieve-hub.github.io/tableau-tbi/app/Installer%20Tableau%20TBI.bat) puis double-cliquez dessus. Aucun droit administrateur n'est nécessaire. Si Windows affiche un avertissement : « Informations complémentaires » › « Exécuter quand même ».
+
+## Premiers pas
+- **Réglages › Importer la classe** : collez la liste des prénoms depuis un tableur. Elle reste sur votre ordinateur.
+- **Diaporamas** : enregistrez vos présentations en PDF dans `Documents\Tableau TBI\Slides`. Le fichier dont le nom contient la date du jour (ex. « Lundi 4 janvier 2027.pdf ») s'ouvre tout seul.
+- **Application** : l'icône près de l'horloge Windows permet de choisir l'écran du TBI et le lancement au démarrage de Windows.
+
+Les données de votre classe (prénoms, annotations, captures) ne quittent jamais votre ordinateur.
+
+## Crédits
+Pictogrammes [Lucide](https://lucide.dev) (ISC) · [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · police Atkinson Hyperlegible Next (OFL) · fonds de carte Natural Earth (domaine public) · peintures : National Gallery of Art (CC0) et musée du Louvre (usage pédagogique, crédits et liens conservés).

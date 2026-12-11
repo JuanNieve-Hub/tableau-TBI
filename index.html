@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau TBI</title>
+<link rel="stylesheet" href="code/polices.css"><link rel="stylesheet" href="code/icones.css"><link rel="stylesheet" href="code/tbi.css">
+<script src="pdfjs/pdf.min.js"></script><script src="pdfjs/pdf.worker.min.js"></script>
+</head><body>
+<div id="board" class="bg-blanc"></div>
+<div id="slides"><div style="position:relative"><canvas id="sc"></canvas><div id="slinks"></div></div><div id="swarn"></div><div id="smsg"></div></div>
+<div id="sbar"><button id="sPrev" title="Diapo précédente (←)"><span class=ic-chevron-left></span></button><span id="spg">–</span><button id="sNext" title="Diapo suivante (→)"><span class=ic-chevron-right></span></button><select id="sList"></select><button id="sRef" title="Actualiser le diaporama"><span class=ic-refresh-cw></span></button><button id="sDir" title="Choisir le dossier Slides"><span class=ic-folder-open></span></button><button id="sBack" title="Fermer ce PDF et revenir au diaporama"><span class=ic-file-x></span></button><button id="sFile" title="Ouvrir un PDF"><span class=ic-file-text></span></button><input type="file" id="sInput" accept="application/pdf" hidden></div>
+<canvas id="ink"></canvas><div id="ecur" style="position:fixed;z-index:950;pointer-events:none;border:2px dashed #c62828;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 1px #fff;display:none;transform:translate(-50%,-50%)"></div>
+<div id="wins"></div><div id="mtray"></div><script>new MutationObserver(m=>m.forEach(x=>x.removedNodes.forEach(n=>n._chip&&n._chip.remove()))).observe(document.getElementById("wins"),{childList:true})</script>
+<div id="menu"></div>
+<div id="drawbar"></div>
+<div id="rail"><button class="mini" title="Replier / déplier"><span class=ic-minus></span></button><div class="rdslot"></div>
+ <div class="grp"><button data-m="cl" data-lb="Outils" title="Outils de classe (minuteur, tirage, groupes…)"><span class=ic-wrench></span></button><button data-m="fr" data-lb="Français" title="Français"><span class=ic-book-open></span></button><button data-m="ma" data-lb="Maths" title="Maths"><span class=ic-calculator></span></button><button data-m="jx" data-lb="Jeux" title="Jeux (sudoku, labyrinthe, morpion, puissance 4…)"><span class=ic-gamepad-2></span></button><button data-m="ln" data-lb="Liens" title="Raccourcis"><span class=ic-link></span></button></div>
+ <div class="grp"><button data-m="fond" title="Fond du tableau (blanc, Seyes, quadrillage…)"><span class=ic-notebook></span></button><button data-p="bDiapo" class="rdia" title="Diaporama / tableau (D)"><span class=ic-monitor-play></span></button><button class="rset" data-lb="Réglages" title="Réglages"><span class=ic-settings></span></button></div>
+</div>
+<div id="rnav"><span class="rn"><button data-p="sPrev" title="Diapo précédente"><span class=ic-chevron-left></span></button><span class="rpg">–</span><button data-p="sNext" title="Diapo suivante"><span class=ic-chevron-right></span></button><button data-p="sRef" title="Actualiser"><span class=ic-refresh-cw></span></button><button data-p="sBack" class="sbk" title="Fermer ce PDF et revenir au diaporama"><span class=ic-file-x></span></button><i class="sep"></i></span><span class="zbx"><button data-z="-1" title="Dézoomer"><span class=ic-zoom-out></span></button><button data-z="0" class="zpc" title="Taille normale">100%</button><button data-z="1" title="Zoomer"><span class=ic-zoom-in></span></button><i class="sep"></i></span><span class="ibx"><button data-i="h" title="Main : déplacer le tableau"><span class=ic-hand></span></button><button data-i="-" title="Dézoomer le tableau"><span class=ic-zoom-out></span></button><button data-i="0" class="zpc ipc" title="Taille normale">100%</button><button data-i="+" title="Zoomer le tableau"><span class=ic-zoom-in></span></button><button data-i="c" title="Recentrer (revenir au départ)"><span class=ic-house></span></button><button data-i="a" title="Tout voir"><span class=ic-scan-eye></span></button><i class="sep"></i></span><button data-kb="1" title="Clavier virtuel"><span class=ic-keyboard></span></button><button data-cap="1" title="Capturer l'écran"><span class=ic-camera></span></button><button data-p="bCap" title="Galerie des captures"><span class=ic-images></span></button><button data-p="bFull" title="Plein écran"><span class=ic-maximize></span></button></div>
+<div id="rsetp"><button class="xcl" title="Fermer"><span class=ic-x></span></button><div class="rlab rl1">Diaporama</div><select id="rList" title="Choisir un diaporama"></select><div class="rnone">Aucun dossier Slides choisi</div><button data-p="sDir"><span class=ic-folder-open></span> Dossier Slides</button><button data-p="sFile"><span class=ic-file-text></span> Ouvrir un PDF</button><button data-p="bClose"><span class=ic-brush-cleaning></span> Fermer les fenêtres</button><div class="rlab">Réglages de l'outil</div><button id="rExp" title="Enregistrer tous les réglages dans un fichier"><span class=ic-download></span> Exporter</button><button id="rImp" title="Reprendre les réglages d'un fichier"><span class=ic-upload></span> Importer</button><div class="rlab">Opacité des barres <b id="rbopv"></b></div><input type="range" id="rbop" min="20" max="100" step="5" title="Opacité des barres"><div class="rlab">Hauteur des boutons <b id="rbhv"></b></div><input type="range" id="rbh" min="38" max="70" step="2" title="Hauteur des boutons"></div>
+<div id="dock">
+ <button id="bPos" title="Déplacer la barre (bas / droite / gauche)" data-ab="Barre"><i><span class=ic-pin></span></i></button>
+ <button id="bDiapo" title="Basculer diaporama / tableau (touche D)" data-ab="Diapo"><i><span class=ic-monitor-play></span></i><span class="lb"> Diapo</span></button>
+ <button class="d-cl" data-m="cl" data-ab="Outils"><i><span class=ic-wrench></span></i><span class="lb"> Outils</span></button>
+ <button class="d-fr" data-m="fr" data-ab="Français"><i><span class=ic-book-open></span></i><span class="lb"> Français</span></button>
+ <button class="d-ma" data-m="ma" data-ab="Maths"><i><span class=ic-calculator></span></i><span class="lb"> Maths</span></button>
+ <button data-m="ln" data-ab="Liens"><i><span class=ic-link></span></i><span class="lb"> Liens</span></button>
+ <button data-tool2="captures" id="bCap" data-ab="Capture"><i><span class=ic-camera></span></i><span class="lb"> Capture</span></button>
+ <button data-m="fond" data-ab="Fond"><i><span class=ic-image></span></i><span class="lb"> Fond</span></button>
+ <button id="bDraw" data-ab="Stylo"><i><span class=ic-pencil></span></i><span class="lb"> Stylo</span></button>
+ <button id="bClose" title="Fermer toutes les fenêtres" data-ab="Fermer"><i><span class=ic-brush-cleaning></span></i></button>
+ <button id="bFull" data-ab="Écran"><i><span class=ic-maximize></span></i><span class="lb"> Écran</span></button>
+</div>
+<script src="code/donnees/cartes-fonds.js"></script>
+<script src="code/donnees/musee-data.js"></script>
+<script src="code/donnees/louvre-data.js"></script>
+<script src="code/donnees/cartes-data.js"></script>
+<script src="code/donnees/cartes-plus.js"></script>
+<script src="code/donnees/quiz-data.js"></script>
+<script src="code/donnees/fonds.js"></script><script src="code/donnees/avent.js"></script><script src="code/app-pont.js"></script><script src="code/tbi.js"></script></body></html>
