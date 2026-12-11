@@ -1,5 +1,5 @@
 # Installe ou met a jour l'application Tableau TBI (utilisateur courant, sans droits administrateur).
-param([string]$Base = 'https://juannieve-hub.github.io/tableau-tbi/')
+param([string]$Base = 'https://juannieve-hub.github.io/tableau-TBI/')
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
