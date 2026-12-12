@@ -1911,8 +1911,54 @@ addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[
 /* 02-12 : clic droit (bouton du stylet) = bascule stylo ↔ gomme (03-12) ; l'appui long au doigt ne bascule pas */
 {let rT=0;const sw=()=>{const n=performance.now();if(n-rT<600)return;rT=n;const on=cv.classList.contains('on');if(on&&pen.m=='er'){pen.m=sw.pm&&sw.pm!='er'?sw.pm:'plume';toggleDraw(true);toast('Stylo')}else{sw.pm=on?pen.m:'plume';pen.m='er';toggleDraw(true);toast('Gomme')}};
  const txt=e=>e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]');
- addEventListener('pointerdown',e=>{if(e.button!==2||e.pointerType==='touch'||txt(e))return;e.preventDefault();e.stopPropagation();sw()},true);
- addEventListener('contextmenu',e=>{if(txt(e))return;const t=e.pointerType==='touch'||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents);if(!t)sw()},true)}
+ /* 12-12 : clic droit bref = bascule (inchangé) ; clic droit maintenu = roue de raccourcis autour du pointeur */
+ let rD=0,rTm=0,rX=0,rY=0;const W={el:null,on:0,hv:null,sub:null,cx:0,cy:0,it:[],btn:0};
+ const clk=q=>{const b=typeof q=='string'?$(q,db):q;if(b)b.click()};
+ const items=()=>{const L=[
+  {k:'click',i:'mouse-pointer-2',t:'Clic',f:()=>clk('[data-mo="click"]')},
+  {k:'plume',i:'pen-tool',t:'Stylo',f:()=>clk('[data-mo="plume"]')},
+  {k:'hl',i:'highlighter',t:'Surligneur',f:()=>clk('[data-mo="hl"]'),s:HL.map(h=>({c:h.replace(/,\.\d+\)/,',.85)'),t:'Surligneur',f:()=>clk($(`.pal [data-h="${h}"]`,db))}))},
+  {k:'col',i:'palette',t:'Couleur',s:PEN.map(c=>({c,t:'Couleur',f:()=>clk($(`.pal [data-c="${c}"]`,db))}))},
+  {k:'line',i:'slash',t:'Trait droit',f:()=>clk('[data-mo="line"]')},
+  {k:'shp',i:'shapes',t:'Formes',s:[['circ','circle','Cercle'],['tri','triangle','Triangle'],['rect','rectangle-horizontal','Rectangle']].map(([m,i,t])=>({i,t,f:()=>clk(`.shp [data-mo="${m}"]`)}))},
+  {k:'geo',i:'drafting-compass',t:'Géométrie',s:[['r','ruler','Règle'],['e','triangle-right','Équerre'],['c','drafting-compass','Compas'],['k','layers','Calque']].map(([g,i,t])=>({i,t,f:()=>clk(`[data-g="${g}"]`)}))},
+  {k:'w',i:'circle-dot',t:'Épaisseur',s:[[3,'fin',8],[6,'moyen',14],[12,'épais',22]].map(([w,t,d])=>({d,t:'Trait '+t,f:()=>clk(`[data-w="${w}"]`)}))},
+  {k:'er',i:'eraser',t:'Gomme',f:()=>clk('[data-mo="er"]')},
+  {k:'undo',i:'undo-2',t:'Annuler',f:()=>clk('[data-x="undo"]')}];
+  if(window._infA&&window._infA()&&$('#rnav [data-i="h"]'))L.splice(1,0,{k:'hand',i:'hand',t:'Main',f:()=>{const b=$('#rnav [data-i="h"]');if(!b.classList.contains('on'))b.click()}});
+  return L};
+ const R1=120,R2=200,A=k=>-Math.PI/2+k;
+ const close=()=>{if(W.el)W.el.remove();W.el=null;W.on=0;W.hv=null;W.sub=null};
+ const cur=()=>{const on=cv.classList.contains('on');return on?(SHI[pen.m]?'shp':pen.m):'click'};
+ function open(x,y){close();const L=W.it=items(),n=L.length,m=Math.max(R2+40,0);
+  W.cx=Math.min(innerWidth-m,Math.max(m,x));W.cy=Math.min(innerHeight-m,Math.max(m,y));
+  const el=W.el=document.createElement('div');el.id='rwhl';el.style.left=W.cx+'px';el.style.top=W.cy+'px';
+  const c=cur();el.innerHTML='<div class=rwd></div><div class=rwc></div>'+L.map((o,j)=>{const a=A(j*2*Math.PI/n);o.a=a;return`<div class="rwi${o.k==c?' rwcur':''}${o.s?' rwsb':''}" data-j=${j} style="left:${Math.cos(a)*R1}px;top:${Math.sin(a)*R1}px"><span class=ic-${o.i}></span></div>`}).join('')+'<div class=rws></div>';
+  if(cv.classList.contains('on'))$('.rwi[data-j="'+L.findIndex(o=>o.k=='col')+'"] span',el).style.cssText+=';background:'+(pen.m=='hl'?(pen.h||HL[0]).replace(/,\.\d+\)/,',.9)'):pen.c);
+  document.body.appendChild(el);W.on=1;hov(null);requestAnimationFrame(()=>el.classList.add('vis'))}
+ function showSub(j){if(W.sub===j)return;W.sub=j;const o=W.it[j],S=$('.rws',W.el);if(!o||!o.s){S.innerHTML='';return}
+  const m=o.s.length,da=.28;o.s.forEach((q,i)=>q.a=o.a+(i-(m-1)/2)*da);o.da=da;
+  S.innerHTML=o.s.map((q,i)=>`<div class=rwo data-i=${i} style="left:${Math.cos(q.a)*R2}px;top:${Math.sin(q.a)*R2}px">${q.i?`<span class=ic-${q.i}></span>`:q.c?`<b style="background:${q.c}"></b>`:`<b style="width:${q.d}px;height:${q.d}px;background:currentColor"></b>`}</div>`).join('')}
+ const dA=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d)};
+ function pick(x,y){const dx=x-W.cx,dy=y-W.cy,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(r<42)return null;
+  if(W.sub!=null&&r>R1-6){const o=W.it[W.sub];if(o&&o.s){let b=-1,bd=9;o.s.forEach((q,i)=>{const d=dA(a,q.a);if(d<bd){bd=d;b=i}});if(bd<=o.da/2+.12&&r<R2+60)return r>R1+34?{j:W.sub,i:b}:{j:W.sub}}}
+  if(r>R1+60&&W.sub==null)return null;let b=0,bd=9;W.it.forEach((o,j)=>{const d=dA(a,o.a);if(d<bd){bd=d;b=j}});return r>R2+70?null:{j:b}}
+ function hov(p){if(!W.el)return;W.hv=p;$$('.rwi',W.el).forEach(e=>e.classList.toggle('hv',!!p&&+e.dataset.j==p.j&&p.i==null));
+  if(p&&W.it[p.j].s)showSub(p.j);else if(!p||!W.it[p.j].s)showSub(null);
+  $$('.rwo',W.el).forEach(e=>e.classList.toggle('hv',!!p&&p.i!=null&&+e.dataset.i==p.i));
+  const o=p&&W.it[p.j],q=p&&p.i!=null&&o.s?o.s[p.i]:null;$('.rwc',W.el).textContent=q?q.t:o?o.t:''}
+ function go(p){if(!p)return false;const o=W.it[p.j];if(p.i!=null&&o.s){close();o.s[p.i].f();return true}if(o.f){close();o.f();return true}return false}
+ addEventListener('pointerdown',e=>{if(W.on&&e.button!==2){if(txt(e))return;e.preventDefault();e.stopPropagation();const p=pick(e.clientX,e.clientY);hov(p);if(!go(p)&&(!p))close();return}
+  if(e.button!==2||e.pointerType==='touch'||txt(e))return;e.preventDefault();e.stopPropagation();rD=performance.now();rX=e.clientX;rY=e.clientY;W.btn=1;clearTimeout(rTm);
+  if(W.on){close();W.btn=0;return}
+  rTm=setTimeout(()=>{if(W.btn){open(rX,rY);rT=performance.now()}},300)},true);
+ addEventListener('pointermove',e=>{if(!W.on)return;hov(pick(e.clientX,e.clientY));if(e.buttons)e.stopPropagation()},true);
+ addEventListener('pointerup',e=>{if(e.button===2&&W.btn){W.btn=0;clearTimeout(rTm);e.preventDefault();e.stopPropagation();if(W.on){const p=pick(e.clientX,e.clientY);go(p)}else if(!txt(e))sw();return}
+  if(W.on&&e.button!==2){e.preventDefault();e.stopPropagation()}},true);
+ addEventListener('click',e=>{if(W.on||e.target.closest&&e.target.closest('#rwhl')){e.stopPropagation()}},true);
+ addEventListener('keydown',e=>{if(W.on&&e.key=='Escape'){close();e.stopImmediatePropagation()}},true);
+ addEventListener('blur',()=>{W.btn=0;clearTimeout(rTm)});
+ addEventListener('contextmenu',e=>{if(txt(e))return;e.preventDefault();if(performance.now()-rD<4000)return;const t=e.pointerType==='touch'||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents);if(!t)sw()},true)}
 /* écran toujours allumé */
 {let wl=null;const req=async()=>{try{if(document.visibilityState=='visible'&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};req();document.addEventListener('visibilitychange',req);addEventListener('pointerdown',req,{passive:true})}
 {const nv=$('#rnav'),rl=$('#rail'),B=document.body;B.style.setProperty('--nw','0px');

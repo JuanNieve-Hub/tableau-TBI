@@ -1191,3 +1191,19 @@ body.hsm #rail#rail#rail#rail .rb2:not(.vv) button .lb,body.hsm #rail#rail#rail#
 .nvx{position:absolute;inset:0;background:#f4f6f9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;color:#1d2433;font-size:1.1em}
 .nvx[hidden]{display:none}
 .nvx>.ic-shield-check{font-size:3em;color:#b88518}
+
+/* 12-12 : roue de raccourcis (clic droit maintenu) */
+#rwhl{position:fixed;width:0;height:0;z-index:99990;pointer-events:none;font-family:Hyperlegible,system-ui,sans-serif}
+#rwhl>*{position:absolute;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .14s ease-out,opacity .14s}
+#rwhl.vis>*{transform:translate(-50%,-50%) scale(1);opacity:1}
+#rwhl .rwd{left:0;top:0;width:332px;height:332px;border-radius:50%;background:rgba(28,31,36,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14)}
+#rwhl .rwc{left:0;top:0;width:76px;height:76px;border-radius:50%;background:rgba(20,22,26,.85);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:4px;box-sizing:border-box;border:1px solid rgba(255,255,255,.18)}
+#rwhl .rwi,#rwhl .rwo{width:58px;height:58px;border-radius:50%;background:#343942;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3);border:2px solid transparent;box-sizing:border-box}
+#rwhl .rwi span,#rwhl .rwo span{width:26px;height:26px}
+#rwhl .rwi.rwsb::after{content:'';position:absolute;right:5px;top:50%;width:0;height:0;border:4px solid transparent;border-left-color:rgba(255,255,255,.6);transform:translateY(-50%)}
+#rwhl .rwi.rwcur{border-color:#b88518}
+#rwhl .rwi.hv,#rwhl .rwo.hv{background:#b88518;transform:translate(-50%,-50%) scale(1.14)}
+#rwhl .rws{left:0;top:0;width:0;height:0;opacity:1;transform:none}
+#rwhl .rwo{position:absolute;width:48px;height:48px;opacity:1;transform:translate(-50%,-50%);animation:rwIn .12s ease-out}
+#rwhl .rwo b{display:block;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+@keyframes rwIn{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
