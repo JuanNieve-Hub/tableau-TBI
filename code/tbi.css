@@ -1207,3 +1207,9 @@ body.hsm #rail#rail#rail#rail .rb2:not(.vv) button .lb,body.hsm #rail#rail#rail#
 #rwhl .rwo{position:absolute;width:48px;height:48px;opacity:1;transform:translate(-50%,-50%);animation:rwIn .12s ease-out}
 #rwhl .rwo b{display:block;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
 @keyframes rwIn{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
+/* 12-12 : barres du bas proportionnelles à l'écran : largeurs liées à --bh (hauteur effective calculée par lay) */
+html body.dk-h #rail#rail#rail#rail:not(.vv) button:not(.bmin),html body.dk-h #rail#rail#rail#rail .rb2:not(.vv) button:not(.bmin),html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button:not(.bmin){width:calc(var(--bh) * .82)!important;min-width:0!important;max-width:none!important;padding-left:0!important;padding-right:0!important}
+html body.dk-h #rail#rail#rail#rail:not(.vv) button[data-lb],html body.dk-h #rail#rail#rail#rail .rb2:not(.vv) button[data-lb],html body.dk-h #rail#rail#rail#rail:not(.vv) button.rdia,html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button[data-lb]{width:calc(var(--bh) * 1.02)!important}
+html body.dk-h #rail#rail#rail#rail:not(.vv) [data-lb]::after,html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) [data-lb]::after{font-size:calc(var(--bh) * .2)!important;letter-spacing:-.2px}
+html body.dk-h #rail#rail#rail#rail:not(.vv) #drawbar .dg3 button{width:calc(var(--bh) * .5)!important}
+html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button.zpc{width:calc(var(--bh) * 1.05)!important;font-size:calc(var(--bh) * .28)!important;letter-spacing:-.3px}
