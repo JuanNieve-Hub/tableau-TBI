@@ -98,7 +98,7 @@ T('chrono',{t:'Chronomètre',i:'<span class=ic-timer></span>',c:'cl',w:460,h:330
  $('.rs',b).onclick=()=>{clearInterval(iv);iv=null;acc=0;disp.textContent=f(0);go.innerHTML='<span class=ic-play></span> Démarrer';$('.tours',b).innerHTML=''};w._clean=()=>clearInterval(iv);w._mini={txt:()=>f(now()),on:()=>!!iv,tog:()=>go.click()}}});
 
 const DEF_ELEVES=[].join('\n');
-const elTxt=()=>{const v=store.get('eleves','');return!v||/^Élève 1\n/.test(v)?DEF_ELEVES:v};
+const elTxt=()=>{const v=store.get('eleves','');return!v||/^Élève 1\n/.test(v)?([].concat((store.get('perso',null)||{}).eleves||[]).join('\n')||DEF_ELEVES):v};
 const eleves=()=>elTxt().split('\n').map(s=>s.trim()).filter(Boolean);
 const today=()=>new Date().toLocaleDateString('sv');
 const absToday=()=>{const a=store.get('abs',null);return a&&a.d==today()?a.l:[]};
@@ -848,7 +848,7 @@ T('solides',{t:'Solides 3D',i:'<span class=ic-box></span>',c:'ge',w:900,h:640,in
 /* ---------- raccourcis web ---------- */
 const DEF_LIENS=[{t:'Dictées HDA Autour du monde',i:'palette',u:'https://view.genially.com/64df6bfc9408f4001996683f'},{t:'Rituel musique P2 (écoute)',i:'music',u:'https://view.genially.com/6a3e3e2ec8330cdbdeef8926'}];
 {const L=store.get('liens',null);if(L&&!store.get('lienDev',false)&&!L.some(l=>/devoirs-cm2-jaures/.test(l.u))){L.push(DEF_LIENS[2]);store.set('liens',L)}store.set('lienDev',true)}
-const liens=()=>store.get('liens',DEF_LIENS);
+const liens=()=>store.get('liens',(store.get('perso',null)||{}).liens||DEF_LIENS);
 const embed=u=>{const sp=u.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);if(sp)return 'https://open.spotify.com/embed/'+sp[1]+'/'+sp[2]+'?utm_source=generator&theme=0';const y=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);if(y)return 'https://www.youtube.com/embed/'+y[1]+'?rel=0&enablejsapi=1';const v=u.match(/^https?:\/\/(?:www\.)?vimeo\.com\/(\d+)/);return v?'https://player.vimeo.com/video/'+v[1]:u};
 T('web',{t:'Page web',i:'<span class=ic-globe></span>',c:'cl',w:1200,h:720,init(b,w,l){l=l||liens()[0];b.style.cssText='display:flex;flex-direction:column;padding:0';
  b.innerHTML=`<div class="row" style="padding:.2em .5em;font-size:.7em;margin:0"><a target="_blank" rel="noopener"><span class=ic-external-link></span> Ouvrir dans un onglet si la page reste blanche</a></div><iframe style="flex:1;border:0;width:100%" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>`;
@@ -1393,6 +1393,8 @@ T('p4x',{t:'Puissance 4 ×',i:'<span class=ic-circle-x></span>',c:'jx',w:860,h:8
 
 /* 03-12 : fonds illustrés (SVG intégrés) */
 const FD2=window.__TBI.FD2,FD2L={"c": [], "p": [["desert", "<span class=ic-mountain></span> Désert"], ["cactus", "<span class=ic-tree-palm></span> Cactus"], ["champ", "<span class=ic-wheat></span> Champ"]]};
+/* 12-12 : fonds perso (Perso.json) */
+{const P=store.get('perso',null);if(P&&P.fd)for(const k in P.fd){const v=P.fd[k];if(!v||!v.f)continue;FD2[k]=v.f;const L=FD2L[v.l||'c'];if(L&&!L.some(x=>x[0]==k))L.push([k,v.t||k])}}
 const applyBg=k=>{setTimeout(mmBtn);const bd=$('#board');bd.removeAttribute('style');const F=fdGet(k);if(F){bd.className='bg-img';bd.style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(F[0])+'")';bd.style.backgroundSize=F[1]}else bd.className='bg-'+k};
 menu.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.classList.contains('xcl')){menu.classList.remove('open');curM=null;return}if(t.dataset.sub!=null){const sm=t.dataset.sm||'ma';store.set('sub'+sm,+t.dataset.sub);curM=null;showMenu(sm);return}if(t.dataset.ln){const l=liens()[t.dataset.ln];openTool('web',l);menu.classList.remove('open');curM=null;return}if(t.dataset.tool){openTool(t.dataset.tool);menu.classList.remove('open');curM=null}if(t.dataset.bg){const k=t.dataset.bg;if(k=='mmsol')mmSet(null);else if(/^mm\d+$/.test(k))mmSet(+k.slice(2));else{applyBg(k);store.set('bg',k);window._infBg&&window._infBg()}}});
 $('#dock').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m)showMenu(m)});
@@ -2460,4 +2462,11 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.hidden=true;document.body.appendChild(inp);
  $('#rImp').onclick=e=>askYes(e.currentTarget,'Remplacer les réglages actuels par ceux d\'un fichier ?',()=>inp.click());
  inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o||!o.ls)throw 0;localStorage.clear();for(const k in o.ls)localStorage.setItem(k,o.ls[k]);toast('Réglages importés');setTimeout(()=>location.reload(),700)}catch(e){toast('Fichier de réglages illisible')}}}
+
+/* 12-12 : données perso — Perso.json dans le dossier de données (jamais publié, gardé par les mises à jour) :
+   {eleves:[…], avent:[…] (prénoms du calendrier de l'Avent), liens:[{t,i,u}], fd:{clé:{f:[SVG,'cover'|'contain'],t:'libellé',l:'c'|'p'}}} */
+(async()=>{try{const h=await avDir(false);if(!h)return;let t;try{t=await(await(await h.getFileHandle('Perso.json')).getFile()).text()}catch(e){return}
+ const p=JSON.parse(t);if(JSON.stringify(p)==JSON.stringify(store.get('perso',null)))return;store.set('perso',p);
+ if(p.eleves&&!store.get('eleves',''))store.set('eleves',[].concat(p.eleves).join('\n'));
+ toast('Données personnelles chargées');setTimeout(()=>location.reload(),900)}catch(e){console.warn('Perso.json',e)}})();
 }
