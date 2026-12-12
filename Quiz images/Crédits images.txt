@@ -1,0 +1,17 @@
+Images Wikimedia Commons
+monu-01-tour-eiffel.jpg | Tour Eiffel Wikimedia Commons.jpg | Benh LIEU SONG | Public domain | https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg
+monu-02-carcassonne.jpg | 1 carcassonne aerial 2016.jpg | Chensiyuan | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1_carcassonne_aerial_2016.jpg
+monu-03-colisee.jpg | Colosseo 2020.jpg | FeaturedPics | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg
+monu-04-taj-mahal.jpg | Taj Mahal (Edited).jpeg | Yann; edited by Jim Carter | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg
+monu-05-muraille.jpg | The Great Wall of China at Jinshanling-edit.jpg | Severin.stalder | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg
+monu-06-liberte.jpg | Lady Liberty under a blue sky (cropped).jpg | User:Mcj1800 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Lady_Liberty_under_a_blue_sky_(cropped).jpg
+monu-07-pyramides.jpg | All Gizah Pyramids.jpg | Ricardo Liberato | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg
+monu-08-machu-picchu.jpg | Machu Picchu, Peru.jpg | Pedro Szekely at https://www.flickr.com/photos/pedrosz/ | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru.jpg
+monu-09-stonehenge.jpg | Stonehenge2007 07 30.jpg | garethwiscombe | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg
+monu-10-pont-du-gard.jpg | Pont du Gard BLS.jpg | Benh LIEU SONG (Flickr) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pont_du_Gard_BLS.jpg
+anim-01-tamanoir.jpg | Myrmecophaga tridactyla - Phoenix Zoo.jpg | Dave Pape | Public domain | https://commons.wikimedia.org/wiki/File:Myrmecophaga_tridactyla_-_Phoenix_Zoo.jpg
+anim-02-axolotl.jpg | Axolotl ganz.jpg | LoKiLeCh | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Axolotl_ganz.jpg
+anim-03-paresseux.jpg | Bradypus variegatus.jpg | Christian Mehlführer, User:Chmehl | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Bradypus_variegatus.jpg
+anim-04-ornithorynque.jpg | Wild Platypus 4.jpg | Klaus | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Wild_Platypus_4.jpg
+anim-05-suricate.jpg | Suricata suricatta -Auckland Zoo -group-8a.jpg | Commons | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Suricata_suricatta_-Auckland_Zoo_-group-8a.jpg
+anim-06-fennec.jpg | Fennec Fox Vulpes zerda.jpg | Drew Avery | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Fennec_Fox_Vulpes_zerda.jpg
