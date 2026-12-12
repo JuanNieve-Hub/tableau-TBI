@@ -1,5 +1,5 @@
 {
- "version": "1.1.0",
+ "version": "1.1.1",
  "parts": [
   "Tableau TBI.zip.001",
   "Tableau TBI.zip.002",
@@ -9,5 +9,5 @@
   "Tableau TBI.zip.006",
   "Tableau TBI.zip.007"
  ],
- "sha256": "81022dc397b84ec795c3e3062ab3d333a70c2efe6469a20d0050665520533661"
+ "sha256": "8cc8375c95cf364387d09bf1950f547a857126c07d00f0af31c363d45cc37d38"
 }
