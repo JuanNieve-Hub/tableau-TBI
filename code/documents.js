@@ -68,6 +68,8 @@ async function mediaUrl(doc,src){if(!src)return'';if(/^(https?:|data:|blob:)/.te
  let u='';try{let d=doc.h;const a=src.split('/'),f=a.pop();for(const n of a)d=await d.getDirectoryHandle(n);const fh=await d.getFileHandle(f);
   u=FX&&APP.chemin(fh)?FX.url(fh):URL.createObjectURL(await fh.getFile())}catch(e){}
  URLS.set(k,u);return u}
+async function mediaBlob(doc,src){if(!src)return'';const k='b|'+doc.parts.join('/')+'|'+src;if(URLS.has(k))return URLS.get(k);let u='';
+ try{let d=doc.h;const a=src.split('/'),f=a.pop();for(const n of a)d=await d.getDirectoryHandle(n);u=URL.createObjectURL(await(await d.getFileHandle(f)).getFile())}catch(e){return mediaUrl(doc,src)}URLS.set(k,u);return u}
 const IMGS=new Map();const chargerImg=u=>{if(IMGS.has(u))return IMGS.get(u);const p=new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});IMGS.set(u,p);return p};
 const PDFS=new Map();
 async function pdfDe(doc,src){const k=doc.parts.join('/')+'|'+src;if(!PDFS.has(k))PDFS.set(k,(async()=>{try{let d=doc.h;const a=src.split('/'),f=a.pop();for(const n of a)d=await d.getDirectoryHandle(n);
@@ -114,14 +116,15 @@ const icDe=TT=>{const m=TT&&String(TT.i||'').match(/ic-([a-z0-9-]+)/);return m&&
 /* ---- vidéo / son : lecteur sobre, lecture au clic ---- */
 const ytId=u=>{const m=String(u||'').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);return m&&m[1]};
 const fichierMedia=u=>/\.(mp4|webm|ogv|mov|m4v|mp3|ogg|oga|m4a|wav|aac|opus)(\?|#|$)/i.test(u||'');
-function urlLecteur(u){const y=ytId(u);if(y)return'https://www.youtube.com/embed/'+y+'?autoplay=1&rel=0&playsinline=1';const v=String(u||'').match(/vimeo\.com\/(?:video\/)?(\d+)/);if(v)return'https://player.vimeo.com/video/'+v[1]+'?autoplay=1';return u}
+function urlLecteur(u){const y=ytId(u);if(y)return'https://www.youtube.com/embed/'+y+'?rel=0&enablejsapi=1&autoplay=1&playsinline=1';const v=String(u||'').match(/vimeo\.com\/(?:video\/)?(\d+)/);if(v)return'https://player.vimeo.com/video/'+v[1]+'?autoplay=1';return u}
 const temps=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 async function lecteur(e,o,doc,pres){const son=o.type=='son',u=o.url||'',ext=u&&!fichierMedia(u),tt=esc(o.texte||(son?'Son':'Vidéo'));
  if(ext){/* YouTube, Digiview, Vimeo… : vignette puis lecteur intégré au clic */
   const y=ytId(u);e.classList.add('ed-vext');e.innerHTML=`${y?`<img class="ed-vim" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="" draggable="false">`:''}<span class="ed-lect"><span class=ic-play></span></span><span class="ed-vti">${tt}</span>`;
-  if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();if(e.querySelector('iframe'))return;e.innerHTML=`<iframe src="${esc(urlLecteur(u))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}}
+  if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();if(e.querySelector('iframe'))return;e.innerHTML=`<iframe src="${esc(urlLecteur(u))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}}
   return}
- const src=u||await mediaUrl(doc,o.src);
+ /* appli : vidéo/son locaux lus en blob (le protocole tbi:// ne gère pas les plages → impossible d'avancer) */
+ const src=u||(pres&&FX?await mediaBlob(doc,o.src):await mediaUrl(doc,o.src));
  if(son)e.innerHTML=`<span class="ed-lbt"><span class=ic-play></span></span><span class="ed-lti">${tt}</span><span class="ed-ltm"></span><span class="ed-prog"><i></i></span>${src?`<audio preload="metadata" src="${esc(src)}"></audio>`:''}`;
  else e.innerHTML=src?`<video preload="metadata" playsinline src="${esc(src)}${pres?'':'#t=0.5'}"${pres?'':' muted'}></video><span class="ed-lect"><span class=ic-play></span></span><span class="ed-prog"><i></i></span>`:'<span class="ed-manque"><span class=ic-film></span></span>';
  if(!src||!pres)return;
@@ -198,6 +201,9 @@ function construire(){
   <button data-a="dupliquer" class="ed-s" title="Dupliquer"><span class=ic-copy></span><i>Dupliquer</i></button>
   <button data-a="suppr" class="ed-s" title="Mettre à la corbeille"><span class=ic-trash-2></span><i>Supprimer</i></button>
   <span class="ed-sep"></span>
+  <button data-a="importer" title="Importer un document (.zip), un PDF ou des images"><span class=ic-import></span><i>Importer</i></button>
+  <button data-a="exporter" class="ed-s ed-sx" title="Exporter en PDF ou en .zip (pour un collègue)"><span class=ic-file-down></span><i>Exporter</i></button>
+  <span class="ed-sep"></span>
   <button data-a="clavier" title="Clavier virtuel"><span class=ic-keyboard></span><i>Clavier</i></button>
   <label class="ed-zoom" title="Taille des miniatures"><span class=ic-image></span><input type="range" min="140" max="460" step="20"></label>
   <span class="ed-esp"></span>
@@ -233,7 +239,7 @@ function dessinerArbre(){const A=$('.ed-arbre',P),ouv=new Set(store.get('docsouv
   const n=e.target.closest('.ed-n');if(!n)return;if(n.dataset.c){enCorb=true;sel=null;dessinerArbre();dessinerDroite();return}
   enCorb=false;const parts=n.dataset.p?n.dataset.p.split('/'):[],x=trouve(parts);vue=parts.length?parts:null;sel=parts.length&&x?{parts,doc:x.doc}:null;dessinerArbre();dessinerDroite()};
  A.ondblclick=e=>{const n=e.target.closest('.ed-n');if(!n||!n.dataset.p)return;if(e.target.closest('.ed-nm'))renommer(n.dataset.p.split('/'),$('.ed-nm',n))}}
-function majBoutons(){$$('.ed-s',P).forEach(b=>b.disabled=!sel||enCorb||(/^(ouvrir|modifier)$/.test(b.dataset.a)&&!sel.doc))}
+function majBoutons(){$$('.ed-s',P).forEach(b=>b.disabled=!sel||enCorb||(/^(ouvrir|modifier)$/.test(b.dataset.a)&&!sel.doc));const im=$('[data-a=importer]',P);if(im)im.disabled=enCorb}
 async function dessinerDroite(){majBoutons();const G=$('.ed-grille',P),F=$('.ed-fil',P),t=++dessinerDroite.t;
  if(enCorb)return dessinerCorbeille();
  const v=vue||[],n=trouve(v)||ARB;
@@ -274,7 +280,9 @@ async function action(a,btn){
   const s=new Set(store.get('docsouv',[]));if(c.parts.length)s.add(c.parts.join('/'));store.set('docsouv',[...s]);await rafraichir();renommerSel();return}
  if(a=='doc'){const c=await dossierCourant(),n=await nomLibre(c.h,'Nouveau document'),d=await c.h.getDirectoryHandle(n,{create:true});await ecrireDoc(d,nouveauDoc(n));
   sel={parts:[...c.parts,n],doc:true};vue=c.parts.length?c.parts:null;await rafraichir();renommerSel();return}
+ if(a=='importer')return window._ech?window._ech.choisirImport(btn):toast('Import indisponible');
  if(!sel)return;
+ if(a=='exporter')return window._ech?window._ech.menuExporter(btn,sel):toast('Export indisponible');
  if(a=='ouvrir'&&sel.doc)return ouvrir(sel.parts);
  if(a=='modifier'&&sel.doc){const c=$('.ed-pages .ed-carte.ed-sel',P);return window._edit?window._edit.ouvrir(sel.parts,c?+c.dataset.i:1):toast('Éditeur absent')}
  if(a=='renommer')return renommerSel();
@@ -330,5 +338,9 @@ async function rafraichirArbre(){ARB=await arbre();dessinerArbre()}
  N&&N.addEventListener('click',e=>{if(e.target.closest('[data-doc]')){e.stopPropagation();afficher()}
   if(e.target.closest('[data-edoc]')){e.stopPropagation();const x=T.etat();if(x.cur&&x.cur.startsWith('documents/')&&window._edit)window._edit.ouvrir(x.cur.slice(10).split('/'),x.pg)}},true)}
 addEventListener('keydown',e=>{if(e.key=='Escape'&&P&&P.classList.contains('ed-on')&&!e.target.matches('input')){e.stopImmediatePropagation();fermer()}},true);
-window._docs={outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
+/* ---- accès internes pour echanges.js (lot 4) ---- */
+const INT={dirAt,existe,lister,lireTexte,ecrireF,nomLibre,uid,dossierCourant,
+ rafraichirVue:async()=>{if(P&&P.classList.contains('ed-on')){DOCS.clear();await rafraichir()}},
+ voir:async(parts,x)=>{enCorb=false;vue=parts.length?parts:null;if(x)sel={parts:[...parts,x.n],doc:!!x.doc};const s=new Set(store.get('docsouv',[]));parts.forEach((p,i)=>s.add(parts.slice(0,i+1).join('/')));store.set('docsouv',[...s]);DOCS.clear();await rafraichir()}};
+window._docs={int:INT,outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
 })();

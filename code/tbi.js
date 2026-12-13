@@ -1658,7 +1658,7 @@ function grab(P,withSlide){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.flo
  const c=document.createElement('canvas');c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);g.translate(-x0,-y0);tracePoly(g,P);g.clip();
  if(withSlide&&document.body.classList.contains('diapo')&&pdf){const R=sc.getBoundingClientRect();g.drawImage(sc,R.left,R.top,R.width,R.height)}g.drawImage(cv,0,0,cv.width/r,cv.height/r);return{c,x:x0,y:y0,w,h}}
 const eraseP=P=>{cx.save();tracePoly(cx,P);cx.clip();cx.clearRect(0,0,innerWidth,innerHeight);cx.restore()};
-const toast=m=>{let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 18px;border-radius:12px;z-index:2000;font-size:18px;transition:opacity .4s;pointer-events:none';document.body.appendChild(t)}t[/<span class=ic-/.test(m)?'innerHTML':'textContent']=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1600)};
+const toast=(m,d)=>{let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 18px;border-radius:12px;z-index:2000;font-size:18px;transition:opacity .4s;pointer-events:none';document.body.appendChild(t)}t[/<span class=ic-/.test(m)?'innerHTML':'textContent']=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,d||1600)};
 function float(o,P,cut){poseF();const d=document.createElement('div');d.className='flt';d.style.cssText=`left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`;o.c.style.cssText='width:100%;height:100%;display:block';d.appendChild(o.c);
  d.insertAdjacentHTML('beforeend',`<div class="fbar"><button data-f="cut"><span class=ic-scissors></span> Couper</button><button data-f="copy"><span class=ic-copy></span> Copier</button><button data-f="dup"><span class=ic-copy-plus></span> Dupliquer</button><button data-f="mx" title="Miroir gauche ↔ droite"><span class=ic-flip-horizontal-2></span> Miroir</button><button data-f="my" title="Miroir haut ↕ bas"><span class=ic-flip-vertical-2></span> Miroir</button><button data-f="r90" title="Tourner d'un quart de tour"><span class=ic-rotate-cw></span> 90°</button><button data-f="del"><span class=ic-trash-2></span></button><button data-f="ok"><span class=ic-check></span></button></div><div class="frot" title="Tourner (glisser)"><span class=ic-rotate-cw></span><b></b></div><div class="fsz" title="Agrandir / réduire (glisser)"><span class=ic-move-diagonal-2></span></div>`);document.body.appendChild(d);
  flt={d,o,P,cut};let dr=null;
@@ -1913,6 +1913,7 @@ const RICO={slide:'<span class=ic-monitor-play></span>',board:'<span class=ic-pr
  store.get('sess',[]).forEach(id=>{if(TOOLS[id])try{openTool(id)}catch(e){}})}
 /* appui long : pas de menu du navigateur */
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[contenteditable="true"]'))e.preventDefault()});
+const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans l'éditeur de documents, le clic droit ouvre son propre menu */
 /* 02-12 : clic droit (bouton du stylet) = bascule stylo ↔ gomme (03-12) ; l'appui long au doigt ne bascule pas */
 {let rT=0;const sw=()=>{const n=performance.now();if(n-rT<600)return;rT=n;const on=cv.classList.contains('on');if(on&&pen.m=='er'){pen.m=sw.pm&&sw.pm!='er'?sw.pm:'plume';toggleDraw(true);toast('Stylo')}else{sw.pm=on?pen.m:'plume';pen.m='er';toggleDraw(true);toast('Gomme')}};
  const txt=e=>e.target.closest&&e.target.closest('input,textarea,select,[contenteditable="true"]');
@@ -1953,17 +1954,18 @@ addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,select,[
   $$('.rwo',W.el).forEach(e=>e.classList.toggle('hv',!!p&&p.i!=null&&+e.dataset.i==p.i));
   const o=p&&W.it[p.j],q=p&&p.i!=null&&o.s?o.s[p.i]:null;$('.rwc',W.el).textContent=q?q.t:o?o.t:''}
  function go(p){if(!p)return false;const o=W.it[p.j];if(p.i!=null&&o.s){close();o.s[p.i].f();return true}if(o.f){close();o.f();return true}return false}
- addEventListener('pointerdown',e=>{if(W.on&&e.button!==2){if(txt(e))return;e.preventDefault();e.stopPropagation();const p=pick(e.clientX,e.clientY);hov(p);if(!go(p)&&(!p))close();return}
+
+ addEventListener('pointerdown',e=>{if(edEdit()&&!W.on)return;if(W.on&&e.button!==2){if(txt(e))return;e.preventDefault();e.stopPropagation();const p=pick(e.clientX,e.clientY);hov(p);if(!go(p)&&(!p))close();return}
   if(e.button!==2||e.pointerType==='touch'||txt(e))return;e.preventDefault();e.stopPropagation();rD=performance.now();rX=e.clientX;rY=e.clientY;W.btn=1;clearTimeout(rTm);
   if(W.on){close();W.btn=0;return}
   rTm=setTimeout(()=>{if(W.btn){open(rX,rY);rT=performance.now()}},300)},true);
  addEventListener('pointermove',e=>{if(!W.on)return;hov(pick(e.clientX,e.clientY));if(e.buttons)e.stopPropagation()},true);
- addEventListener('pointerup',e=>{if(e.button===2&&W.btn){W.btn=0;clearTimeout(rTm);e.preventDefault();e.stopPropagation();if(W.on){const p=pick(e.clientX,e.clientY);go(p)}else if(!txt(e))sw();return}
+ addEventListener('pointerup',e=>{if(edEdit()&&!W.on&&!W.btn)return;if(e.button===2&&W.btn){W.btn=0;clearTimeout(rTm);e.preventDefault();e.stopPropagation();if(W.on){const p=pick(e.clientX,e.clientY);go(p)}else if(!txt(e))sw();return}
   if(W.on&&e.button!==2){e.preventDefault();e.stopPropagation()}},true);
  addEventListener('click',e=>{if(W.on||e.target.closest&&e.target.closest('#rwhl')){e.stopPropagation()}},true);
  addEventListener('keydown',e=>{if(W.on&&e.key=='Escape'){close();e.stopImmediatePropagation()}},true);
  addEventListener('blur',()=>{W.btn=0;clearTimeout(rTm)});
- addEventListener('contextmenu',e=>{if(txt(e))return;e.preventDefault();if(performance.now()-rD<4000)return;const t=e.pointerType==='touch'||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents);if(!t)sw()},true)}
+ addEventListener('contextmenu',e=>{if(txt(e)||edEdit())return;e.preventDefault();if(performance.now()-rD<4000)return;const t=e.pointerType==='touch'||(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents);if(!t)sw()},true)}
 /* écran toujours allumé */
 {let wl=null;const req=async()=>{try{if(document.visibilityState=='visible'&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}};req();document.addEventListener('visibilitychange',req);addEventListener('pointerdown',req,{passive:true})}
 {const nv=$('#rnav'),rl=$('#rail'),B=document.body;B.style.setProperty('--nw','0px');

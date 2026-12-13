@@ -122,17 +122,30 @@ async function foOk(){if(FO!=null)return FO;try{const c=document.createElement('
 function cssObjets(){if(CSSO!=null)return CSSO;let t='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
  for(const r of rs){const s=r.selectorText||'';if(s&&!s.includes('#')&&/^\.ed-(o|texte|titre|ob|manque|forme|outil|video|son|vext|lect|vti|vim|prog|lbt|lti|ltm|ctx|anced)\b/.test(s.trim()))t+=r.cssText}}
  return CSSO=t+'[class^=ic-]{display:none}'}
+/* @font-face en data: pour le rendu SVG (export) : Hyperlegible (polices.css) + polices perso utilisées par la page */
+const FCSS=new Map();
+const b64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)};
+const famille=p=>String(p||'').split(',')[0].replace(/["']/g,'').trim();
+async function cssPolices(p){let t='';
+ if(!FCSS.has('')){let x='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)if(r instanceof CSSFontFaceRule&&/Hyperlegible/.test(r.style.getPropertyValue('font-family')))x+=r.cssText}FCSS.set('',x)}
+ t+=FCSS.get('');
+ for(const f of new Set((p.objets||[]).map(o=>famille(o.police)).filter(f=>PFICH.has(f)))){
+  if(!FCSS.has(f))FCSS.set(f,(async()=>{try{const fl=await PFICH.get(f).getFile(),x=fl.name.split('.').pop().toLowerCase();return`@font-face{font-family:"${f}";src:url(data:font/${x=='otf'?'otf':x=='ttf'?'ttf':x};base64,${b64(await fl.arrayBuffer())})}`}catch(e){return''}})());
+  t+=await FCSS.get(f)}
+ return t}
 const IMC=new Map();const img=u=>{if(!u)return Promise.resolve(null);if(!IMC.has(u))IMC.set(u,new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}));return IMC.get(u)};
-async function raster(d,p,w){const h=Math.round(w*H/W),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),s=w/W;
- await D.dessinerFond(g,p.fond,w,h,d);const fo=await foOk();
- for(const o of(p.objets||[]).slice().sort((a,b)=>(a.z||0)-(b.z||0))){g.save();g.translate((o.x+o.l/2)*s,(o.y+o.h/2)*s);if(o.rot)g.rotate(o.rot*Math.PI/180);g.translate(-o.l/2*s,-o.h/2*s);
+/* opt.exp (export PDF) : sans les caches, outils ancrés dessinés comme des boutons, polices intégrées au SVG ; opt.noExt : sans vignette YouTube */
+async function raster(d,p,w,opt){opt=opt||{};const h=Math.round(w*H/W),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),s=w/W;
+ await D.dessinerFond(g,p.fond,w,h,d);const fo=await foOk(),fc=opt.exp?await cssPolices(p):'';
+ for(let o of(p.objets||[]).slice().sort((a,b)=>(a.z||0)-(b.z||0))){if(opt.exp&&o.type=='cache')continue;if(opt.exp&&o.type=='outil'&&o.mode=='ancre')o={...o,mode:'bouton'};g.save();g.translate((o.x+o.l/2)*s,(o.y+o.h/2)*s);if(o.rot)g.rotate(o.rot*Math.PI/180);g.translate(-o.l/2*s,-o.h/2*s);
   try{if(o.type=='image'){const i=await img(await D.mediaUrl(d,o.src||o.url));if(i){const r=o.rognage||[0,0,1,1],nw=i.naturalWidth,nh=i.naturalHeight;g.drawImage(i,r[0]*nw,r[1]*nh,r[2]*nw,r[3]*nh,0,0,o.l*s,o.h*s)}}
    else if(o.type=='cache'){g.fillStyle=o.couleur||'#8a94a6';g.fillRect(0,0,o.l*s,o.h*s)}
-   else if(o.type=='video'){const L=o.l*s,Hh=o.h*s;g.fillStyle='#111';g.fillRect(0,0,L,Hh);const y=D.ytId(o.url),i=y?await img('https://i.ytimg.com/vi/'+y+'/hqdefault.jpg'):null;
+   else if(o.type=='video'){const L=o.l*s,Hh=o.h*s;g.fillStyle='#111';g.fillRect(0,0,L,Hh);const y=!opt.noExt&&D.ytId(o.url),i=y?await img('https://i.ytimg.com/vi/'+y+'/hqdefault.jpg'):null;
     if(i){const f=Math.max(L/i.naturalWidth,Hh/i.naturalHeight);g.drawImage(i,(L-i.naturalWidth*f)/2,(Hh-i.naturalHeight*f)/2,i.naturalWidth*f,i.naturalHeight*f)}
-    const m=Math.min(L,Hh)*.16,cx=L/2,cy=Hh/2;g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(cx,cy,m*1.25,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(cx-m*.4,cy-m*.6);g.lineTo(cx+m*.65,cy);g.lineTo(cx-m*.4,cy+m*.6);g.fill()}
+    const m=Math.min(L,Hh)*.16,cx=L/2,cy=Hh/2;g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(cx,cy,m*1.25,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(cx-m*.4,cy-m*.6);g.lineTo(cx+m*.65,cy);g.lineTo(cx-m*.4,cy+m*.6);g.fill();
+    if(opt.exp&&o.texte){const fs=Math.max(12,Math.min(Hh*.09,36*s));g.font=`700 ${fs}px Hyperlegible,Verdana,sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillText(String(o.texte).slice(0,80),L/2,Hh-fs*.6,L*.92)}}
    else if(fo){const e=await D.objetEl(o,d,false);e.style.left=e.style.top='0';e.style.transform='none';
-    const x=`<svg xmlns="http://www.w3.org/2000/svg" width="${o.l}" height="${o.h}"><foreignObject width="${o.l}" height="${o.h}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${o.l}px;height:${o.h}px"><style>${cssObjets()}</style>${new XMLSerializer().serializeToString(e)}</div></foreignObject></svg>`;
+    const x=`<svg xmlns="http://www.w3.org/2000/svg" width="${o.l}" height="${o.h}"><foreignObject width="${o.l}" height="${o.h}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${o.l}px;height:${o.h}px"><style>${fc}${cssObjets()}</style>${new XMLSerializer().serializeToString(e)}</div></foreignObject></svg>`;
     const i=await svgImg(x);if(i)g.drawImage(i,0,0,o.l*s,o.h*s)}}catch(e){}
   g.restore()}
  return c}
@@ -173,10 +186,10 @@ function scene(){const S=$('.ed-scene',E);
   if(id&&id==edId)return;/* sélection de texte dans la zone en cours d'écriture */
   if(!id){if(edId)finEdition();choisir([]);return}
   e.preventDefault();const dbl=der.id==id&&Date.now()-der.t<420;der={t:Date.now(),id};
-  if(dbl){const o=obj(id);if(o.type=='texte')return commencerEdition(o);if(o.type=='titre'){const i=$('[data-f=ttx]',E);i&&(i.focus(),i.select());return}if(o.type=='image'&&!o.verrou){rogne=!rogne;majSel();majFmt();return}}
+  if(dbl){const o=obj(id);if(o.type=='texte')return commencerEdition(o);if(o.type=='titre')return editerTitre(o);if(o.type=='image'&&!o.verrou){rogne=!rogne;majSel();majFmt();return}}
   if(e.shiftKey||e.ctrlKey){choisir(sel.includes(id)?sel.filter(x=>x!=id):[...sel,id]);return}
-  if(!sel.includes(id))choisir([id]);
-  const L=sel.map(obj).filter(o=>o&&!o.verrou);if(L.length)op={t:'dep',L,s:L.map(o=>[o.x,o.y]),p0:p,id:e.pointerId,on:false}});
+  const re=sel.length==1&&sel[0]==id;if(!sel.includes(id))choisir([id]);
+  const L=sel.map(obj).filter(o=>o&&!o.verrou);if(L.length)op={t:'dep',L,s:L.map(o=>[o.x,o.y]),p0:p,id:e.pointerId,on:false,re}});
  addEventListener('pointermove',e=>{if(!op||e.pointerId!=op.id)return;const p=pt(e);
   if(op.t=='dep'){const dx=p.x-op.p0.x,dy=p.y-op.p0.y;if(!op.on){if(Math.hypot(dx,dy)*k<4)return;op.on=true;avant()}
    op.L.forEach((o,i)=>{o.x=Math.round(op.s[i][0]+dx);o.y=Math.round(op.s[i][1]+dy);geo(o)});majSel();return}
@@ -184,7 +197,7 @@ function scene(){const S=$('.ed-scene',E);
   if(op.t=='rot'){const o=op.o,cx=o.x+o.l/2,cy=o.y+o.h/2;let a=Math.atan2(p.y-cy,p.x-cx)*180/Math.PI+90;a=((a%360)+540)%360-180;
    if(e.shiftKey)a=Math.round(a/15)*15;else{a=Math.round(a);for(const m of[-180,-90,0,90,180])if(Math.abs(a-m)<4)a=m}o.rot=a==-180?180:a;geo(o);majSel();return}
   if(op.t=='red'){redim(op,p,e.shiftKey);geo(op.o);majSel()}});
- const fin=e=>{if(!op||e.pointerId!=op.id)return;const x=op;op=null;if(!x.on)return;const L=x.L||[x.o];apres();L.forEach(o=>{if(o.type=='forme'||x.t=='red')refaire(o)});majFmt()};
+ const fin=e=>{if(!op||e.pointerId!=op.id)return;const x=op;op=null;if(!x.on){/* 2e clic sur l'objet sélectionné : écrire dedans */if(x.re&&x.t=='dep'&&x.L.length==1){const o=x.L[0];if(o.type=='titre')editerTitre(o);else if(o.type=='texte')commencerEdition(o)}return}const L=x.L||[x.o];apres();L.forEach(o=>{if(o.type=='forme'||x.t=='red')refaire(o)});majFmt()};
  addEventListener('pointerup',fin);addEventListener('pointercancel',fin)}
 function redim(op,p,shift){const o=op.o,s=op.s,hx=op.hx,hy=op.hy,a=(s.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
  const dx=p.x-op.p0.x,dy=p.y-op.p0.y,lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;
@@ -203,8 +216,19 @@ function commencerEdition(o,tout){if(o.verrou){toast('<span class=ic-lock></span
  rogne=false;edId=o.id;edSnap=instant();edNew=false;sel=[o.id];e.contentEditable='true';e.classList.add('ed-ed');e.focus();
  const r=document.createRange();r.selectNodeContents(e);if(!tout)r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
  e.oninput=()=>{syncTexte(o,e);dirty=true;etat('mod');clearTimeout(saveT);saveT=setTimeout(sauver,2000)};majSel();majFmt();majBoutons()}
+/* titre : écrire directement dans la barre (2e clic ou double-clic) ; la matière reste fixe */
+let edT=false;
+function editerTitre(o){if(o.verrou){toast('<span class=ic-lock></span> Objet verrouillé');return}if(edId)finEdition();const e=ELS.get(o.id);if(!e)return;
+ const m=D.MATIERES[o.matiere];rogne=false;edId=o.id;edT=true;edSnap=instant();sel=[o.id];
+ e.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>\u202f:\u00a0`:'')+`<span class="ed-tte" contenteditable="true" spellcheck="false" data-ph="Écris le titre">${esc(o.texte||'')}</span>`;
+ e.classList.add('ed-ed');const sp=$('.ed-tte',e);sp.focus();const r=document.createRange();r.selectNodeContents(sp);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);
+ sp.oninput=()=>{o.texte=sp.textContent.replace(/\s+/g,' ').slice(0,120);const i=$('[data-f=ttx]',E);if(i)i.value=o.texte;dirty=true;etat('mod');clearTimeout(saveT);saveT=setTimeout(sauver,2000)};
+ sp.onpaste=ev=>{ev.preventDefault();document.execCommand('insertText',false,(ev.clipboardData.getData('text/plain')||'').replace(/\s+/g,' '))};
+ majSel();majFmt();majBoutons()}
 function syncTexte(o,e){o.html=D.nettoyer(e.innerHTML);const hh=Math.ceil(e.scrollHeight);if(hh>o.h){o.h=hh;e.style.height=hh+'px';majSel()}}
-function finEdition(){if(!edId||!doc)return;const o=obj(edId),e=ELS.get(edId);const id=edId;edId=null;if(e){e.contentEditable='false';e.classList.remove('ed-ed');e.oninput=null}
+function finEdition(){if(!edId||!doc)return;
+ if(edT){edT=false;const id=edId,o=obj(id),e=ELS.get(id),s2=e&&e.querySelector('.ed-tte');edId=null;getSelection().removeAllRanges();if(e)e.classList.remove('ed-ed');
+  if(o){if(s2)o.texte=s2.textContent.replace(/\s+/g,' ').trim().slice(0,120);if(instant()!=edSnap){avant(edSnap);apres()}refaire(o)}edSnap=null;majSel();majFmt();majBoutons();return}const o=obj(edId),e=ELS.get(edId);const id=edId;edId=null;if(e){e.contentEditable='false';e.classList.remove('ed-ed');e.oninput=null}
  getSelection().removeAllRanges();if(!o){majSel();return}if(e)syncTexte(o,e);
  const vide=!(e?e.textContent:o.html||'').trim()&&!/<li/i.test(o.html||'');
  if(vide){page().objets=page().objets.filter(x=>x.id!=id);e&&e.remove();ELS.delete(id);sel=sel.filter(x=>x!=id)}
@@ -361,7 +385,8 @@ addEventListener('keydown',e=>{if(!ouvert())return;const t=e.target,saisie=t.isC
  e.stopImmediatePropagation();
  if(c&&kk=='s'){e.preventDefault();sauver();return}
  if(saisie){if(e.key=='Enter'&&t.dataset&&t.dataset.f=='url'){e.preventDefault();const v=t.value;fermerPop();insererLien(v);return}
-  if(e.key=='Enter'&&t.closest&&t.closest('.ed-fmt')&&t.tagName=='INPUT'){e.preventDefault();t.blur();return}if(e.key=='Escape'){e.preventDefault();if(edId)finEdition();else t.blur()}return}
+  if(e.key=='Enter'&&t.closest&&t.closest('.ed-fmt')&&t.tagName=='INPUT'){e.preventDefault();t.blur();return}
+  if(e.key=='Enter'&&edT){e.preventDefault();finEdition();return}if(e.key=='Escape'){e.preventDefault();if(edId)finEdition();else t.blur()}return}
  if(c&&kk=='z'){e.preventDefault();e.shiftKey?retablir():annuler();return}
  if(c&&kk=='y'){e.preventDefault();retablir();return}
  if(c&&kk=='c'){e.preventDefault();copier();return}
@@ -383,7 +408,7 @@ document.addEventListener('paste',async e=>{if(!ouvert())return;const t=e.target
  if(CLIP)return coller();const tx=cd.getData('text/plain');if(tx.trim())nouveauTexte(esc(tx.trim()).replace(/\r?\n/g,'<br>'))},true);
 
 /* ================= polices personnelles (dossier choisi une fois, mémorisé) ================= */
-let PERSO=[];const FX=window.__tbiApp&&window.__tbiApp.fs,APP=window.__tbiApp;
+let PERSO=[];const PFICH=new Map();/* famille → poignée du fichier */const FX=window.__tbiApp&&window.__tbiApp.fs,APP=window.__tbiApp;
 async function dossierPolices(ask){
  if(APP){let h=await APP.dossier('polices');if(!h&&ask)h=await APP.choisir('polices',true);return h}
  if(!window.showDirectoryPicker)return null;let h=await idb('readonly',s=>s.get('policesDir'));
@@ -393,7 +418,7 @@ async function chargerPolices(ask){const d=await dossierPolices(ask);if(!d)retur
  const f=async(h,prof)=>{for await(const[n,x]of h.entries()){if(L.length>=300)return;if(x.kind=='directory'){if(prof<2)await f(x,prof+1)}else if(/\.(ttf|otf|woff2?)$/i.test(n))L.push([n,x])}};
  try{await f(d,0)}catch(e){}const noms=new Set();
  for(const[n,h]of L){const fam=n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/["\\]/g,'').trim();if(!fam||noms.has(fam))continue;
-  try{const u=FX&&APP.chemin(h)?FX.url(h):URL.createObjectURL(await h.getFile());const ff=new FontFace(fam,`url("${u}")`);document.fonts.add(ff);noms.add(fam)}catch(e){}}
+  try{const u=FX&&APP.chemin(h)?FX.url(h):URL.createObjectURL(await h.getFile());const ff=new FontFace(fam,`url("${u}")`);document.fonts.add(ff);noms.add(fam);PFICH.set(fam,h)}catch(e){}}
  PERSO=[...noms].sort((a,b)=>a.localeCompare(b,'fr'));if(T.redessiner&&document.body.classList.contains('ed-docpres'))T.redessiner();return PERSO.length}
 async function choisirPolices(){let h=null;if(APP)h=await APP.choisir('polices',true);else if(window.showDirectoryPicker){try{h=await showDirectoryPicker({id:'polices',mode:'read'});await idb('readwrite',s=>s.put(h,'policesDir'))}catch(e){}}
  if(!h)return;const n=await chargerPolices(false);toast(n?`<span class=ic-type></span> ${n} police${n>1?'s':''} ajoutée${n>1?'s':''}`:'Aucune police (.ttf, .otf, .woff) dans ce dossier')}
@@ -435,7 +460,7 @@ function nouveauCache(){const o=un();let p,l=600,h=260;
  poser({type:'cache',couleur:'#8a94a6',effet:'fondu',l,h},p).then(()=>toast('<span class=ic-square-dashed></span> Cache : il se retire au clic pendant la présentation'))}
 function popOutil(btn){const{TOOLS:TO,MENU:M}=outils(),p=pop(btn,'ed-popo');
  p.innerHTML=Object.entries(M).map(([c,ids])=>`<div class="ed-pt">${CATS[c]||c}</div><div class="ed-otl">${ids.filter(id=>TO[id]).map(id=>`<button data-ou="${id}">${TO[id].i}<span>${esc(TO[id].t)}</span></button>`).join('')}</div>`).join('')||'<div class="ed-pt">Aucun outil</div>';
- p.onclick=e=>{const b=e.target.closest('[data-ou]');if(!b)return;fermerPop();poser({type:'outil',outil:b.dataset.ou,mode:'bouton',l:560,h:150})}}
+ p.onclick=e=>{const b=e.target.closest('[data-ou]');if(!b)return;fermerPop();/* 13-12 : un outil posé est ouvert (ancré) par défaut ; « Bouton » reste possible dans la barre */const TT=outils().TOOLS[b.dataset.ou]||{},w=TT.w||560,h=TT.h||460,f=Math.min(1.2,1800/w,940/h);poser({type:'outil',outil:b.dataset.ou,mode:'ancre',l:Math.round(w*f),h:Math.round(h*f)})}}
 function modeOutil(o,m){if((o.mode||'bouton')==m)return;const s0=instant(),cx=o.x+o.l/2,cy=o.y+o.h/2;o.mode=m;
  if(m=='ancre'){const TT=outils().TOOLS[o.outil]||{},w=TT.w||560,h=TT.h||460,f=Math.min(1.2,1800/w,940/h);o.l=Math.round(w*f);o.h=Math.round(h*f)}else{o.l=560;o.h=150}
  o.x=Math.round(cl(cx-o.l/2,0,Math.max(0,W-o.l)));o.y=Math.round(cl(cy-o.h/2,0,Math.max(0,H-o.h)));avant(s0);apres();refaire(o).then(()=>{majSel();majFmt()})}
@@ -456,6 +481,28 @@ function aligner(a){finEdition();const L=sel.map(obj).filter(o=>o&&!o.verrou);if
  const s0=instant();L.forEach(o=>{const q=bb(o);let dx=0,dy=0;if(a=='g')dx=B.x1-q.x1;if(a=='d')dx=B.x2-q.x2;if(a=='cx')dx=(B.x1+B.x2-q.x1-q.x2)/2;if(a=='h')dy=B.y1-q.y1;if(a=='b')dy=B.y2-q.y2;if(a=='cy')dy=(B.y1+B.y2-q.y1-q.y2)/2;
   o.x=Math.round(o.x+dx);o.y=Math.round(o.y+dy);geo(o)});if(instant()!=s0){avant(s0);apres();majSel()}}
 
+/* ================= menu du clic droit (remplace la roue de l'outil dans l'éditeur) ================= */
+function menuContexte(ev){ev.preventDefault();if(!doc)return;fermerPop();
+ const p0=pt(ev),el=ev.target.closest('.ed-objs .ed-o'),id=el&&el.dataset.id;
+ if(id&&id!=edId){if(edId)finEdition();if(!sel.includes(id))choisir([id])}else if(!id){if(edId)finEdition();if(sel.length)choisir([])}
+ const n=sel.length,o=un(),v=n&&sel.map(obj).filter(Boolean).every(x=>x.verrou),b=(a,ic,t,k)=>`<button data-cx="${a}"><span class=ic-${ic}></span><span>${t}</span>${k?`<small>${k}</small>`:''}</button>`;
+ const P=pop({getBoundingClientRect:()=>({bottom:ev.clientY-6,left:ev.clientX})},'ed-popx');
+ P.innerHTML=n?[
+   o&&o.type=='texte'?b('ecrire','text-cursor-input','Modifier le texte','Entrée'):'',o&&o.type=='titre'?b('ecrire','text-cursor-input','Modifier le titre','Entrée'):'',
+   o&&o.type=='image'?b('rogner','crop','Rogner'):'',
+   b('couper','scissors','Couper','Ctrl+X'),b('copier','clipboard-copy','Copier','Ctrl+C'),b('coller','clipboard-paste','Coller','Ctrl+V'),b('dupl','copy-plus','Dupliquer','Ctrl+D'),
+   '<hr>',b('premier','bring-to-front','Premier plan'),b('arriere','send-to-back','Arrière-plan'),b('verrou',v?'lock-open':'lock',v?'Déverrouiller':'Verrouiller'),
+   '<hr>',b('suppr','trash-2','Supprimer','Suppr')].join('')
+  :[b('coller','clipboard-paste','Coller','Ctrl+V'),b('texte','type','Texte ici'),b('tout','square-pen','Tout sélectionner','Ctrl+A'),'<hr>',b('fond','paint-bucket','Fond de la page…')].join('');
+ /* garder la bulle dans l'écran */
+ P.style.top=ev.clientY+2+'px';P.style.left=ev.clientX+2+'px';const r=P.getBoundingClientRect();if(r.bottom>innerHeight-8)P.style.top=Math.max(8,ev.clientY-r.height-2)+'px';if(r.right>innerWidth-8)P.style.left=Math.max(8,ev.clientX-r.width-2)+'px';
+ P.onclick=async e=>{const x=e.target.closest('[data-cx]');if(!x)return;const a=x.dataset.cx;fermerPop();const o2=un();
+  switch(a){case'ecrire':return o2&&(o2.type=='titre'?editerTitre(o2):commencerEdition(o2));case'rogner':if(o2&&!o2.verrou){rogne=true;majSel();majFmt()}return;
+   case'couper':return copier(true);case'copier':return copier();case'coller':return coller();case'dupl':return dupliquer();
+   case'premier':case'arriere':return ordreZ(a);case'verrou':return verrou();case'suppr':return supprimer();
+   case'texte':return nouveauTexte('',p0);case'tout':return choisir(page().objets.map(y=>y.id));case'fond':return popFond($('[data-a=fond]',E)||x)}}}
+document.addEventListener('contextmenu',e=>{if(ouvert()&&e.target.closest&&e.target.closest('.ed-scene')&&!e.target.closest('[contenteditable="true"],input,textarea'))menuContexte(e)});
+
 /* ================= accès ================= */
-window._edit={ouvrir,fermer,sauver,etat:()=>doc&&{parts:doc.parts,page:pi+1,sel:[...sel],dirty}};
+window._edit={raster,importer,famille,polices:{dossier:dossierPolices,recharger:chargerPolices,fichier:f=>PFICH.get(f),liste:()=>PERSO},ouvrir,fermer,sauver,etat:()=>doc&&{parts:doc.parts,page:pi+1,sel:[...sel],dirty}};
 })();
