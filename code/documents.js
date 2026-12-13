@@ -121,8 +121,8 @@ async function calquePage(doc,page){const L0=prepCalque(),t=++jeton,L=document.c
  const els=await Promise.all((page.objets||[]).slice().sort((a,b)=>(a.z||0)-(b.z||0)).map(o=>objetEl(o,doc,true)));if(t!=jeton)return;
  els.forEach(e=>L.appendChild(e));L0.replaceChildren(L);L0.style.display='';taille()}
 const cacherCalque=()=>{jeton++;if(calque){calque.style.display='none';calque.replaceChildren()}};
-window._srcShow=(p)=>{if(!p||!p._doc)cacherCalque()};
-new MutationObserver(()=>{if(!document.body.classList.contains('xpdf'))cacherCalque()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+window._srcShow=(p)=>{const B=document.body.classList,v=!!(p&&p._doc);if(B.contains('ed-docpres')!=v)B.toggle('ed-docpres',v);if(!p||!p._doc)cacherCalque()};
+new MutationObserver(()=>{const B=document.body.classList;if(!B.contains('xpdf')){cacherCalque();if(B.contains('ed-docpres'))B.remove('ed-docpres')}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 function source(doc){const P=doc.data.pages,ch=doc.parts.join('/');
  return{_doc:doc,numPages:P.length,_ik:n=>'doc:'+ch+':'+(P[n-1]||P[0]).id,destroy(){},
   getPage:async n=>{const page=P[n-1]||P[0];return{
@@ -142,6 +142,7 @@ function construire(){
   <button data-a="doc" title="Nouveau document"><span class=ic-file-plus></span><i>Document</i></button>
   <span class="ed-sep"></span>
   <button data-a="ouvrir" class="ed-s" title="Ouvrir le document"><span class=ic-presentation></span><i>Ouvrir</i></button>
+  <button data-a="modifier" class="ed-s" title="Modifier le document"><span class=ic-file-pen-line></span><i>Modifier</i></button>
   <button data-a="renommer" class="ed-s" title="Renommer (ou double-clic sur le nom)"><span class=ic-square-pen></span><i>Renommer</i></button>
   <button data-a="dupliquer" class="ed-s" title="Dupliquer"><span class=ic-copy></span><i>Dupliquer</i></button>
   <button data-a="suppr" class="ed-s" title="Mettre à la corbeille"><span class=ic-trash-2></span><i>Supprimer</i></button>
@@ -181,7 +182,7 @@ function dessinerArbre(){const A=$('.ed-arbre',P),ouv=new Set(store.get('docsouv
   const n=e.target.closest('.ed-n');if(!n)return;if(n.dataset.c){enCorb=true;sel=null;dessinerArbre();dessinerDroite();return}
   enCorb=false;const parts=n.dataset.p?n.dataset.p.split('/'):[],x=trouve(parts);vue=parts.length?parts:null;sel=parts.length&&x?{parts,doc:x.doc}:null;dessinerArbre();dessinerDroite()};
  A.ondblclick=e=>{const n=e.target.closest('.ed-n');if(!n||!n.dataset.p)return;if(e.target.closest('.ed-nm'))renommer(n.dataset.p.split('/'),$('.ed-nm',n))}}
-function majBoutons(){$$('.ed-s',P).forEach(b=>b.disabled=!sel||enCorb||(b.dataset.a=='ouvrir'&&!sel.doc))}
+function majBoutons(){$$('.ed-s',P).forEach(b=>b.disabled=!sel||enCorb||(/^(ouvrir|modifier)$/.test(b.dataset.a)&&!sel.doc))}
 async function dessinerDroite(){majBoutons();const G=$('.ed-grille',P),F=$('.ed-fil',P),t=++dessinerDroite.t;
  if(enCorb)return dessinerCorbeille();
  const v=vue||[],n=trouve(v)||ARB;
@@ -203,7 +204,7 @@ async function dessinerDroite(){majBoutons();const G=$('.ed-grille',P),F=$('.ed-
   if(c.classList.contains('ed-cd')){vue=parts;sel=null;const s=new Set(store.get('docsouv',[]));parts.forEach((x,i)=>s.add(parts.slice(0,i+1).join('/')));store.set('docsouv',[...s]);dessinerArbre();dessinerDroite()}else ouvrir(parts)}}
 dessinerDroite.t=0;
 async function vignette(doc,page,box){if(!page)return;const w=Math.max(140,box.clientWidth||taillePx());
- try{const m=await doc.h.getDirectoryHandle('miniatures');const fh=await m.getFileHandle('p'+page.id+'.jpg'),f=await fh.getFile();if(f.lastModified>=Date.parse(doc.data.modifie||0)-5000){const i=new Image();i.src=FX&&APP.chemin(fh)?FX.url(fh):URL.createObjectURL(f);i.alt='';box.replaceChildren(i);return}}catch(e){}
+ try{const m=await doc.h.getDirectoryHandle('miniatures');const fh=await m.getFileHandle('p'+page.id+'.jpg'),f=await fh.getFile();if(f.lastModified>=Date.parse(page.mod||doc.data.modifie||0)-5000){const i=new Image();i.src=FX&&APP.chemin(fh)?FX.url(fh):URL.createObjectURL(f);i.alt='';box.replaceChildren(i);return}}catch(e){}
  const el=await pageEl(doc,page,w,false);el.style.width='100%';el.style.height='100%';$('.ed-objs',el).style.transform=`scale(${w/W})`;box.replaceChildren(el);
  new ResizeObserver(()=>{const x=box.clientWidth;if(x)$('.ed-objs',el).style.transform=`scale(${x/W})`}).observe(box)}
 
@@ -224,6 +225,7 @@ async function action(a,btn){
   sel={parts:[...c.parts,n],doc:true};vue=c.parts.length?c.parts:null;await rafraichir();renommerSel();return}
  if(!sel)return;
  if(a=='ouvrir'&&sel.doc)return ouvrir(sel.parts);
+ if(a=='modifier'&&sel.doc){const c=$('.ed-pages .ed-carte.ed-sel',P);return window._edit?window._edit.ouvrir(sel.parts,c?+c.dataset.i:1):toast('Éditeur absent')}
  if(a=='renommer')return renommerSel();
  if(a=='dupliquer'){const par=await dirAt(sel.parts.slice(0,-1)),src=await par.getDirectoryHandle(sel.parts.at(-1)),n=await nomLibre(par,sel.parts.at(-1)+' - copie');
   toast('<span class=ic-copy></span> Copie en cours…');const d=await copierRec(src,par,n);
@@ -272,8 +274,10 @@ async function dessinerCorbeille(){const G=$('.ed-grille',P),F=$('.ed-fil',P);G.
 async function rafraichirArbre(){ARB=await arbre();dessinerArbre()}
 
 /* ---- bouton dans la barre de navigation + raccourci ---- */
-{const N=$('#rnav');if(N&&!$('[data-doc]',N)){const b=document.createElement('button');b.dataset.doc='1';b.title='Mes documents';b.innerHTML='<span class=ic-library-big></span>';const ref=$('[data-p=bCap]',N);ref?ref.after(b):N.appendChild(b)}
- N&&N.addEventListener('click',e=>{if(e.target.closest('[data-doc]')){e.stopPropagation();afficher()}},true)}
+{const N=$('#rnav');if(N&&!$('[data-doc]',N)){const b=document.createElement('button');b.dataset.doc='1';b.title='Mes documents';b.innerHTML='<span class=ic-library-big></span>';const ref=$('[data-p=bCap]',N);ref?ref.after(b):N.appendChild(b);
+  const m=document.createElement('button');m.dataset.edoc='1';m.className='ed-modp';m.title='Modifier ce document';m.innerHTML='<span class=ic-file-pen-line></span>';b.after(m)}
+ N&&N.addEventListener('click',e=>{if(e.target.closest('[data-doc]')){e.stopPropagation();afficher()}
+  if(e.target.closest('[data-edoc]')){e.stopPropagation();const x=T.etat();if(x.cur&&x.cur.startsWith('documents/')&&window._edit)window._edit.ouvrir(x.cur.slice(10).split('/'),x.pg)}},true)}
 addEventListener('keydown',e=>{if(e.key=='Escape'&&P&&P.classList.contains('ed-on')&&!e.target.matches('input')){e.stopImmediatePropagation();fermer()}},true);
 window._docs={afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
 })();

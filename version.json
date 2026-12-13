@@ -1,5 +1,5 @@
 {
-"v": "13/12/2026 09h56",
+"v": "13/12/2026 10h35",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -297,7 +297,7 @@
 "Quiz images/monu-10-pont-du-gard.jpg": "bda011931dcc8198ab7483a23c4b749829bf3a1d9236224de7fd485eb270054a",
 "code/app-pont.js": "8244d294946f0199e6754061ea0407d327b7b1f2766511d89310869061df8aac",
 "code/documents.css": "3ef33d9e7d8aefd3d10d59b95036abf2b67e05d0b0e5be0411a84f7fed4c611f",
-"code/documents.js": "6fdaa9cf9429cfada59d58101972c9f030488e7ff245be43284722dc7e938f40",
+"code/documents.js": "1dc1a533436d8d40485f66aa6be5dced0b5064163d6db9189625d3e7e0a74a34",
 "code/donnees/avent.js": "a365534d2d7cc0a7579b894bf856ca93e38864ccfb34fe0b4c2e6aa02e2a7116",
 "code/donnees/cartes-data.js": "4e338074eb93843e12541a3a95e0709c26056ebd3b68882b95b595eca2123069",
 "code/donnees/cartes-fonds.js": "1dcc009aa30fd08cccec22746bc56bdd9520c8afcba8e1638f9664ecb86d20a3",
@@ -306,11 +306,13 @@
 "code/donnees/louvre-data.js": "4a4f0c1d937ab6c4185ccc20ea3eceb66ffb23eb40697d75e2fc0014692e95af",
 "code/donnees/musee-data.js": "b1840aa54d39a67673d1e42aad0c7341a722465fae9ea07c852a370cb12b4a4c",
 "code/donnees/quiz-data.js": "4b81d1100ec14617b866d6b94b441e26dc608b1d665bce529cee18877ba46d15",
-"code/icones.css": "48bb50e9c9b70260e1ad9284cbe51f6bf6810bab448830f6275f575f931d1997",
+"code/editeur.css": "9d4554e3a3929072b7bddb292516e5776d158d79188fb13396273c13a07af58b",
+"code/editeur.js": "205c2b7879f1de335a76b43ab7121d00d194dc699918d7d7e4d30d99d2334d78",
+"code/icones.css": "5d10ab8eb694ebdd2f2f228b061dac07029baa2be9604f51deffb9d3c814f73a",
 "code/polices.css": "6302d4deb61997e4556e1b6e5d0471c4ab87f075340232754d24a73ce561feb6",
 "code/tbi.css": "04287adf11d0252b6c63bab33c4d12d9c562d4b87a5bedb7fd5cda9d94b8c7bd",
 "code/tbi.js": "e1d19057d333c5c2ba5bd1addd27303567542247a8810615358e5a16bf077394",
-"index.html": "69c0a308d77c263614faadce720b194933a7d58058c423359201528d4e34417a",
+"index.html": "9cb7c62dd2eebf6d41b7a10e243a7ac16ac3ce7d785a6660cb81af6368db41ee",
 "pdfjs/pdf.min.js": "978fd1b2d134a98e98966186a97777bebf87d8e770dadab1ece3687e21a5aa6c",
 "pdfjs/pdf.worker.min.js": "38cde5311957b86bc3669f93e7d2566de333a90055ed6635bef60d9bf00e96f2"
 }
