@@ -2235,52 +2235,77 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
  const nextT=i=>(i+1)%G.t.length;
  const spk=t=>t.m&&t.m.length?t.m[t.pp%t.m.length]:'';
  /* ---------- configuration ---------- */
- const cfg=async()=>{stopT();await qLoad(false);const n=pool().length;
+ /* 13-12 soir : réglages en trois onglets (Jeu, Équipes, Questions) + barre « Commencer » toujours visible */
+ let TAB='jeu';
+ const cfg=async()=>{stopT();await qLoad(false);const old=$('.qzc-body',b),sy=old&&old.dataset.page==TAB?old.scrollTop:0;
   /* 09-12 : 1 ou 2 joueurs → l'équipe prend leurs prénoms (sauf nom tapé à la main) */
   C.na=C.na||[];C.noms=C.noms||[];for(let i=0;i<C.n;i++){const m=C.mem[i]||[],cu=C.noms[i]||'';if(cu&&!/^Équipe \d+$/.test(cu)&&cu!==C.na[i])continue;const nm=m.length==1?m[0]:m.length==2?m[0]+' et '+m[1]:'Équipe '+(i+1);C.noms[i]=nm;C.na[i]=nm}
+  const sco=C.md!='cg',L=eleves().length,themes=QDm(C.md).filter(d=>d[0]=='Blind test'||!QB||QB.some(q=>q.domaine==d[0]));
   const chips=a=>a.map(x=>`<span class="qz-chip" data-el="${esc(x)}">${esc(x)}</span>`).join('');
-  const ck=(k,v,l,on)=>`<label class="qz-ck"><input type="checkbox" data-${k}="${v}" ${on?'checked':''}>${l}</label>`;
-  b.innerHTML=`<div class="qz-sc2">
-  <h2>Mode</h2><div class="qz-gms qz-md">${[['sco','<span class=ic-book-open></span>','Scolaire','Révisions des notions vues en classe'],['cg','<span class=ic-party-popper></span>','Culture G','Animaux, monde, drapeaux, sciences, sport, films, jeux, énigmes, musique, blind test']].map(([k,i,t,d])=>`<button data-md="${k}" class="${C.md==k?'on':''}">${i}<b>${t}</b><small>${d}</small></button>`).join('')}</div>
-  <h2>Jeu</h2><div class="qz-gms">${Object.entries(QG).map(([k,g])=>`<button data-g="${k}" class="${C.g==k?'on':''}">${g[1]}<b>${g[0]}</b><small>${g[2]}</small></button>`).join('')}</div>${C.g=='tri'?`<div class="row qz-tfs"><b>Format</b> ${Object.entries(QTFL).map(([k,[t,d]])=>`<button class="bt ${(C.tf||'c')==k?'pri':''}" data-tf="${k}"><b>${t}</b> · ${d} camemberts</button>`).join('')}<small style="color:#6e6e73">Si plus de thèmes sont cochés, ils sont regroupés.</small></div>`:''}
-  <h2>Équipes</h2><div class="row"><label>Nombre d'équipes <select class="qn">${[2,3,4,5,6].map(k=>`<option ${k==C.n?'selected':''}>${k}</option>`).join('')}</select></label>
-  <button class="bt qrep"><span class=ic-users></span> Répartir les élèves présents</button><button class="bt qvid"${C.mem.some(m=>m&&m.length)?'':' disabled'}><span class=ic-eraser></span> Vider les équipes</button></div>
-  <div class="qz-tms">${Array.from({length:C.n},(_,i)=>`<div class="qz-tc"><button class="qz-sw" data-sw="${i}" style="--c:${C.cols[i]}" title="Changer la couleur"></button>${C.g=='tri'?`<button class="qz-shp" data-sh="${i}" title="Forme du pion : ${(QPW.find(x=>x[0]==(C.sh||[])[i])||QPW[0])[1]}"><svg viewBox="-22 -22 44 44">${qPawn((C.sh||[])[i],C.cols[i],16)}</svg></button>`:''}<input type="text" data-nm="${i}" value="${esc(C.noms[i]||'Équipe '+(i+1))}"><div class="qz-mb" data-qz="${i}">${chips(C.mem[i]||[])||'<span class="qz-ph">Glissez des prénoms ici (sinon porte-parole : chacun son tour)</span>'}</div></div>`).join('')}</div>
-  ${eleves().length?`<div class="qz-pool" data-qz="-1"><b>Élèves à placer</b>${chips(presents().filter(x=>!C.mem.slice(0,C.n).some(m=>m&&m.includes(x))))||'<span class="qz-ph">tous placés</span>'}</div>`:''}
-  <h2>Questions</h2>
-  ${C.md=='sco'?`<div class="row"><b>Niveaux</b> ${QNIV.map(v=>ck('nv',v,v,C.niv.includes(v))).join('')}</div>`:''}
-  <div class="row"><b>${C.md=='sco'?'Domaines':'Thèmes'}</b> ${QDm(C.md).filter(d=>d[0]=='Blind test'||!QB||QB.some(q=>q.domaine==d[0])).map(d=>ck('dm',d[0],`<span class="qz-tk" style="--c:${d[2]}"></span> ${d[1]}`,dl().includes(d[0]))).join('')}</div>
-  ${C.md=='sco'?`<div class="row"><b>Périodes</b> ${[1,2,3,4,5].map(p=>ck('pe',p,'P'+p,C.per.includes(p))).join('')}</div>`
-  :`<div class="qz-btb"><b><span class=ic-music></span> Blind test</b> : un morceau par ligne, <i>lien Digiview ou YouTube | réponse</i> (4 morceaux ou plus = QCM)<textarea class="qbt" rows="3" placeholder="https://ladigitale.dev/digiview/#/v/... | Titre – Artiste">${esc(store.get('quizbt',''))}</textarea></div>`}
-  <div class="row"><b>Minuteur</b> <select class="qtm">${[[0,'désactivé'],[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1 min 30'],[120,'2 min']].map(([v,l])=>`<option value="${v}" ${v==C.tm?'selected':''}>${l}</option>`).join('')}</select>
-   ${ck('op','vol','Vol de question par l\'équipe suivante',C.vol)}${ck('op','ard','Ardoises (points = réponses justes)',C.ard)}
-   ${C.g=='qvg'?`<label>Paliers <select class="qld">${[6,8,10,12,15].map(k=>`<option ${k==C.lad?'selected':''}>${k}</option>`).join('')}</select></label>`:''}</div>
-  <div class="row qz-info"><span class=ic-library></span> ${n} question${n>1?'s':''} disponible${n>1?'s':''} avec ces choix · banque ${QSRC=='Drive'?'du dossier de données':QSRC}<button class="bt qdrv"><span class=ic-refresh-cw></span> Recharger la banque de questions</button><button class="bt pri qedq"><span class=ic-square-pen></span> Modifier les questions</button></div>
-  <div class="row center" style="margin-top:2vh"><button class="bt pri qgo" style="font-size:1.3em"><span class=ic-play></span> Commencer la partie</button>${G?'<button class="bt qres" style="font-size:1.3em"><span class=ic-redo-2></span> Reprendre la partie en cours</button>':''}</div></div>`;
-  $$('[data-g]',b).forEach(x=>x.onclick=()=>{C.g=x.dataset.g;save();cfg()}); $$('[data-tf]',b).forEach(x=>x.onclick=()=>{C.tf=x.dataset.tf;save();cfg()});
-  $$('[data-md]',b).forEach(x=>x.onclick=()=>{C.md=x.dataset.md;save();cfg()});
+  const ck=(k,v,l,on,cl)=>`<label class="${cl}"><input type="checkbox" data-${k}="${v}" ${on?'checked':''}>${l}</label>`;
+  const seg=(att,opts,cur,cl)=>`<div class="qzc-seg ${cl||''}">${opts.map(([v,l])=>`<button data-${att}="${v}" class="${String(v)==String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
+  const sw=(k,t,d,on)=>`<label class="qzc-li"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" class="qzc-sw" data-op="${k}" ${on?'checked':''}></label>`;
+  const jeu=()=>`<h2>Que révise-t-on ?</h2>
+   <div class="qzc-modes">${[['sco','<span class=ic-book-open></span>','Scolaire','Les notions vues en classe'],['cg','<span class=ic-party-popper></span>','Culture G','Animaux, monde, sport, films, musique…']].map(([k,i,t,d])=>`<button data-md="${k}" class="${C.md==k?'on':''}">${i}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+   <h2>À quel jeu ?</h2>
+   <div class="qzc-games">${Object.entries(QG).map(([k,g])=>`<button data-g="${k}" class="${C.g==k?'on':''}"><i>${g[1]}</i><b>${g[0]}</b><small>${g[2]}</small></button>`).join('')}</div>
+   ${C.g=='tri'?`<div class="qzc-card"><div class="qzc-li"><span><b>Format</b><small>Nombre de camemberts à gagner</small></span>${seg('tf',Object.entries(QTFL).map(([k,[t,d]])=>[k,`${t} · ${d}`]),C.tf||'c')}</div></div>`:''}
+   ${C.g=='qvg'?`<div class="qzc-card"><div class="qzc-li"><span><b>Paliers</b><small>Questions à réussir pour atteindre le sommet</small></span>${seg('lad',[6,8,10,12,15].map(k=>[k,k]),C.lad)}</div></div>`:''}
+   <h2>Règles</h2>
+   <div class="qzc-card"><div class="qzc-li"><span><b>Minuteur</b><small>Temps pour répondre</small></span>${seg('tm',[[0,'Sans'],[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1 min 30'],[120,'2 min']],C.tm)}</div>
+    ${sw('vol','Vol de question','L\'équipe suivante peut répondre après une erreur',C.vol)}
+    ${sw('ard','Ardoises','Toutes les équipes répondent : points pour les réponses justes',C.ard)}</div>`;
+  const equipes=()=>`<div class="qzc-tools"><b>Équipes</b>${seg('n',[2,3,4,5,6].map(k=>[k,k]),C.n,'lg')}<span class="qzc-sp"></span>
+    <button class="bt qrep"><span class=ic-users></span> Répartir les présents</button><button class="bt qvid"${C.mem.some(m=>m&&m.length)?'':' disabled'}><span class=ic-eraser></span> Vider</button></div>
+   ${L?`<div class="qz-pool" data-qz="-1"><b>À placer</b>${chips(presents().filter(x=>!C.mem.slice(0,C.n).some(m=>m&&m.includes(x))))||'<span class="qz-ph">Tous les élèves présents sont placés</span>'}</div>`:''}
+   <div class="qz-tms n${C.n}">${Array.from({length:C.n},(_,i)=>`<div class="qz-tc" style="--c:${C.cols[i]}"><div class="qzc-th"><button class="qz-sw" data-sw="${i}" title="Changer la couleur"></button><input type="text" data-nm="${i}" value="${esc(C.noms[i]||'Équipe '+(i+1))}">${C.g=='tri'?`<button class="qz-shp" data-sh="${i}" title="Forme du pion : ${(QPW.find(x=>x[0]==(C.sh||[])[i])||QPW[0])[1]}"><svg viewBox="-22 -22 44 44">${qPawn((C.sh||[])[i],C.cols[i],16)}</svg></button>`:''}</div><div class="qz-mb" data-qz="${i}">${chips(C.mem[i]||[])||'<span class="qz-ph">Glissez des prénoms ici</span>'}</div></div>`).join('')}</div>
+   <p class="qzc-hint">Touchez le rond pour changer la couleur. Sans prénoms, le porte-parole change à chaque tour.</p>`;
+  const questions=()=>`${sco?`<div class="qzc-duo"><div><h2>Niveaux</h2><div class="qzc-pills">${QNIV.map(v=>ck('nv',v,v,C.niv.includes(v),'qzc-pill')).join('')}</div></div>
+     <div><h2>Périodes</h2><div class="qzc-pills">${[1,2,3,4,5].map(p=>ck('pe',p,'P'+p,C.per.includes(p),'qzc-pill')).join('')}</div></div></div>`:''}
+   <div class="qzc-hd"><h2>${sco?'Domaines':'Thèmes'}</h2><button class="bt qall">Tout cocher</button><button class="bt qnone">Tout décocher</button></div>
+   <div class="qzc-tiles ${sco?'sco':'cg'}">${themes.map(d=>ck('dm',d[0],`<i style="--d:${d[2]}"></i><span>${d[1]}</span>`,dl().includes(d[0]),'qzc-tile')).join('')}</div>
+   ${!sco&&C.domcg.includes('Blind test')?`<div class="qz-btb"><b><span class=ic-music></span> Morceaux du blind test</b><small>Un par ligne : lien Digiview ou YouTube | réponse (4 ou plus = QCM)</small><textarea class="qbt" rows="3" placeholder="https://ladigitale.dev/digiview/#/v/... | Titre – Artiste">${esc(store.get('quizbt',''))}</textarea></div>`:''}
+   <div class="qzc-bank"><span><span class=ic-library></span> Banque ${QSRC=='Drive'?'du dossier de données':QSRC}</span><span class="qzc-sp"></span><button class="bt qdrv"><span class=ic-refresh-cw></span> Recharger la banque</button><button class="bt qedq"><span class=ic-square-pen></span> Modifier les questions</button></div>`;
+  b.innerHTML=`<div class="qz-cfg">
+  <div class="qzc-tabs">${[['jeu','<span class=ic-dices></span>','Jeu'],['eq','<span class=ic-users></span>','Équipes'],['qs','<span class=ic-library></span>','Questions']].map(([k,i,t])=>`<button data-tab="${k}" class="${TAB==k?'on':''}">${i}<span><b>${t}</b><small></small></span></button>`).join('')}</div>
+  <div class="qzc-body" data-page="${TAB}"><div class="qzc-in">${TAB=='eq'?equipes():TAB=='qs'?questions():jeu()}</div></div>
+  <div class="qzc-foot"><div class="qzc-sum"><b></b><small></small></div>${G?'<button class="bt qres"><span class=ic-redo-2></span> Reprendre la partie</button>':''}<button class="bt pri qgo"><span class=ic-play></span> Commencer</button></div></div>`;
+  /* compteurs mis à jour sans tout redessiner */
+  const upd=()=>{const n=pool().length,nd=doms().length,T=$$('.qzc-tabs small',b);
+   T[0].textContent=(sco?'Scolaire':'Culture G')+' · '+(C.g=='qvg'?'Qui veut gagner':QG[C.g][0]);
+   T[1].textContent=C.n+' équipes';
+   T[2].textContent=nd+(sco?' domaine':' thème')+(nd>1?'s':'')+(sco?' · '+(C.niv.join(', ')||'aucun niveau'):'');
+   $('.qzc-sum b',b).textContent=n+' question'+(n>1?'s':'')+' disponible'+(n>1?'s':'');
+   const pb=!nd?'Cochez au moins un '+(sco?'domaine':'thème'):n<(C.g=='jeo'?5:4)?'Pas assez de questions : élargissez la sélection':'';
+   $('.qzc-sum small',b).textContent=pb||QG[C.g][0]+' · '+C.n+' équipes';$('.qzc-sum',b).classList.toggle('ko',!!pb)};
+  upd();$('.qzc-body',b).scrollTop=sy;
+  const on=(sel,f)=>$$(sel,b).forEach(x=>x.onclick=()=>f(x));
+  on('[data-tab]',x=>{TAB=x.dataset.tab;cfg()});
+  on('[data-g]',x=>{C.g=x.dataset.g;save();cfg()});on('[data-tf]',x=>{C.tf=x.dataset.tf;save();cfg()});
+  on('[data-md]',x=>{C.md=x.dataset.md;save();cfg()});
+  on('[data-n]',x=>{C.n=+x.dataset.n;save();cfg()});
+  on('[data-tm],[data-lad]',x=>{if(x.dataset.tm!=null)C.tm=+x.dataset.tm;else C.lad=+x.dataset.lad;save();$$('button',x.parentNode).forEach(y=>y.classList.toggle('on',y==x))});
   $('.qbt',b)&&($('.qbt',b).onchange=e=>{store.set('quizbt',e.target.value);cfg()});
-  $('.qn',b).onchange=e=>{C.n=+e.target.value;save();cfg()};
   $$('[data-nm]',b).forEach(x=>x.oninput=()=>{C.noms[+x.dataset.nm]=x.value;save()});
-  $$('[data-sh]',b).forEach(x=>x.onclick=()=>{const i=+x.dataset.sh;C.sh=(C.sh||[]).slice();const k=QPW.findIndex(y=>y[0]==C.sh[i]);C.sh[i]=QPW[(k+1)%QPW.length][0];save();cfg()});
-  $$('[data-sw]',b).forEach(x=>x.onclick=()=>{const i=+x.dataset.sw,us=C.cols.slice(0,C.n);let j=QCOL.indexOf(C.cols[i]);for(let k=0;k<QCOL.length;k++){j=(j+1)%QCOL.length;if(!us.includes(QCOL[j]))break}C.cols[i]=QCOL[j];save();cfg()});
-  $('.qrep',b).onclick=()=>{const P=shuffle(presents().slice());if(!P.length)return toast('Aucune liste d\'élèves');C.mem=Array.from({length:C.n},()=>[]);P.forEach((p,i)=>C.mem[i%C.n].push(p));save();cfg()};
+  on('[data-sh]',x=>{const i=+x.dataset.sh;C.sh=(C.sh||[]).slice();const k=QPW.findIndex(y=>y[0]==C.sh[i]);C.sh[i]=QPW[(k+1)%QPW.length][0];save();cfg()});
+  on('[data-sw]',x=>{const i=+x.dataset.sw,us=C.cols.slice(0,C.n);let j=QCOL.indexOf(C.cols[i]);for(let k=0;k<QCOL.length;k++){j=(j+1)%QCOL.length;if(!us.includes(QCOL[j]))break}C.cols[i]=QCOL[j];save();cfg()});
+  on('.qrep',()=>{const P=shuffle(presents().slice());if(!P.length)return toast('Aucune liste d\'élèves');C.mem=Array.from({length:C.n},()=>[]);P.forEach((p,i)=>C.mem[i%C.n].push(p));save();cfg()});
   $$('.qz-chip',b).forEach(ch=>ch.onpointerdown=e=>{e.preventDefault();const nm=ch.dataset.el,r=ch.getBoundingClientRect(),gh=ch.cloneNode(true),dx=e.clientX-r.left,dy=e.clientY-r.top;gh.classList.add('qz-gh');gh.style.left=r.left+'px';gh.style.top=r.top+'px';document.body.appendChild(gh);ch.style.opacity=.3;
    const zo=ev=>{const z=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-qz]');return z&&b.contains(z)?z:null};
    const mv=ev=>{gh.style.left=ev.clientX-dx+'px';gh.style.top=ev.clientY-dy+'px';const z=zo(ev);$$('[data-qz]',b).forEach(y=>y.classList.toggle('ov',y==z))};
    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);gh.remove();const z=zo(ev);
     if(z){C.mem=Array.from({length:Math.max(C.n,C.mem.length)},(_,i)=>(C.mem[i]||[]).filter(x=>x!=nm));const k=+z.dataset.qz;if(k>=0)C.mem[k].push(nm);save()}cfg()};
    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
-  $('.qvid',b).onclick=()=>{C.mem=[];save();cfg()};
+  on('.qvid',()=>{C.mem=[];save();cfg()});
   const rd=(a,k,num)=>$$(`[data-${a}]`,b).filter(x=>x.checked).map(x=>num?+x.dataset[k]:x.dataset[k]);
-  $$('[data-nv],[data-dm],[data-pe]',b).forEach(x=>x.onchange=()=>{if(C.md=='cg')C.domcg=rd('dm','dm');else{C.niv=rd('nv','nv');C.dom=rd('dm','dm');C.per=rd('pe','pe',1)}save();$('.qz-info',b).firstChild.nextSibling.textContent=` ${pool().length} question(s) disponible(s) avec ces choix · banque ${QSRC=='Drive'?'du dossier de données':QSRC}`});
+  const lire=()=>{if(C.md=='cg')C.domcg=rd('dm','dm');else{C.niv=rd('nv','nv');C.dom=rd('dm','dm');C.per=rd('pe','pe',1)}save();upd()};
+  $$('[data-nv],[data-dm],[data-pe]',b).forEach(x=>x.onchange=()=>{lire();if(x.dataset.dm=='Blind test')cfg()});
+  on('.qall,.qnone',x=>{const v=x.classList.contains('qall');$$('[data-dm]',b).forEach(y=>y.checked=v);lire();if(C.md=='cg')cfg()});
   $$('[data-op]',b).forEach(x=>x.onchange=()=>{C[x.dataset.op]=x.checked?1:0;save()});
-  $('.qtm',b).onchange=e=>{C.tm=+e.target.value;save()};
-  $('.qld',b)&&($('.qld',b).onchange=e=>{C.lad=+e.target.value;save()});
-  $('.qdrv',b).onclick=async()=>{const s=await qLoad(true);toast(s=='Drive'?'Banque de questions rechargée':'Fichier de la banque introuvable : banque intégrée utilisée');cfg()};
-  $('.qres',b)&&($('.qres',b).onclick=()=>{C=Object.assign(C,G.C);board()});
-  $('.qedq',b).onclick=()=>qEdit(b,cfg,C.md);
-  $('.qgo',b).onclick=start};
+  on('.qdrv',async()=>{const s=await qLoad(true);toast(s=='Drive'?'Banque de questions rechargée':'Fichier de la banque introuvable : banque intégrée utilisée');cfg()});
+  on('.qres',()=>{C=Object.assign(C,G.C);board()});
+  on('.qedq',()=>qEdit(b,cfg,C.md));
+  on('.qgo',()=>start())};
  /* ---------- partie ---------- */
  const start=()=>{let P=pool(),D=doms();if(!D.length)return toast('Cochez au moins un domaine');if(P.length<(C.g=='jeo'?5:4))return toast('Pas assez de questions : cochez d\'autres niveaux, domaines ou périodes');
   G={g:C.g,C:{md:C.md,domcg:C.domcg,niv:C.niv,dom:C.dom,per:C.per,tm:C.tm,vol:C.vol,ard:C.ard,lad:C.lad},t:Array.from({length:C.n},(_,i)=>({n:C.noms[i]||'Équipe '+(i+1),c:C.cols[i],sh:(C.sh||[])[i]||QPW[i%QPW.length][0],s:0,m:(C.mem[i]||[]).filter(x=>!absToday().includes(x)),pp:0,pa:[],pos:0,lv:0,fin:0,jk:{f:1,c:1,p:1}})),cur:0,used:[]};
