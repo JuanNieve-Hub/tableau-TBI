@@ -165,5 +165,29 @@ document.addEventListener('dragover',e=>{const P=$('#ed-docs.ed-on');if(P&&e.dat
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget){const P=$('#ed-docs');P&&P.classList.remove('ed-xdrop')}});
 document.addEventListener('drop',e=>{const P=$('#ed-docs.ed-on');if(!P||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();P.classList.remove('ed-xdrop');const L=[...e.dataTransfer.files];tache(()=>importerFichiers(L))});
 
+/* 13-12 : document de démo importé au 1er lancement (collègues) — version.json {demo:{v,f}} ; absent (mode Théo, Drive) → rien.
+   store 'demo1' = {v, mod} : v importée/vue, mod = « modifie » du document importé (mise à jour seulement s'il n'a pas été modifié). */
+(function(){const st=T.store,K='demo1',DN='Démo',NOM='Découvrir le Tableau TBI';let info=null,fin=false;
+ async function essai(){if(fin||occupe.v)return;
+  if(!info){for(const u of window.__tbiApp?['version.json','../version.json']:['version.json']){try{const r=await fetch(u,{cache:'no-store'});const j=r.ok?await r.json():null;info=j&&j.demo;}catch(e){}if(info)break}if(!info){fin=true;return}}  /* appli collègue : version.json est un niveau au-dessus de l'outil */
+  const s=st.get(K,null);if(s&&s.v>=info.v){fin=true;return}
+  const R=await D.racine(false);if(!R)return;
+  const lireMod=async()=>{try{const d=await(await R.getDirectoryHandle(DN)).getDirectoryHandle(NOM);const t=await I.lireTexte(d,'document.json');return t?JSON.parse(t).modifie||'':null}catch(e){return null}};
+  const m=await lireMod();
+  if(m!==null&&!(s&&m===s.mod)){st.set(K,{v:info.v,mod:s?s.mod:m});fin=true;return}  /* déjà là (chez Théo) ou modifié : on n'y touche pas */
+  if(m===null&&s){st.set(K,{v:info.v,mod:s.mod});fin=true;return}                     /* supprimée : elle ne revient pas */
+  occupe.v=true;try{
+   const r=await fetch(info.f.split('/').map(encodeURIComponent).join('/'),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+   const f=new File([await r.blob()],NOM+'.zip',{type:'application/zip'});
+   const dd=await R.getDirectoryHandle(DN,{create:true});
+   if(m!==null)await dd.removeEntry(NOM,{recursive:true});
+   await importerZip(f,{h:dd,parts:[DN]});
+   st.set(K,{v:info.v,mod:await lireMod()});fin=true;
+   try{I.rafraichirVue()}catch(e){}
+   toast(`<span class=ic-library-big></span> Document de démo ${m!==null?'mis à jour':'ajouté'} dans Mes documents`,4000);
+  }catch(e){console.warn('démo',e)}finally{occupe.v=false}}
+ const go=()=>{if(fin)return;essai().catch(e=>console.warn('démo',e)).finally(()=>{if(!fin)setTimeout(go,10000)})};
+ setTimeout(go,4000);
+ window._demo={essai};})();
 window._ech={menuExporter,choisirImport,exporterPdf,exporterZip,importerFichiers,zipper,dezipper,pdfDepuisJpegs};
 })();

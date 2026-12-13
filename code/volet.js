@@ -11,7 +11,7 @@ body.diapo.vl-ok #vl-fl{display:grid}
 #vl{position:fixed;left:0;z-index:9;width:212px;display:none;flex-direction:column;gap:10px;overflow-y:auto;padding:12px 12px 12px 14px;background:rgba(22,24,28,.88);backdrop-filter:blur(8px);box-shadow:4px 0 18px rgba(0,0,0,.35);scrollbar-width:thin;scrollbar-color:#555 transparent}
 body.diapo.vl-ok #vl.on{display:flex}
 #vl .vl-p{position:relative;flex:none;display:flex;gap:6px;align-items:flex-start;cursor:pointer;color:#aab1bd;font:600 12px Hyperlegible,system-ui}
-#vl .vl-p i{font-style:normal;width:18px;text-align:right;padding-top:2px}
+#vl .vl-p i{font-style:normal;flex:none;width:18px;text-align:right;padding-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}#vl .vl-p canvas,#vl .vl-p img{flex:none}
 #vl .vl-p canvas,#vl .vl-p img{width:162px;height:91px;object-fit:contain;background:#2a2e35;border-radius:4px;outline:2px solid transparent;outline-offset:1px}
 #vl .vl-p:hover canvas,#vl .vl-p:hover img{outline-color:rgba(255,255,255,.35)}
 #vl .vl-p.cur{color:#fff}#vl .vl-p.cur canvas,#vl .vl-p.cur img{outline:3px solid #b88518}`;

@@ -2,8 +2,11 @@
 #ed-calque{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none}
 #ed-calque .ed-objs,.ed-page .ed-objs{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none}
 .ed-o{position:absolute;box-sizing:border-box;overflow:hidden;font-family:Hyperlegible,Verdana,sans-serif;color:#1d2433;line-height:1.25;transform-origin:50% 50%}
-.ed-texte{padding:8px 12px;overflow-wrap:anywhere}.ed-texte ul,.ed-texte ol{margin:.2em 0;padding-left:1.4em}.ed-texte p,.ed-texte div{margin:0}
-.ed-titre{display:flex;align-items:center;padding:0 24px;font:700 44px Hyperlegible,Verdana,sans-serif;color:#1d2433;white-space:nowrap;text-overflow:ellipsis}
+.ed-texte{padding:8px 12px;overflow-wrap:anywhere}.ed-texte ul,.ed-texte ol{margin:.2em 0;padding-left:var(--ret,1.4em)}.ed-texte p,.ed-texte div{margin:0}
+/* 13-12 : espace entre paragraphes (--esp), exposant/indice */
+.ed-texte.ed-espp>:is(div,p,ul,ol)+:is(div,p,ul,ol),.ed-texte.ed-espp li+li{margin-top:var(--esp)}
+.ed-texte sup,.ed-texte sub{font-size:.65em;line-height:0}
+.ed-titre{display:flex;align-items:center;padding:0 24px;font:700 36px Hyperlegible,Verdana,sans-serif;color:#1d2433;white-space:nowrap;text-overflow:ellipsis}
 .ed-image img{position:absolute;max-width:none;object-fit:fill;user-select:none}
 .ed-manque{position:absolute;inset:0;display:grid;place-items:center;background:#eef1f5;color:#8a94a6;font-size:60px}
 .ed-cache{transition:opacity .45s,transform .45s}.ed-cache.ed-fondu{opacity:0;pointer-events:none!important}.ed-cache.ed-glisse{transform:translateX(110%);opacity:.2;pointer-events:none!important}
@@ -86,3 +89,9 @@
 #ed-docs .ed-xpop button b{display:block;font-size:17px}.ed-xpop button small{display:block;color:#5b6473;font-size:14px;margin-top:2px;line-height:1.3}
 .ed-xn{color:#8a94a6;font-size:13px;margin:4px 4px 0}
 #ed-docs.ed-xdrop .ed-droite{outline:3px dashed #2f6fd0;outline-offset:-10px;background:rgba(47,111,208,.06)}
+/* 13-12 (point 9) : tableau */
+.ed-tableau{overflow:hidden}.ed-tab td{user-select:none}.ed-tableau.ed-ed .ed-tab td{user-select:text}
+/* 13-12 : pointe des bulles visible hors du cadre ; texte des caches ajusté à leur taille */
+.ed-o.ed-forme{overflow:visible}
+.ed-o.ed-cache{container-type:size}
+.ed-ctx{font-size:min(64px,28cqh,12cqw);line-height:1.1}

@@ -1243,3 +1243,13 @@ html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button.zpc{width:calc(var(--bh) * 1
 #drawbar .shp .fic,#drawbar .shb .fic{display:grid;place-items:center;width:100%;height:100%}
 #drawbar .shp .fic svg{width:32px;height:24px;overflow:visible}
 #drawbar .shb .fic svg{width:1em;height:.8em;overflow:visible}
+
+/* 13-12 : minuteur à droite du rappel (boîte à mots de la roue) */
+.rhx-bi.hc{display:grid;grid-template-columns:1fr auto;align-content:center;column-gap:1.5em}
+.rhx-bi.hc>.rhx-ai{grid-column:1}
+#wins .rhx-bi .rhx-bt{grid-column:2;grid-row:1/span 9;align-self:center;display:flex;flex-direction:column;align-items:center;gap:.1em;padding:.5em 1.1em;min-width:7.5em;border:0;border-radius:18px;background:#fff!important;box-shadow:0 2px 10px rgba(0,0,0,.08);color:#1f2329!important;cursor:pointer;font:inherit}
+#wins .rhx-bi .rhx-bt>[class^=ic-]{font-size:1.4em;color:#7b56c8}
+#wins .rhx-bi .rhx-bt b{color:#1f2329;font-size:3.6em;line-height:1;font-variant-numeric:tabular-nums;font-weight:700}
+#wins .rhx-bi .rhx-bt small{font-size:.8em;color:#7a818c;text-transform:uppercase;letter-spacing:.05em}
+#wins .rhx-bi .rhx-bt.off b{color:#9aa0a8}
+#wins .rhx-bi .rhx-bt.al{background:#fdecea!important}#wins .rhx-bi .rhx-bt.al b{color:#e0453a}

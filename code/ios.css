@@ -281,9 +281,9 @@
 #ios#ios#ios#ios#ios#ios #rsetp .rlab{margin:18px 18px 7px!important;font-weight:600!important;font-size:12.5px!important}
 /* interrupteur iOS 26 : piste 64×28, curseur en capsule */
 #ios#ios#ios#ios#ios#ios #rsetp>button[data-o]::before,#ios#ios#ios#ios#ios#ios #rsetp>button[data-o].on::before{width:64px!important;height:28px!important;border-radius:999px!important;
- background:radial-gradient(circle at 14px 50%,#fff 11.5px,transparent 12.5px),radial-gradient(circle at 26px 50%,#fff 11.5px,transparent 12.5px),linear-gradient(#fff,#fff) 14px 50%/12px 23px no-repeat,#e3e3e8!important;
+ background:radial-gradient(ellipse 17px 11.5px at 20px 50%,#fff calc(100% - 1px),transparent 100%),#e3e3e8!important;
  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),0 0 0 0 transparent!important}
-#ios#ios#ios#ios#ios#ios #rsetp>button[data-o].on::before{background:radial-gradient(circle at 38px 50%,#fff 11.5px,transparent 12.5px),radial-gradient(circle at 50px 50%,#fff 11.5px,transparent 12.5px),linear-gradient(#fff,#fff) 38px 50%/12px 23px no-repeat,#30d158!important}
+#ios#ios#ios#ios#ios#ios #rsetp>button[data-o].on::before{background:radial-gradient(ellipse 17px 11.5px at 44px 50%,#fff calc(100% - 1px),transparent 100%),#30d158!important}
 
 /* ----- bulles ----- */
 #ios#ios#ios#ios#ios#ios #ask{border-radius:999px!important;padding:8px 8px 8px 20px!important;font:600 17px var(--sf)!important}

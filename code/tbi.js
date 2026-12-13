@@ -1158,13 +1158,19 @@ T('roue',{t:'Roue à histoires',i:'<span class=ic-ferris-wheel></span>',c:'jx',w
   if(t.classList.contains('rhx-df'))askYes(t,'Revenir aux listes par défaut ?',()=>{store.set('rhx_l',{});ed()});
   if(t.classList.contains('rhx-ok'))b.classList.remove('ed')});
  E.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT')$('[data-add]',e.target.parentNode).click()});
+ /* 13-12 : minuteur d'écriture (ou chrono) affiché à droite du rappel dans la boîte à mots */
+ const tw=()=>{const W=$$('#wins .win');return W.find(x=>x._id=='minuteur'&&x._mini)||W.find(x=>x._id=='chrono'&&x._mini)};let bti=null;
+ const btU=()=>{if(!b.isConnected||!b.classList.contains('bx')){clearInterval(bti);bti=null;return}const bi=$('.rhx-bi',b),m=tw();let el=$('.rhx-bt',bi);bi.classList.toggle('hc',!!m);if(!m){if(el)el.remove();return}
+  if(!el){el=document.createElement('button');el.className='rhx-bt';el.title='Pause / reprise';el.innerHTML=`<span class=ic-${m._id=='chrono'?'timer':'hourglass'}></span><b></b><small></small>`;bi.appendChild(el)}
+  const on=m._mini.on(),al=m.classList.contains('alarm');$('b',el).textContent=m._mini.txt();el.classList.toggle('off',!on&&!al);el.classList.toggle('al',al);$('small',el).textContent=al?'Terminé':!on?'En pause':m._id=='chrono'?'Chrono':'Temps restant'};
  const sel=$('.rhx-d',b);sel.value=S.d;sel.onchange=()=>{S.d=+sel.value;keep()};
  b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||E.contains(t))return;
   if(t.classList.contains('rhx-go'))spin();
   if(t.classList.contains('rhx-l')&&!busy){S.lk[t.dataset.k]=!S.lk[t.dataset.k];keep();grid()}
   if(t.classList.contains('rhx-c')&&!busy){S.c=S.c?0:1;keep();grid()}
   if(t.classList.contains('rhx-a'))aff(true);
-  if(t.classList.contains('rhx-bo')){$('.rhx-bi',b).innerHTML=ks().map(([k,n,i])=>`<div class=rhx-ai data-k=${k}><span class=ic-${i}></span><small>${n}</small><span>${S.cur[k]?esc(rhxT(S.cur[k])):'?'}</span></div>`).join('');b.classList.add('bx')}
+  if(t.classList.contains('rhx-bo')){$('.rhx-bi',b).innerHTML=ks().map(([k,n,i])=>`<div class=rhx-ai data-k=${k}><span class=ic-${i}></span><small>${n}</small><span>${S.cur[k]?esc(rhxT(S.cur[k])):'?'}</span></div>`).join('');b.classList.add('bx');btU();clearInterval(bti);bti=setInterval(btU,250)}
+  if(t.classList.contains('rhx-bt')){const m=tw();if(m)m._mini.tog();btU()}
   if(t.classList.contains('rhx-bf'))b.classList.remove('bx');
   if(t.classList.contains('rhx-x'))aff(false);
   if(t.classList.contains('rhx-e')){ed();b.classList.add('ed')}
@@ -1812,18 +1818,22 @@ let curMod=0;
 async function refresh(silent){if(!dirH){if(!silent)toast('Choisis d\'abord le dossier des diaporamas (<span class=ic-folder-open></span>)');return}try{files=await scan(dirH)}catch(e){return}buildList();const f=files.find(x=>x.path==cur);if(f){$('#sList').value=files.indexOf(f);await openFile(f)}if(!silent)toast('<span class=ic-refresh-cw></span> Diaporama actualisé')}
 setInterval(async()=>{if(!document.body.classList.contains('diapo')||!dirH||!cur||cur.startsWith('fichier:'))return;try{const f=files.find(x=>x.path==cur);if(!f)return;const fl=await f.h.getFile();if(fl.lastModified!=curMod){await refresh(true);toast('<span class=ic-refresh-cw></span> Nouvelle version du diaporama chargée');return}
  const pp=files.find(x=>x.path.toLowerCase()==cur.toLowerCase().replace(/\.pdf$/,'.pptx'));if(pp){const pf=await pp.h.getFile();if(pf.lastModified>fl.lastModified+60000)warn(WARN_PPT)}}catch(e){}},15000);
+/* 13-12 : document du jour (Mes documents) ouvert à la place du PDF du jour, une fois par jour et par session */
+let docJourVu='';
+async function docJour(){const t=todayStr();if(docJourVu==t)return false;docJourVu=t;try{const D=window._docs,pp=D&&D.duJour&&await D.duJour(t);if(pp&&document.body.classList.contains('diapo')){await D.ouvrir(pp);toast('<span class=ic-calendar-days></span> Document du jour ouvert');return true}}catch(e){}return false}
 async function loadDir(ask){
  if(!dirH&&window.__tbiApp)dirH=await window.__tbiApp.dossier('slides');
  if(!dirH)dirH=await idb('readonly',s=>s.get('dir'));
- if(!dirH){smsg(`Choisis une seule fois le <b>dossier de tes diaporamas</b><br>(fichiers PDF, éventuellement rangés en sous-dossiers).<br>${BTN_DIR}`);return}
+ if(!dirH){smsg(`Choisis une seule fois le <b>dossier de tes diaporamas</b><br>(fichiers PDF, éventuellement rangés en sous-dossiers).<br>${BTN_DIR}`);docJour();return}
  let p='denied';try{p=await dirH.queryPermission({mode:'read'});if(p!='granted'&&ask)p=await dirH.requestPermission({mode:'read'})}catch(e){}
- if(p!='granted'){smsg(`<button id="sAuth"><span class=ic-lock-open></span> Ouvrir mes diaporamas</button>`);$('#sAuth').onclick=()=>loadDir(true);return}
+ if(p!='granted'){smsg(`<button id="sAuth"><span class=ic-lock-open></span> Ouvrir mes diaporamas</button>`);$('#sAuth').onclick=()=>loadDir(true);docJour();return}
  smsg('Recherche des diaporamas…');try{files=await scan(dirH)}catch(e){smsg('Dossier introuvable. '+BTN_DIR);return}
  const pdfs=buildList();
  const t=todayStr(),today=pdfs.filter(f=>f.name.toLowerCase().includes(t)).sort((a,c)=>a.name.length-c.name.length)[0],last=pdfs.find(f=>f.path==store.get('lastPdf','')),f=today||last;
  const ppt=files.find(f=>!/\.pdf$/i.test(f.name)&&f.name.toLowerCase().includes(t));
  if(f){$('#sList').value=files.indexOf(f);await openFile(f);if(!today)warn(ppt?`<span class=ic-triangle-alert></span> Le diaporama du jour n'existe qu'en PowerPoint (${esc(ppt.name)}) : exporte-le en PDF.`:'Pas de diaporama pour aujourd\'hui : dernier ouvert affiché.')}
- else smsg(ppt?`Le diaporama du jour existe en PowerPoint mais pas en PDF :<br><b>${esc(ppt.name)}</b><br>PowerPoint › Fichier › Exporter › PDF (même nom, même dossier).`:pdfs.length?(['a','h'].includes(store.get('dock','a'))?'Choisis le diaporama dans <span class=ic-settings></span> Réglages.<br><button onclick="document.querySelector(\'#rail .rset\').click()"><span class=ic-settings></span> Choisir un diaporama</button>':'Choisis un diaporama dans la liste des commandes du diaporama.'):'Aucun PDF dans ce dossier. '+BTN_DIR)}
+ else smsg(ppt?`Le diaporama du jour existe en PowerPoint mais pas en PDF :<br><b>${esc(ppt.name)}</b><br>PowerPoint › Fichier › Exporter › PDF (même nom, même dossier).`:pdfs.length?(['a','h'].includes(store.get('dock','a'))?'Choisis le diaporama dans <span class=ic-settings></span> Réglages.<br><button onclick="document.querySelector(\'#rail .rset\').click()"><span class=ic-settings></span> Choisir un diaporama</button>':'Choisis un diaporama dans la liste des commandes du diaporama.'):'Aucun PDF dans ce dossier. '+BTN_DIR)
+ await docJour()}
 async function openFile(f){if(!f)return;warn('');try{const fl=await f.h.getFile(),pp=files.find(x=>x.path.toLowerCase()==f.path.toLowerCase().replace(/\.pdf$/,'.pptx'));
  curMod=fl.lastModified;if(pp&&pp.mod>fl.lastModified+60000)warn(WARN_PPT);await openData(await fl.arrayBuffer(),f.path)}catch(e){smsg('Impossible de lire ce fichier.')}}
 async function openData(buf,key){if(!window.pdfjsLib){smsg('Lecteur PDF indisponible : le dossier « pdfjs » doit rester à côté de ce fichier.');return}
@@ -1995,7 +2005,7 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
  const dz=document.createElement('div');dz.id='rdz';B.appendChild(dz);
  const sp=(el,k,v)=>el.style.setProperty(k,v,'important');
  const rS=()=>B.classList.contains('dk-h')?'b':store.get('rside','r');
- const BARS=[{k:'r',el:rl,ok:'blr'},{k:'b2',el:g2,ok:'blr'},{k:'n',el:nv,ok:'btlr'}];
+ const BARS=[{k:'r',el:rl,ok:'br'},{k:'b2',el:g2,ok:'br'},{k:'n',el:nv,ok:'br'}];/* 13-12 : plus de bord gauche ni haut (la flèche du volet des diapos restait inaccessible) */
  const side=b=>b.k=='r'?rS():b.k=='b2'?store.get('b2s',rS()):store.get('nside','b');
  const RAD={l:'0 14px 14px 0',r:'14px 0 0 14px',b:'14px 14px 0 0',t:'0 0 14px 14px'},GAP=8;
  let lastSig='';
@@ -2048,7 +2058,10 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
     else store.set(b.k=='b2'?'b2s':'nside',s)}
    lay();setTimeout(lay,60)};
   grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);grip.addEventListener('dblclick',()=>{store.set('pos_'+b.k,null);store.set('ps_'+b.k,null);lay()})};
- if(store.get('b2s',null)==null)store.set('b2s',rS());mkDrag(g,BARS[0]);mkDrag(g3,BARS[1]);mkDrag(ng,BARS[2]);
+ /* 13-12 : une fois, toutes les barres en bas (nouvelle position par défaut) ; ensuite seulement bas ou droite */
+ if(!store.get('bas1',0)){store.set('bas1',1);store.set('rside','r');['r','b2','n'].forEach(k=>{store.set('pos_'+k,null);store.set('ps_'+k,null)});store.set('b2s','b');store.set('nside','b');if(!B.classList.contains('dk-h'))setPos('h')}
+ if(store.get('rside','r')=='l')store.set('rside','r');if(!'br'.includes(store.get('b2s','b')))store.set('b2s','b');if(!'br'.includes(store.get('nside','b')))store.set('nside','b');
+if(store.get('b2s',null)==null)store.set('b2s',rS());mkDrag(g,BARS[0]);mkDrag(g3,BARS[1]);mkDrag(ng,BARS[2]);
  lastSig=sig();lay()}
 /* opacité commune des barres (Réglages) */
 {const r=$('#rbop'),v=$('#rbopv'),ap=x=>{x=Math.min(100,Math.max(20,+x||100));document.documentElement.style.setProperty('--bop',x/100);r.value=x;v.textContent=x+' %'};
@@ -2417,6 +2430,11 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
  op0?op0.insertAdjacentHTML('beforebegin',h):SP.insertAdjacentHTML('beforeend',h);
  const r=$('#rclkop'),v=$('#rclkopv'),ap=x=>{x=Math.min(100,Math.max(20,+x||100));b.style.opacity=x/100;r.value=x;v.textContent=x+' %'};ap(store.get('clkop',100));r.oninput=()=>{ap(r.value);store.set('clkop',+r.value)};
  const o=window._opt;window._opt=k=>{o(k);upd()};window._opt();addEventListener('resize',put)}
+/* 13-12 : tout clic ou toucher en dehors d'une bulle ouverte la ferme (le bouton qui l'ouvre garde son propre comportement) */
+{const BUL=()=>[[menu,'#dock button[data-m],#rail button[data-m]'],[$('#rsetp'),'.rset'],[$('.pal',db),'.cur'],[$('.shp',db),'.shb'],[$('.gpp',db),'.geb']];
+ const ferme=t=>BUL().forEach(([el,op])=>{if(!el||!el.classList.contains('open')||(t&&(el.contains(t)||t.closest(op))))return;el.classList.remove('open');if(el==menu)curM=null});
+ addEventListener('pointerdown',e=>{if(e.target instanceof Element)ferme(e.target)},true);
+ addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&/^(IFRAME|WEBVIEW)$/.test(a.tagName))ferme(null)},0))}
 /* touche Échap */
 addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=el=>{if(el&&el.classList.contains('open')){el.classList.remove('open');done=true}};
  c(menu);if(done)curM=null;c($('#rsetp'));c($('.pal',db));c($('.shp',db));if($('#ask')){$('#ask').remove();done=true}
