@@ -100,7 +100,7 @@ async function objetEl(o,doc,pres){
  else if(o.type=='titre'){const m=MATIERES[o.matiere];e.style.background=o.fondCouleur||(m?m[1]:'#dfe4ea');styleTitre(e,o);e.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>`+(o.texte?'\u202f: ':''):'')+esc(o.texte||'')}
  else if(o.type=='image'){const u=await mediaUrl(doc,o.src||o.url);const r=Array.isArray(o.rognage)?o.rognage:[0,0,1,1];
   e.innerHTML=u?`<img src="${esc(u)}" alt="" draggable="false" style="left:${-r[0]/r[2]*100}%;top:${-r[1]/r[3]*100}%;width:${100/r[2]}%;height:${100/r[3]}%">`:'<span class="ed-manque"><span class=ic-image></span></span>'}
- else if(o.type=='forme')e.innerHTML=formeSvg(o);
+ else if(o.type=='forme')e.innerHTML=formeSvg(o)+formeTexte(o);
  else if(o.type=='cache'){e.style.background=o.couleur||'#8a94a6';if(o.texte)e.innerHTML=`<span class="ed-ctx">${esc(o.texte)}</span>`;
   if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();e.classList.add(o.effet=='glisser'?'ed-glisse':'ed-fondu')}}}
  else if(o.type=='outil'){const TT=outilsTBI()[o.outil],ic=o.icone||icDe(TT)||'wrench',nm=o.texte||(TT&&TT.t)||o.outil||'Outil';
@@ -155,6 +155,12 @@ function formeGeo(o){const s=+(o.epaisseur||o.ep||6),l=+o.l||1,h=+o.h||1,fm=FALI
   adj={x:x0+Math.max(r,mn*.06),y:y0,set:px=>({r:r2(bornes((px-x0)/mn,0,.5))})}}}
  let deb=0;for(const[x,y]of ext)deb=Math.max(deb,-x,-y,x-l,y-h);deb=deb>0?Math.ceil(deb+s):0;
  return{sh,deco,adj,plein,deb,fm,s}}
+/* texte dans la forme : zone intérieure (fractions gauche, haut, droite, bas), styles en ligne (rendu raster identique) */
+const ZT={cercle:[.15,.15,.15,.15],bulleovale:[.15,.15,.15,.15],pensee:[.18,.2,.18,.2],nuage:[.2,.22,.2,.22],triangle:[.25,.42,.25,.06],losange:[.24,.24,.24,.24],
+ pentagone:[.18,.26,.18,.1],etoile:[.3,.32,.3,.22],coeur:[.18,.14,.18,.3],flechebloc:[.04,.27,.22,.27],hexagone:[.12,.08,.12,.08]};
+const sansTexte=fm=>/^(ligne|line|fleche|accolade)$/.test(FALIAS[fm]||fm||'rect');
+function formeTexte(o,edit){if(sansTexte(o.forme)||(!o.html&&!edit))return'';const z=ZT[FALIAS[o.forme]||o.forme]||[.06,.06,.06,.06];
+ return`<div class="ed-ftx" style="position:absolute;left:${z[0]*100}%;top:${z[1]*100}%;right:${z[2]*100}%;bottom:${z[3]*100}%;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;font-family:${esc(o.police||'Hyperlegible,Verdana,sans-serif')};font-size:${+o.taille||40}px;line-height:1.15;color:${esc(o.couleur||'#1d2433')};overflow-wrap:break-word"><div class="ed-ftt"${edit?' contenteditable="true" spellcheck="false" style="outline:none;min-height:1.15em"':''}>${nettoyer(o.html||'')}</div></div>`}
 /* nuage : 8 bosses en arcs autour d'une ellipse (rx, ry) */
 function nuage(cx,cy,rx,ry){const J=[0,6,-4,5,-6,4,-3,7],pts=J.map((j,k)=>{const t=(k*45-90+j)*Math.PI/180;return[cx+rx*Math.cos(t),cy+ry*Math.sin(t)]});
  let d='M'+pts[0].map(r2).join(' ');for(let k=1;k<=8;k++){const a=pts[k-1],b=pts[k%8],c=Math.hypot(b[0]-a[0],b[1]-a[1])*.52;d+=`A${r2(c)} ${r2(c)} 0 0 1 ${r2(b[0])} ${r2(b[1])}`}return d+'Z'}
@@ -405,5 +411,5 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&P&&P.classList.contains('ed-o
 const INT={dirAt,existe,lister,lireTexte,ecrireF,nomLibre,uid,dossierCourant,
  rafraichirVue:async()=>{if(P&&P.classList.contains('ed-on')){DOCS.clear();await rafraichir()}},
  voir:async(parts,x)=>{enCorb=false;vue=parts.length?parts:null;if(x)sel={parts:[...parts,x.n],doc:!!x.doc};const s=new Set(store.get('docsouv',[]));parts.forEach((p,i)=>s.add(parts.slice(0,i+1).join('/')));store.set('docsouv',[...s]);DOCS.clear();await rafraichir()}};
-window._docs={formeGeo,formeSvg,FORMES_D,carreau,styleTitre,int:INT,outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
+window._docs={formeTexte,sansTexte,formeGeo,formeSvg,FORMES_D,carreau,styleTitre,int:INT,outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
 })();
