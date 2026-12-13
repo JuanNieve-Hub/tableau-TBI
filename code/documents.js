@@ -121,7 +121,7 @@ const temps=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+Strin
 async function lecteur(e,o,doc,pres){const son=o.type=='son',u=o.url||'',ext=u&&!fichierMedia(u),tt=esc(o.texte||(son?'Son':'Vidéo'));
  if(ext){/* YouTube, Digiview, Vimeo… : vignette puis lecteur intégré au clic */
   const y=ytId(u);e.classList.add('ed-vext');e.innerHTML=`${y?`<img class="ed-vim" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="" draggable="false">`:''}<span class="ed-lect"><span class=ic-play></span></span><span class="ed-vti">${tt}</span>`;
-  if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();if(e.querySelector('iframe'))return;e.innerHTML=`<iframe src="${esc(urlLecteur(u))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}}
+  if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();if(e.querySelector('iframe'))return;e.innerHTML=`<iframe src="${esc(urlLecteur(u))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`}}
   return}
  /* appli : vidéo/son locaux lus en blob (le protocole tbi:// ne gère pas les plages → impossible d'avancer) */
  const src=u||(pres&&FX?await mediaBlob(doc,o.src):await mediaUrl(doc,o.src));
