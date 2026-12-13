@@ -185,12 +185,12 @@ const icDe=TT=>{const m=TT&&String(TT.i||'').match(/ic-([a-z0-9-]+)/);return m&&
 /* ---- vidéo / son : lecteur sobre, lecture au clic ---- */
 const ytId=u=>{const m=String(u||'').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);return m&&m[1]};
 const fichierMedia=u=>/\.(mp4|webm|ogv|mov|m4v|mp3|ogg|oga|m4a|wav|aac|opus)(\?|#|$)/i.test(u||'');
-function urlLecteur(u){const y=ytId(u);if(y)return'https://www.youtube.com/embed/'+y+'?rel=0&enablejsapi=1&autoplay=1&playsinline=1';const v=String(u||'').match(/vimeo\.com\/(?:video\/)?(\d+)/);if(v)return'https://player.vimeo.com/video/'+v[1]+'?autoplay=1';return u}
+function urlLecteur(u){const y=ytId(u);if(y)return'https://juannieve-hub.github.io/tableau-TBI/yt.html?v='+y;/* 13-12 : relais https (erreur YouTube 152-4) */const v=String(u||'').match(/vimeo\.com\/(?:video\/)?(\d+)/);if(v)return'https://player.vimeo.com/video/'+v[1]+'?autoplay=1';return u}
 const temps=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 async function lecteur(e,o,doc,pres){const son=o.type=='son',u=o.url||'',ext=u&&!fichierMedia(u),tt=esc(o.texte||(son?'Son':'Vidéo'));
  if(ext){/* YouTube, Digiview, Vimeo… : vignette puis lecteur intégré au clic */
   const y=ytId(u);e.classList.add('ed-vext');e.innerHTML=`${y?`<img class="ed-vim" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="" draggable="false">`:''}<span class="ed-lect"><span class=ic-play></span></span><span class="ed-vti">${tt}</span>`;
-  if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();if(e.querySelector('iframe'))return;e.innerHTML=`<iframe src="${esc(urlLecteur(u))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`}}
+  if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();if(e.querySelector('iframe'))return;e.innerHTML=`<iframe src="${esc(urlLecteur(u))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}}
   return}
  /* appli : vidéo/son locaux lus en blob (le protocole tbi:// ne gère pas les plages → impossible d'avancer) */
  const src=u||(pres&&FX?await mediaBlob(doc,o.src):await mediaUrl(doc,o.src));

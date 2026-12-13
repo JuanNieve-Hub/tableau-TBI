@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Vidéo</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+<body><script>
+/* Relais YouTube de l'outil TBI : la vidéo est intégrée depuis une vraie adresse https (sinon erreurs 152/153 dans l'appli ou en file://). */
+(function(){const q=new URLSearchParams(location.search),v=(q.get('v')||'').replace(/[^\w-]/g,'');if(!v){document.body.textContent='Vidéo introuvable';return}
+ const p=new URLSearchParams({rel:'0',playsinline:'1',autoplay:q.get('autoplay')=='0'?'0':'1',enablejsapi:'1',origin:location.origin});const t=parseInt(q.get('t')||q.get('start')||'0',10);if(t>0)p.set('start',t);
+ const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+v+'?'+p;f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';document.body.appendChild(f);
+ /* commandes de l'outil (pause/lecture) transmises au lecteur */
+ addEventListener('message',e=>{if(e.source===parent&&f.contentWindow)f.contentWindow.postMessage(e.data,'*')})})();
+</script></body></html>
