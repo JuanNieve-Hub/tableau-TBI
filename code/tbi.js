@@ -1811,7 +1811,7 @@ async function openFile(f){if(!f)return;warn('');try{const fl=await f.h.getFile(
 async function openData(buf,key){if(!window.pdfjsLib){smsg('Lecteur PDF indisponible : le dossier « pdfjs » doit rester à côté de ce fichier.');return}
  smsg('Ouverture…');try{pdf=await pdfjsLib.getDocument({data:buf}).promise}catch(e){smsg('Impossible d\'ouvrir ce PDF.');return}
  cur=key;const xf=String(key).startsWith('fichier:');document.body.classList.toggle('xpdf',xf);if(xf)toast('PDF ouvert : <span class=ic-file-x></span> pour revenir au diaporama');else{store.set('lastPdf',key);slideKey=key}pg=Math.min(store.get('pos',{})[key]||1,pdf.numPages);smsg('');show()}
-async function show(){if(!pdf)return;if(Z.z>1&&'pdf:'+cur+':'+pg!=inkKey)zReset();swapInk('pdf:'+cur+':'+pg);$('#spg').textContent=pg+' / '+pdf.numPages;const pos=store.get('pos',{});pos[cur]=pg;store.set('pos',pos);
+async function show(){if(!pdf)return;window._srcShow&&window._srcShow(pdf,pg,cur);const IK=pdf._ik?pdf._ik(pg):'pdf:'+cur+':'+pg;if(Z.z>1&&IK!=inkKey)zReset();swapInk(IK);$('#spg').textContent=pg+' / '+pdf.numPages;const pos=store.get('pos',{});pos[cur]=pg;store.set('pos',pos);
  if(busy)return;busy=true;const want=pg;
  try{const page=await pdf.getPage(want),box=$('#slides'),v0=page.getViewport({scale:1}),s=Math.min(box.clientWidth/v0.width,box.clientHeight/v0.height),r=devicePixelRatio||1,vp=page.getViewport({scale:s*r}),ops=await page.getOperatorList(),O=pdfjsLib.OPS,hasImg=ops.fnArray.some(f=>f==O.paintImageXObject||f==O.paintInlineImageXObject||f==O.paintImageXObjectRepeat),q=hasImg?Math.max(1,Math.min(2,Math.sqrt(3.2e7/(vp.width*vp.height)))):1,vq=page.getViewport({scale:s*r*q});
   const off=document.createElement('canvas');off.width=vq.width;off.height=vq.height;await page.render({canvasContext:off.getContext('2d'),viewport:vq}).promise;
@@ -2466,7 +2466,7 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const op=async(mode,fn)=>{const d=await dbo();if(!d)return null;return new Promise(res=>{try{const tx=d.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>res(null)}catch(e){res(null)}})};
  const lidx=async()=>(await op('readonly',s=>s.get(AIX)))||{},lput=L=>op('readwrite',s=>s.put(L,AIX));
  const shs=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
- const fnm=k=>{if(k=='board')return'Tableau';const m=k.match(/:(\d+)$/),n=k.replace(/^pdf:/,'').replace(/:\d+$/,'').split(/[\\/]/).pop().replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N} ._-]+/gu,' ').trim().slice(0,80);return n+' - p'+(m?m[1]:'')+' - '+shs(k)};
+ const fnm=k=>{if(k=='board')return'Tableau';if(k.startsWith('doc:')){const a=k.slice(4).split(':'),id=a.pop();return'Doc '+a.join(':').split(/[\\/]/).pop().replace(/[^\p{L}\p{N} ._-]+/gu,' ').trim().slice(0,70)+' - '+id+' - '+shs(k)}const m=k.match(/:(\d+)$/),n=k.replace(/^pdf:/,'').replace(/:\d+$/,'').split(/[\\/]/).pop().replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N} ._-]+/gu,' ').trim().slice(0,80);return n+' - p'+(m?m[1]:'')+' - '+shs(k)};
  /* empreinte d'un canevas (détection des changements + vide) */
  const FP=document.createElement('canvas'),FG=FP.getContext('2d',{willReadFrequently:true});
  const fp=c=>{FP.width=512;FP.height=Math.max(1,Math.round(512*c.height/c.width));FG.clearRect(0,0,FP.width,FP.height);FG.imageSmoothingEnabled=true;FG.imageSmoothingQuality='low';FG.drawImage(c,0,0,FP.width,FP.height);const a=new Uint32Array(FG.getImageData(0,0,FP.width,FP.height).data.buffer);let h=2166136261,b=true;for(let i=0;i<a.length;i++){const v=a[i];if(v)b=false;h=Math.imul(h^v,16777619)}return{h:h>>>0,b}};
@@ -2503,7 +2503,7 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const now=u=>{clearTimeout(tm);if(dirty||u){dirty=false;return save(inkKey,u)}};
  /* ---- restauration ---- */
  const bmp=b=>createImageBitmap(b).catch(()=>null);
- const ready=async key=>{if(!key.startsWith('pdf:'))return true;for(let i=0;i<80;i++){if(inkKey!=key)return false;if(!busy&&sc.style.visibility=='visible')return true;await new Promise(r=>setTimeout(r,50))}return inkKey==key};
+ const ready=async key=>{if(!/^(pdf|doc):/.test(key))return true;for(let i=0;i<80;i++){if(inkKey!=key)return false;if(!busy&&sc.style.visibility=='visible')return true;await new Promise(r=>setTimeout(r,50))}return inkKey==key};
  async function restore(key){if(!on()||loaded.has(key))return;
   const L=await lidx();let li=L[key],rec=li?await op('readonly',s=>s.get(AP+key)):null;
   const D=await dget();if(D){const di=D.idx[key];if(li&&li.drv&&!di){await ldel(key);rec=null}else if(di&&(!li||di.t>li.t)){const o=await dread(D,di);if(o){rec=o;const r2={...o};delete r2.key;await op('readwrite',s=>s.put(r2,AP+key));const L2=await lidx();L2[key]={t:di.t,drv:1};await lput(L2)}}}
@@ -2571,4 +2571,10 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const p=JSON.parse(t);if(JSON.stringify(p)==JSON.stringify(store.get('perso',null)))return;store.set('perso',p);
  if(p.eleves&&!store.get('eleves',''))store.set('eleves',[].concat(p.eleves).join('\n'));
  toast('Données personnelles chargées');setTimeout(()=>location.reload(),900)}catch(e){console.warn('Perso.json',e)}})();
+
+/* 13-12 : accès pour code/documents.js (mode Documents) — ouvrir une source de pages à la place du PDF */
+window.__tbi={toast,askYes,store,idb,esc,drag,
+ ouvrirSrc(o,key){pdf=o;cur=key;busy=false;document.body.classList.add('xpdf');warn('');smsg('');pg=Math.max(1,Math.min(o.numPages,(store.get('pos',{})[key])||1));if(document.body.classList.contains('diapo'))show();else setDiapo(true)},
+ page(n){if(!pdf)return;pg=Math.max(1,Math.min(pdf.numPages,n));show()},
+ etat:()=>({pdf,cur,pg}),redessiner(){if(pdf){busy=false;show()}}};
 }

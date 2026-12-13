@@ -1,0 +1,279 @@
+/* Documents TBI — lot 1 (13-12) : accès au dossier « Mes documents », mode Documents, rendu des pages en présentation.
+   Format : un document = un dossier (document.json + medias\ + miniatures\). Repère des pages : 1920 × 1080.
+   Classes CSS préfixées « ed- ». Utilise window.__tbi (exposé à la fin de tbi.js) et window.__tbiApp (app-pont.js). */
+(function(){
+const T=window.__tbi;if(!T)return;
+const{toast,askYes,store,idb,esc}=T;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const APP=window.__tbiApp||null,FX=APP&&APP.fs;
+const W=1920,H=1080,CORB='.corbeille',J30=30*864e5;
+const MATIERES={francais:['Français','#A4C2F4'],maths:['Maths','#EA9999'],monde:['Questionner le monde','#B4A7D6'],histoire:['Histoire','#B4A7D6'],geographie:['Géographie','#B4A7D6'],sciences:['Sciences','#B4A7D6'],emc:['EMC','#B4A7D6'],arts:['Arts','#B6D7A8'],musique:['Musique','#B6D7A8'],anglais:['Anglais','#A2C4C9'],eps:['EPS','#D5A6BD']};
+const nomPropre=s=>String(s||'').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').replace(/^[ .]+|[ .]+$/g,'').slice(0,80);
+const ici=()=>new Date().toISOString();
+const uid=p=>p+Math.random().toString(36).slice(2,6)+Date.now().toString(36).slice(-3);
+
+/* ================= fichiers (poignées compatibles File System Access) ================= */
+let R=null;
+async function racine(ask){
+ if(R)return R;
+ if(APP){R=await APP.dossier('documents');if(!R&&ask&&APP.choisir)R=await APP.choisir('documents',true);return R}
+ if(!window.showDirectoryPicker)return null;
+ let h=await idb('readonly',s=>s.get('docsDir'));
+ if(h){let p='prompt';try{p=await h.queryPermission({mode:'readwrite'});if(p!='granted'&&ask)p=await h.requestPermission({mode:'readwrite'})}catch(e){}
+  if(p=='granted'){R=h;return R}if(!ask)return null}
+ if(!ask)return null;
+ try{h=await showDirectoryPicker({id:'documents',mode:'readwrite'})}catch(e){return null}
+ await idb('readwrite',s=>s.put(h,'docsDir'));R=h;return R}
+const dirAt=async(parts,create)=>{let d=R;for(const n of parts)d=await d.getDirectoryHandle(n,{create:!!create});return d};
+const existe=async(d,n)=>{try{await d.getDirectoryHandle(n);return'd'}catch(e){}try{await d.getFileHandle(n);return'f'}catch(e){}return null};
+const lireTexte=async(d,n)=>{try{return await(await(await d.getFileHandle(n)).getFile()).text()}catch(e){return null}};
+const ecrireF=async(d,n,data)=>{const w=await(await d.getFileHandle(n,{create:true})).createWritable();await w.write(data);await w.close()};
+async function lister(d){const out=[];for await(const[n,h]of d.entries())out.push({n,h,d:h.kind=='directory'});return out}
+async function copierRec(src,dstParent,nom){
+ if(FX&&APP.chemin(src)){await FX.copier(src,dstParent,nom);return dstParent.getDirectoryHandle(nom)}
+ const d=await dstParent.getDirectoryHandle(nom,{create:true});
+ for(const e of await lister(src)){if(e.d)await copierRec(e.h,d,e.n);else await ecrireF(d,e.n,await e.h.getFile())}return d}
+async function deplacer(parent,nom,dstParent,nom2){
+ const src=await parent.getDirectoryHandle(nom);
+ if(FX&&APP.chemin(src)){await FX.deplacer(src,dstParent,nom2);return}
+ if(src.move){try{await src.move(dstParent,nom2);return}catch(e){}}
+ await copierRec(src,dstParent,nom2);await parent.removeEntry(nom,{recursive:true})}
+async function nomLibre(d,base){base=nomPropre(base)||'Sans titre';let n=base,i=2;while(await existe(d,n))n=base+' '+(i++);return n}
+
+/* ================= arborescence ================= */
+/* nœud : {n, parts:[…], doc:bool, kids:[…]} ; un dossier contenant document.json est un document */
+async function arbre(){
+ const top={n:R.name,parts:[],doc:false,kids:[]};
+ if(FX&&APP.chemin(R)&&FX.arbre){const L=await FX.arbre(R,8);
+  const bati=(list,node)=>{for(const e of list){if(!e.d||e.n.startsWith('.'))continue;const k={n:e.n,parts:[...node.parts,e.n],doc:!!(e.c||[]).some(x=>x.n=='document.json'&&!x.d),kids:[],mtime:e.mtime};
+   if(!k.doc&&e.c)bati(e.c,k);node.kids.push(k)}};bati(L,top)}
+ else{const f=async(d,node,prof)=>{for(const e of await lister(d)){if(!e.d||e.n.startsWith('.'))continue;const k={n:e.n,parts:[...node.parts,e.n],doc:!!await existe(e.h,'document.json'),kids:[]};
+   if(!k.doc&&prof<8)await f(e.h,k,prof+1);node.kids.push(k)}};await f(R,top,0)}
+ const tri=n=>{n.kids.sort((a,b)=>(a.doc-b.doc)||a.n.localeCompare(b.n,'fr',{numeric:true}));n.kids.forEach(tri)};tri(top);return top}
+
+/* ================= document.json ================= */
+const DOCS=new Map();/* chemin → {data, h} (cache de session) */
+async function lireDoc(parts){const d=await dirAt(parts);const t=await lireTexte(d,'document.json');let data=null;try{data=JSON.parse(t)}catch(e){}
+ if(!data||!Array.isArray(data.pages)){const b=await lireTexte(d,'document.bak.json');try{data=JSON.parse(b)}catch(e){}}
+ if(!data||!Array.isArray(data.pages))throw new Error('document illisible');
+ if(!data.pages.length)data.pages=[{id:uid('p'),fond:{type:'blanc'},objets:[]}];
+ const o={data,h:d,parts};DOCS.set(parts.join('/'),o);return o}
+async function ecrireDoc(d,data){data.modifie=ici();const ancien=await lireTexte(d,'document.json');if(ancien)await ecrireF(d,'document.bak.json',ancien);await ecrireF(d,'document.json',JSON.stringify(data,null,1))}
+const nouveauDoc=titre=>({v:1,titre,cree:ici(),modifie:ici(),pages:[{id:uid('p'),fond:{type:'blanc'},objets:[{id:uid('o'),type:'titre',matiere:'',texte:titre,x:23,y:17,l:1874,h:91,rot:0,z:1,verrou:false}]}]});
+
+/* ================= rendu d'une page ================= */
+const URLS=new Map();
+async function mediaUrl(doc,src){if(!src)return'';if(/^(https?:|data:|blob:)/.test(src))return src;
+ const k=doc.parts.join('/')+'|'+src;if(URLS.has(k))return URLS.get(k);
+ let u='';try{let d=doc.h;const a=src.split('/'),f=a.pop();for(const n of a)d=await d.getDirectoryHandle(n);const fh=await d.getFileHandle(f);
+  u=FX&&APP.chemin(fh)?FX.url(fh):URL.createObjectURL(await fh.getFile())}catch(e){}
+ URLS.set(k,u);return u}
+const IMGS=new Map();const chargerImg=u=>{if(IMGS.has(u))return IMGS.get(u);const p=new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});IMGS.set(u,p);return p};
+const PDFS=new Map();
+async function pdfDe(doc,src){const k=doc.parts.join('/')+'|'+src;if(!PDFS.has(k))PDFS.set(k,(async()=>{try{let d=doc.h;const a=src.split('/'),f=a.pop();for(const n of a)d=await d.getDirectoryHandle(n);
+  const b=await(await(await d.getFileHandle(f)).getFile()).arrayBuffer();return await pdfjsLib.getDocument({data:b}).promise}catch(e){return null}})());return PDFS.get(k)}
+/* fond : dessiné sur un canevas (qualité au zoom) */
+async function dessinerFond(g,fond,w,h,doc){fond=fond||{type:'blanc'};const k=w/W;
+ g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=fond.type=='couleur'&&fond.valeur?fond.valeur:'#fff';g.fillRect(0,0,w,h);
+ const ligne=(x1,y1,x2,y2,c,lw)=>{g.strokeStyle=c;g.lineWidth=Math.max(.5,lw*k);g.beginPath();g.moveTo(x1*k,y1*k);g.lineTo(x2*k,y2*k);g.stroke()};
+ if(fond.type=='seyes'){const u=48;for(let y=u;y<H;y+=u/4)ligne(0,y,W,y,y%u?'#c9d8f0':'#8fa9d8',y%u?1:1.6);for(let x=u*4;x<W;x+=u)ligne(x,0,x,H,'#c9b8e0',1.2);ligne(u*3,0,u*3,H,'#e57373',2)}
+ else if(fond.type=='quadrillage'){const u=40;for(let y=u;y<H;y+=u)ligne(0,y,W,y,'#c3cfdf',1.2);for(let x=u;x<W;x+=u)ligne(x,0,x,H,'#c3cfdf',1.2)}
+ else if(fond.type=='image'&&fond.valeur){const i=await chargerImg(await mediaUrl(doc,fond.valeur));if(i){const s=Math.min(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*s,ih=i.naturalHeight*s;g.imageSmoothingQuality='high';g.drawImage(i,(w-iw)/2,(h-ih)/2,iw,ih)}}
+ else if(fond.type=='pdf'&&fond.valeur&&window.pdfjsLib){const p=await pdfDe(doc,fond.valeur);if(p){try{const pg=await p.getPage(Math.max(1,Math.min(p.numPages,fond.page||1))),v0=pg.getViewport({scale:1}),s=Math.min(w/v0.width,h/v0.height),v=pg.getViewport({scale:s}),
+   c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;g.drawImage(c,(w-c.width)/2,(h-c.height)/2)}catch(e){}}}
+ g.restore()}
+/* texte : HTML restreint */
+const OKT=new Set(['B','STRONG','I','EM','U','BR','UL','OL','LI','SPAN','DIV','P']);
+function nettoyer(html){const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html').body.firstChild;
+ const f=n=>{for(const c of[...n.childNodes]){if(c.nodeType==3)continue;if(c.nodeType!=1||!OKT.has(c.tagName)){if(c.nodeType==1&&!/^(SCRIPT|STYLE|IFRAME|OBJECT)$/.test(c.tagName)){f(c);c.replaceWith(...c.childNodes)}else c.remove();continue}
+  const st=c.style,col=st.color,fs=st.fontSize;for(const a of[...c.attributes])c.removeAttribute(a.name);if(c.tagName=='SPAN'){if(col)c.style.color=col;if(fs)c.style.fontSize=fs}f(c)}};f(d);return d.innerHTML}
+async function objetEl(o,doc,pres){
+ const e=document.createElement('div');e.className='ed-o ed-'+o.type;e.dataset.id=o.id;
+ e.style.cssText=`left:${+o.x||0}px;top:${+o.y||0}px;width:${+o.l||0}px;height:${+o.h||0}px;z-index:${(+o.z||0)+1};${o.rot?`transform:rotate(${+o.rot}deg);`:''}`;
+ if(o.type=='texte'){e.innerHTML=nettoyer(o.html!=null?o.html:esc(o.texte||''));e.style.fontFamily=o.police||'';e.style.fontSize=(+o.taille||40)+'px';if(o.couleur)e.style.color=o.couleur;e.style.textAlign=o.align||'left';if(o.fondCouleur)e.style.background=o.fondCouleur}
+ else if(o.type=='titre'){const m=MATIERES[o.matiere];e.style.background=m?m[1]:'#dfe4ea';e.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>`+(o.texte?'\u202f: ':''):'')+esc(o.texte||'')}
+ else if(o.type=='image'){const u=await mediaUrl(doc,o.src||o.url);const r=Array.isArray(o.rognage)?o.rognage:[0,0,1,1];
+  e.innerHTML=u?`<img src="${esc(u)}" alt="" draggable="false" style="left:${-r[0]/r[2]*100}%;top:${-r[1]/r[3]*100}%;width:${100/r[2]}%;height:${100/r[3]}%">`:'<span class="ed-manque"><span class=ic-image></span></span>'}
+ else if(o.type=='forme'){const s=+(o.epaisseur||o.ep||6),c=o.trait||'#1d2433',f=o.remplissage||'none',l=+o.l||1,h=+o.h||1;
+  const sh=o.forme=='cercle'||o.forme=='circ'||o.forme=='ellipse'?`<ellipse cx="${l/2}" cy="${h/2}" rx="${Math.max(1,l/2-s/2)}" ry="${Math.max(1,h/2-s/2)}"/>`:o.forme=='ligne'||o.forme=='line'?`<line x1="0" y1="0" x2="${l}" y2="${h}"/>`:o.forme=='triangle'||o.forme=='tri'?`<polygon points="${l/2},${s} ${l-s},${h-s} ${s},${h-s}"/>`:`<rect x="${s/2}" y="${s/2}" width="${Math.max(1,l-s)}" height="${Math.max(1,h-s)}" rx="4"/>`;
+  e.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${l} ${h}" fill="${esc(f)}" stroke="${esc(c)}" stroke-width="${s}" stroke-linejoin="round">${sh}</svg>`}
+ else if(o.type=='cache'){e.style.background=o.couleur||'#8a94a6';if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();e.classList.add(o.effet=='glisser'?'ed-glisse':'ed-fondu')}}}
+ else if(o.type=='outil'){e.innerHTML=`<span class="ed-ob"><span class=ic-${esc(o.icone||'wrench')}></span><b>${esc(o.texte||o.outil||'Outil')}</b></span>`;if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();try{openTool(o.outil,o.params)}catch(x){toast('Outil introuvable')}}}}
+ else if(o.type=='video'||o.type=='son'){e.innerHTML=`<span class="ed-ob"><span class=ic-${o.type=='son'?'music':'play'}></span><b>${esc(o.texte||(o.type=='son'?'Son':'Vidéo'))}</b></span>`;
+  if(pres&&(o.url||o.src)){e.classList.add('ed-actif');e.onclick=async ev=>{ev.stopPropagation();const u=o.url||await mediaUrl(doc,o.src);try{openTool('web',{t:o.texte||'Vidéo',u})}catch(x){}}}}
+ return e}
+/* page complète (objets en DOM, fond sur canevas) dans un conteneur 16:9 de largeur w */
+async function pageEl(doc,page,w,pres){
+ const box=document.createElement('div');box.className='ed-page';box.style.width=w+'px';box.style.height=w*H/W+'px';
+ const c=document.createElement('canvas'),r=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*r);c.height=Math.round(w*H/W*r);box.appendChild(c);
+ const L=document.createElement('div');L.className='ed-objs';L.style.transform=`scale(${w/W})`;box.appendChild(L);
+ await Promise.all([dessinerFond(c.getContext('2d'),page.fond,c.width,c.height,doc),
+  ...(page.objets||[]).slice().sort((a,b)=>(a.z||0)-(b.z||0)).map(async o=>L.appendChild(await objetEl(o,doc,pres)))]);
+ return box}
+
+/* ================= présentation : le document remplace le diaporama PDF ================= */
+let calque=null;
+function prepCalque(){if(calque&&document.contains(calque))return calque;const sc=$('#sc');calque=document.createElement('div');calque.id='ed-calque';sc.parentNode.appendChild(calque);
+ new ResizeObserver(()=>taille()).observe(sc);return calque}
+function taille(){if(!calque)return;const sc=$('#sc'),w=parseFloat(sc.style.width)||sc.clientWidth,h=parseFloat(sc.style.height)||sc.clientHeight;calque.style.width=w+'px';calque.style.height=h+'px';const L=calque.firstChild;if(L)L.style.transform=`scale(${w/W})`}
+let jeton=0;
+async function calquePage(doc,page){const L0=prepCalque(),t=++jeton,L=document.createElement('div');L.className='ed-objs';
+ const els=await Promise.all((page.objets||[]).slice().sort((a,b)=>(a.z||0)-(b.z||0)).map(o=>objetEl(o,doc,true)));if(t!=jeton)return;
+ els.forEach(e=>L.appendChild(e));L0.replaceChildren(L);L0.style.display='';taille()}
+const cacherCalque=()=>{jeton++;if(calque){calque.style.display='none';calque.replaceChildren()}};
+window._srcShow=(p)=>{if(!p||!p._doc)cacherCalque()};
+new MutationObserver(()=>{if(!document.body.classList.contains('xpdf'))cacherCalque()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+function source(doc){const P=doc.data.pages,ch=doc.parts.join('/');
+ return{_doc:doc,numPages:P.length,_ik:n=>'doc:'+ch+':'+(P[n-1]||P[0]).id,destroy(){},
+  getPage:async n=>{const page=P[n-1]||P[0];return{
+   getViewport:({scale})=>({width:W*scale,height:H*scale,convertToViewportRectangle:r=>r}),
+   getOperatorList:async()=>({fnArray:[]}),getAnnotations:async()=>[],
+   render:({canvasContext:g,viewport:v})=>({promise:Promise.all([dessinerFond(g,page.fond,v.width,v.height,doc),calquePage(doc,page)])})}}}}
+async function ouvrir(parts,n){let doc;try{doc=await lireDoc(parts)}catch(e){toast('<span class=ic-triangle-alert></span> Document illisible');return}
+ fermer();T.ouvrirSrc(source(doc),'documents/'+parts.join('/'));if(n)T.page(n)}
+
+/* ================= mode Documents ================= */
+let P=null,ARB=null,sel=null/* {parts,doc} */,vue=null/* parts du dossier ou du document affiché */,enCorb=false;
+const taillePx=()=>Math.max(140,Math.min(460,+store.get('docsz',240)));
+function construire(){
+ P=document.createElement('div');P.id='ed-docs';
+ P.innerHTML=`<div class="ed-bar"><b class="ed-tit"><span class=ic-library-big></span> Mes documents</b>
+  <button data-a="dossier" title="Nouveau dossier"><span class=ic-folder-plus></span><i>Dossier</i></button>
+  <button data-a="doc" title="Nouveau document"><span class=ic-file-plus></span><i>Document</i></button>
+  <span class="ed-sep"></span>
+  <button data-a="ouvrir" class="ed-s" title="Ouvrir le document"><span class=ic-presentation></span><i>Ouvrir</i></button>
+  <button data-a="renommer" class="ed-s" title="Renommer (ou double-clic sur le nom)"><span class=ic-square-pen></span><i>Renommer</i></button>
+  <button data-a="dupliquer" class="ed-s" title="Dupliquer"><span class=ic-copy></span><i>Dupliquer</i></button>
+  <button data-a="suppr" class="ed-s" title="Mettre à la corbeille"><span class=ic-trash-2></span><i>Supprimer</i></button>
+  <span class="ed-sep"></span>
+  <button data-a="clavier" title="Clavier virtuel"><span class=ic-keyboard></span><i>Clavier</i></button>
+  <label class="ed-zoom" title="Taille des miniatures"><span class=ic-image></span><input type="range" min="140" max="460" step="20"></label>
+  <span class="ed-esp"></span>
+  <button data-a="actu" title="Actualiser (fichiers modifiés ailleurs)"><span class=ic-refresh-cw></span><i>Actualiser</i></button>
+  <button data-a="racine" title="Changer de dossier « Mes documents »"><span class=ic-folder-open></span><i>Emplacement</i></button>
+  <button data-a="fermer" class="ed-x" title="Fermer"><span class=ic-x></span></button></div>
+ <div class="ed-corps"><div class="ed-arbre"></div><div class="ed-droite"><div class="ed-fil"></div><div class="ed-grille"></div></div></div>`;
+ document.body.appendChild(P);
+ const z=$('.ed-zoom input',P);z.value=taillePx();z.oninput=()=>{store.set('docsz',+z.value);P.style.setProperty('--ed-v',z.value+'px')};P.style.setProperty('--ed-v',taillePx()+'px');
+ $('.ed-bar',P).onclick=e=>{const b=e.target.closest('button');if(b)action(b.dataset.a,b)};
+ P.addEventListener('keydown',e=>{if(e.key=='Escape'&&!e.target.matches('input')){e.stopPropagation();fermer()}
+  if(e.key=='F2'&&sel){e.preventDefault();action('renommer')}if(e.key=='Delete'&&sel&&!e.target.matches('input')){action('suppr',$('[data-a=suppr]',P))}});
+ glisser()}
+async function afficher(){
+ if(!P)construire();P.classList.add('ed-on');document.body.classList.add('ed-docs-on');
+ if(!await racine(false)){$('.ed-arbre',P).innerHTML='';$('.ed-fil',P).innerHTML='';
+  $('.ed-grille',P).innerHTML=!APP&&!window.showDirectoryPicker?`<div class="ed-vide"><span class=ic-monitor-play></span> Le mode Documents fonctionne dans l'application « Tableau TBI » (ou dans Chrome / Edge).</div>`
+   :`<div class="ed-vide"><p>Choisis une fois le dossier où ranger tes documents.<br><small>Conseil : un dossier « Mes documents » dans ton Drive (Outils TBI › Mes documents).</small></p><button class="ed-gros" data-a="racine"><span class=ic-folder-open></span> Choisir le dossier</button></div>`;
+  $('.ed-grille [data-a]',P).onclick=()=>action('racine');return}
+ corbeillePurge();await rafraichir()}
+function fermer(){if(P){P.classList.remove('ed-on');document.body.classList.remove('ed-docs-on')}}
+async function rafraichir(){try{ARB=await arbre()}catch(e){toast('Dossier inaccessible');R=null;return afficher()}
+ if(vue&&!trouve(vue))vue=null;if(sel&&!trouve(sel.parts))sel=null;dessinerArbre();await dessinerDroite()}
+const trouve=parts=>{let n=ARB;for(const p of parts){n=n&&n.kids.find(k=>k.n==p);if(!n)return null}return n};
+const memeParts=(a,b)=>a&&b&&a.length==b.length&&a.every((x,i)=>x==b[i]);
+function dessinerArbre(){const A=$('.ed-arbre',P),ouv=new Set(store.get('docsouv',[]));
+ const li=(n,prof)=>{const k=n.parts.join('/'),o=ouv.has(k)||(vue&&vue.join('/').startsWith(k+'/'));
+  return`<div class="ed-n${n.doc?' ed-nd':''}${vue&&memeParts(vue,n.parts)&&!enCorb?' ed-cur':''}${sel&&memeParts(sel.parts,n.parts)?' ed-sel':''}" data-p="${esc(k)}" style="--p:${prof}">
+   ${!n.doc&&n.kids.length?`<button class="ed-tg" data-t="${esc(k)}"><span class=ic-chevron-${o?'down':'right'}></span></button>`:'<span class="ed-tg"></span>'}<span class=ic-${n.doc?'presentation':o?'folder-open':'folder'}></span><span class="ed-nm">${esc(n.n)}</span></div>`+(o&&!n.doc?n.kids.map(c=>li(c,prof+1)).join(''):'')};
+ A.innerHTML=`<div class="ed-n ed-rac${!vue&&!enCorb?' ed-cur':''}" data-p="" style="--p:0"><span class="ed-tg"></span><span class=ic-library-big></span><span class="ed-nm">${esc(R.name)}</span></div>`+ARB.kids.map(n=>li(n,1)).join('')+
+  `<div class="ed-n ed-corb${enCorb?' ed-cur':''}" data-c="1" style="--p:0"><span class="ed-tg"></span><span class=ic-trash-2></span><span class="ed-nm">Corbeille</span></div>`;
+ A.onclick=e=>{const t=e.target.closest('[data-t]');if(t){e.stopPropagation();const s=new Set(store.get('docsouv',[]));s.has(t.dataset.t)?s.delete(t.dataset.t):s.add(t.dataset.t);store.set('docsouv',[...s]);dessinerArbre();return}
+  const n=e.target.closest('.ed-n');if(!n)return;if(n.dataset.c){enCorb=true;sel=null;dessinerArbre();dessinerDroite();return}
+  enCorb=false;const parts=n.dataset.p?n.dataset.p.split('/'):[],x=trouve(parts);vue=parts.length?parts:null;sel=parts.length&&x?{parts,doc:x.doc}:null;dessinerArbre();dessinerDroite()};
+ A.ondblclick=e=>{const n=e.target.closest('.ed-n');if(!n||!n.dataset.p)return;if(e.target.closest('.ed-nm'))renommer(n.dataset.p.split('/'),$('.ed-nm',n))}}
+function majBoutons(){$$('.ed-s',P).forEach(b=>b.disabled=!sel||enCorb||(b.dataset.a=='ouvrir'&&!sel.doc))}
+async function dessinerDroite(){majBoutons();const G=$('.ed-grille',P),F=$('.ed-fil',P),t=++dessinerDroite.t;
+ if(enCorb)return dessinerCorbeille();
+ const v=vue||[],n=trouve(v)||ARB;
+ F.innerHTML=[`<button data-f="">${esc(R.name)}</button>`,...v.map((x,i)=>`<span class=ic-chevron-right></span><button data-f="${esc(v.slice(0,i+1).join('/'))}">${esc(x)}</button>`)].join('');
+ F.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;vue=b.dataset.f?b.dataset.f.split('/'):null;sel=vue?{parts:vue,doc:!!(trouve(vue)||{}).doc}:null;dessinerArbre();dessinerDroite()};
+ if(n.doc){/* pages du document */let doc;try{doc=await lireDoc(v)}catch(e){G.innerHTML='<div class="ed-vide">Document illisible.</div>';return}if(t!=dessinerDroite.t)return;
+  G.innerHTML='';G.className='ed-grille ed-pages';doc.data.pages.forEach((pg,i)=>{const c=document.createElement('div');c.className='ed-carte';c.dataset.i=i+1;c.title='Ouvrir à cette page (double-clic)';
+   c.innerHTML=`<div class="ed-vig"></div><div class="ed-lg">Page ${i+1}</div>`;G.appendChild(c);vignette(doc,pg,$('.ed-vig',c))});
+  G.onclick=e=>{const c=e.target.closest('.ed-carte');$$('.ed-carte',G).forEach(x=>x.classList.toggle('ed-sel',x==c))};
+  G.ondblclick=e=>{const c=e.target.closest('.ed-carte');if(c)ouvrir(v,+c.dataset.i)};return}
+ G.className='ed-grille';
+ if(!n.kids.length){G.innerHTML=`<div class="ed-vide"><span class=ic-folder-open></span> Dossier vide.<br><small>Crée un document ou un dossier avec les boutons du haut.</small></div>`;return}
+ G.innerHTML='';for(const k of n.kids){const c=document.createElement('div');c.className='ed-carte'+(k.doc?'':' ed-cd')+(sel&&memeParts(sel.parts,k.parts)?' ed-sel':'');c.dataset.p=k.parts.join('/');
+  c.innerHTML=`<div class="ed-vig">${k.doc?'':'<span class=ic-folder></span>'}</div><div class="ed-lg"><span class="ed-nm">${esc(k.n)}</span>${k.doc?'<small class="ed-np"></small>':`<small>${k.kids.length} élément${k.kids.length>1?'s':''}</small>`}</div>`;G.appendChild(c);
+  if(k.doc)lireDoc(k.parts).then(d=>{if(t!=dessinerDroite.t)return;$('.ed-np',c).textContent=d.data.pages.length+' page'+(d.data.pages.length>1?'s':'');vignette(d,d.data.pages[0],$('.ed-vig',c))}).catch(()=>{$('.ed-np',c).textContent='illisible'})}
+ G.onclick=e=>{const c=e.target.closest('.ed-carte');if(!c)return;const parts=c.dataset.p.split('/');sel={parts,doc:!c.classList.contains('ed-cd')};$$('.ed-carte',G).forEach(x=>x.classList.toggle('ed-sel',x==c));dessinerArbre();majBoutons()};
+ G.ondblclick=e=>{const c=e.target.closest('.ed-carte');if(!c)return;const parts=c.dataset.p.split('/');
+  if(e.target.closest('.ed-nm')){renommer(parts,$('.ed-nm',c));return}
+  if(c.classList.contains('ed-cd')){vue=parts;sel=null;const s=new Set(store.get('docsouv',[]));parts.forEach((x,i)=>s.add(parts.slice(0,i+1).join('/')));store.set('docsouv',[...s]);dessinerArbre();dessinerDroite()}else ouvrir(parts)}}
+dessinerDroite.t=0;
+async function vignette(doc,page,box){if(!page)return;const w=Math.max(140,box.clientWidth||taillePx());
+ try{const m=await doc.h.getDirectoryHandle('miniatures');const fh=await m.getFileHandle('p'+page.id+'.jpg'),f=await fh.getFile();if(f.lastModified>=Date.parse(doc.data.modifie||0)-5000){const i=new Image();i.src=FX&&APP.chemin(fh)?FX.url(fh):URL.createObjectURL(f);i.alt='';box.replaceChildren(i);return}}catch(e){}
+ const el=await pageEl(doc,page,w,false);el.style.width='100%';el.style.height='100%';$('.ed-objs',el).style.transform=`scale(${w/W})`;box.replaceChildren(el);
+ new ResizeObserver(()=>{const x=box.clientWidth;if(x)$('.ed-objs',el).style.transform=`scale(${x/W})`}).observe(box)}
+
+/* ---- actions ---- */
+const dossierCourant=async()=>{let v=vue||[];if(trouve(v)&&trouve(v).doc)v=v.slice(0,-1);return{parts:v,h:await dirAt(v)}};
+async function action(a,btn){
+ if(a=='fermer')return fermer();
+ if(a=='clavier')return window._vkb&&window._vkb();
+ if(a=='actu'){DOCS.clear();URLS.clear();IMGS.clear();PDFS.clear();return rafraichir()}
+ if(a=='racine'){const anc=R;R=null;let h=null;
+  if(APP&&APP.choisir)h=await APP.choisir('documents',true);else if(window.showDirectoryPicker){try{h=await showDirectoryPicker({id:'documents',mode:'readwrite'});await idb('readwrite',s=>s.put(h,'docsDir'))}catch(e){}}
+  R=h||anc;vue=null;sel=null;DOCS.clear();return afficher()}
+ if(!R)return;
+ try{
+ if(a=='dossier'){const c=await dossierCourant(),n=await nomLibre(c.h,'Nouveau dossier');await c.h.getDirectoryHandle(n,{create:true});sel={parts:[...c.parts,n],doc:false};vue=c.parts.length?c.parts:null;
+  const s=new Set(store.get('docsouv',[]));if(c.parts.length)s.add(c.parts.join('/'));store.set('docsouv',[...s]);await rafraichir();renommerSel();return}
+ if(a=='doc'){const c=await dossierCourant(),n=await nomLibre(c.h,'Nouveau document'),d=await c.h.getDirectoryHandle(n,{create:true});await ecrireDoc(d,nouveauDoc(n));
+  sel={parts:[...c.parts,n],doc:true};vue=c.parts.length?c.parts:null;await rafraichir();renommerSel();return}
+ if(!sel)return;
+ if(a=='ouvrir'&&sel.doc)return ouvrir(sel.parts);
+ if(a=='renommer')return renommerSel();
+ if(a=='dupliquer'){const par=await dirAt(sel.parts.slice(0,-1)),src=await par.getDirectoryHandle(sel.parts.at(-1)),n=await nomLibre(par,sel.parts.at(-1)+' - copie');
+  toast('<span class=ic-copy></span> Copie en cours…');const d=await copierRec(src,par,n);
+  if(sel.doc){const t=await lireTexte(d,'document.json');try{const j=JSON.parse(t);j.titre=n;j.cree=ici();await ecrireDoc(d,j)}catch(e){}}
+  sel={parts:[...sel.parts.slice(0,-1),n],doc:sel.doc};await rafraichir();toast('<span class=ic-copy></span> Copie créée : '+esc(n));return}
+ if(a=='suppr'){const x=sel;askYes(btn||$('[data-a=suppr]',P),`Mettre « ${esc(x.parts.at(-1))} » à la corbeille ?`,async()=>{await aLaCorbeille(x.parts);if(vue&&vue.join('/').startsWith(x.parts.join('/')))vue=x.parts.length>1?x.parts.slice(0,-1):null;sel=null;await rafraichir();toast('<span class=ic-trash-2></span> Mis à la corbeille')});return}
+ }catch(e){console.error(e);toast('<span class=ic-triangle-alert></span> Opération impossible : '+esc(e.message||e))}}
+function renommerSel(){if(!sel)return;const k=sel.parts.join('/');const el=$(`.ed-grille .ed-carte[data-p="${CSS.escape(k)}"] .ed-nm`,P)||$(`.ed-arbre .ed-n[data-p="${CSS.escape(k)}"] .ed-nm`,P);if(el)renommer(sel.parts,el)}
+function renommer(parts,el){if(!el||el.querySelector('input'))return;const anc=parts.at(-1),i=document.createElement('input');i.className='ed-in';i.value=anc;i.maxLength=80;el.replaceChildren(i);i.focus();i.select();
+ let fini=false;const fin=async ok=>{if(fini)return;fini=true;const n=nomPropre(i.value);if(!ok||!n||n==anc){el.textContent=anc;return}
+  try{const par=await dirAt(parts.slice(0,-1));if(await existe(par,n)){toast('Ce nom existe déjà');el.textContent=anc;return}
+   await deplacer(par,anc,par,n);const np=[...parts.slice(0,-1),n],nd=await par.getDirectoryHandle(n);
+   if(await existe(nd,'document.json')){const t=await lireTexte(nd,'document.json');try{const j=JSON.parse(t);j.titre=n;(j.pages||[]).forEach(p=>(p.objets||[]).forEach(o=>{if(o.type=='titre'&&o.texte==anc)o.texte=n}));await ecrireDoc(nd,j)}catch(e){}}
+   const ren=p=>p&&p.join('/').startsWith(parts.join('/'))&&(p.length==parts.length||p[parts.length-1]==anc)?[...np,...p.slice(parts.length)]:p;
+   vue=ren(vue);if(sel)sel.parts=ren(sel.parts);DOCS.clear();await rafraichir()}catch(e){toast('<span class=ic-triangle-alert></span> Renommage impossible');el.textContent=anc}};
+ i.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')fin(true);if(e.key=='Escape')fin(false)};i.onblur=()=>setTimeout(()=>{if(!document.activeElement||!$('#vkb')||!$('#vkb').contains(document.activeElement))fin(true)},150);
+ i.onpointerdown=e=>e.stopPropagation();i.ondblclick=e=>e.stopPropagation()}
+
+/* ---- déplacer en glissant (souris ou doigt) : carte ou élément de l'arbre → dossier ---- */
+function glisser(){let g=null;
+ P.addEventListener('pointerdown',e=>{if(e.button>0||enCorb)return;const c=e.target.closest('.ed-grille:not(.ed-pages) .ed-carte,.ed-arbre .ed-n[data-p]:not(.ed-rac)');if(!c||e.target.closest('input,.ed-tg'))return;
+  g={c,x:e.clientX,y:e.clientY,parts:(c.dataset.p||'').split('/'),on:false,id:e.pointerId}});
+ addEventListener('pointermove',e=>{if(!g||e.pointerId!=g.id)return;if(!g.on){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<12)return;g.on=true;g.gh=document.createElement('div');g.gh.className='ed-fantome';g.gh.innerHTML=`<span class=ic-${trouve(g.parts)&&trouve(g.parts).doc?'presentation':'folder'}></span> ${esc(g.parts.at(-1))}`;document.body.appendChild(g.gh)}
+  g.gh.style.left=e.clientX+12+'px';g.gh.style.top=e.clientY+12+'px';$$('.ed-cible',P).forEach(x=>x.classList.remove('ed-cible'));const t=cible(e);if(t)t.el.classList.add('ed-cible')});
+ const fin=async e=>{if(!g||e.pointerId!=g.id)return;const x=g;g=null;if(!x.on)return;x.gh.remove();$$('.ed-cible',P).forEach(y=>y.classList.remove('ed-cible'));const t=cible(e);if(!t)return;
+  const src=x.parts,dst=t.parts;if(memeParts(src.slice(0,-1),dst)||dst.join('/').startsWith(src.join('/')))return;
+  try{const par=await dirAt(src.slice(0,-1)),dd=await dirAt(dst);let n=src.at(-1);if(await existe(dd,n))n=await nomLibre(dd,n);await deplacer(par,src.at(-1),dd,n);sel={parts:[...dst,n],doc:!!(trouve(src)||{}).doc};DOCS.clear();await rafraichir();toast('<span class=ic-folder-input></span> Déplacé dans « '+esc(dst.at(-1)||R.name)+' »')}
+  catch(er){toast('<span class=ic-triangle-alert></span> Déplacement impossible')}};
+ addEventListener('pointerup',fin);addEventListener('pointercancel',e=>{if(g&&g.gh)g.gh.remove();$$('.ed-cible',P).forEach(y=>y.classList.remove('ed-cible'));g=null});
+ const cible=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!P.contains(el))return null;const n=el.closest('.ed-arbre .ed-n[data-p]:not(.ed-nd),.ed-grille:not(.ed-pages) .ed-carte.ed-cd,.ed-fil [data-f]');if(!n)return null;
+  const s=n.dataset.p!=null?n.dataset.p:n.dataset.f;return{el:n,parts:s?s.split('/'):[]}}}
+
+/* ---- corbeille : .corbeille\<date> <nom> + index.json {dossier:{orig,t}} ; vidage > 30 jours ---- */
+async function corbIndex(){const c=await R.getDirectoryHandle(CORB,{create:true});let ix={};try{ix=JSON.parse(await lireTexte(c,'index.json')||'{}')}catch(e){}return{c,ix}}
+async function aLaCorbeille(parts){const{c,ix}=await corbIndex(),par=await dirAt(parts.slice(0,-1)),d=new Date(),st=d.toISOString().slice(0,19).replace(/[-:]/g,'').replace('T','-');
+ const n=await nomLibre(c,st+' '+parts.at(-1));await deplacer(par,parts.at(-1),c,n);ix[n]={orig:parts.join('/'),t:Date.now(),doc:!!await existe(await c.getDirectoryHandle(n),'document.json')};await ecrireF(c,'index.json',JSON.stringify(ix,null,1))}
+async function corbeillePurge(){try{const{c,ix}=await corbIndex();let ch=false;for(const n in ix)if(Date.now()-ix[n].t>J30){try{await c.removeEntry(n,{recursive:true})}catch(e){}delete ix[n];ch=true}if(ch)await ecrireF(c,'index.json',JSON.stringify(ix,null,1))}catch(e){}}
+async function dessinerCorbeille(){const G=$('.ed-grille',P),F=$('.ed-fil',P);G.className='ed-grille ed-liste';
+ F.innerHTML=`<b><span class=ic-trash-2></span> Corbeille</b><small>Les éléments sont supprimés définitivement après 30 jours.</small><span class="ed-esp"></span><button data-v="1" class="ed-rouge"><span class=ic-trash-2></span> Vider</button>`;
+ const{c,ix}=await corbIndex(),L=[];for(const e of await lister(c))if(e.d)L.push({n:e.n,...(ix[e.n]||{orig:e.n.replace(/^\d{8}-\d{6} /,''),t:0})});L.sort((a,b)=>b.t-a.t);
+ G.innerHTML=L.length?L.map(x=>`<div class="ed-ligne" data-n="${esc(x.n)}"><span class=ic-${x.doc?'presentation':'folder'}></span><span class="ed-nm">${esc(x.orig.split('/').pop())}</span><small>${esc(x.orig.split('/').slice(0,-1).join(' › ')||R.name)}${x.t?' — '+new Date(x.t).toLocaleDateString('fr-FR'):''}</small><span class="ed-esp"></span><button data-r="1"><span class=ic-rotate-ccw></span> Restaurer</button></div>`).join(''):'<div class="ed-vide"><span class=ic-trash-2></span> La corbeille est vide.</div>';
+ G.onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;const n=b.closest('[data-n]').dataset.n,x=L.find(y=>y.n==n);
+  try{const parts=x.orig.split('/'),par=await dirAt(parts.slice(0,-1),true);const nom=await existe(par,parts.at(-1))?await nomLibre(par,parts.at(-1)):parts.at(-1);await deplacer(c,n,par,nom);delete ix[n];await ecrireF(c,'index.json',JSON.stringify(ix,null,1));
+   toast('<span class=ic-rotate-ccw></span> Restauré : '+esc(nom));const q=await rafraichirArbre();dessinerCorbeille()}catch(er){toast('<span class=ic-triangle-alert></span> Restauration impossible')}};
+ F.onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!L.length)return;askYes(b,'Supprimer définitivement tout le contenu de la corbeille ?',async()=>{for(const x of L){try{await c.removeEntry(x.n,{recursive:true})}catch(er){}}await ecrireF(c,'index.json','{}');dessinerCorbeille()})}}
+async function rafraichirArbre(){ARB=await arbre();dessinerArbre()}
+
+/* ---- bouton dans la barre de navigation + raccourci ---- */
+{const N=$('#rnav');if(N&&!$('[data-doc]',N)){const b=document.createElement('button');b.dataset.doc='1';b.title='Mes documents';b.innerHTML='<span class=ic-library-big></span>';const ref=$('[data-p=bCap]',N);ref?ref.after(b):N.appendChild(b)}
+ N&&N.addEventListener('click',e=>{if(e.target.closest('[data-doc]')){e.stopPropagation();afficher()}},true)}
+addEventListener('keydown',e=>{if(e.key=='Escape'&&P&&P.classList.contains('ed-on')&&!e.target.matches('input')){e.stopImmediatePropagation();fermer()}},true);
+window._docs={afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
+})();
