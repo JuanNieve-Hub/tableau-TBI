@@ -129,3 +129,20 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
 
 /* 13-12, 18h35 : une fenêtre en plein cadre laisse la place à la capsule du coin haut-droit (--trw = sa largeur) */
 (()=>{const tr=document.querySelector('.ios-tr');if(!tr)return;const up=()=>document.documentElement.style.setProperty('--trw',(tr.offsetWidth||0)+'px');new ResizeObserver(up).observe(tr);up()})();
+
+/* 13-12 soir : une fenêtre d'outil ne s'ouvre (ou ne se restaure) jamais sous l'horloge ni sous la capsule du coin haut-droit */
+(()=>{const wins=document.querySelector('#wins');if(!wins)return;
+ const R=s=>[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+ const place=w=>{if(!w.isConnected||w.classList.contains('max')||w.classList.contains('mn'))return;
+  const x=w.offsetLeft,y=w.offsetTop,l=w.offsetWidth;
+  const gene=R('.ios-tr,#clkb').filter(z=>z.top<innerHeight/3&&x<z.right+6&&x+l>z.left-6&&y<z.bottom+6);if(!gene.length)return;
+  const top=Math.round(Math.max(...gene.map(z=>z.bottom))+8);
+  /* bas disponible : au-dessus des barres horizontales du bas */
+  const bas=Math.min(innerHeight-8,...R('#rail,#rail .rb2,#rnav .ios-cap').filter(r=>r.width>r.height&&r.top>innerHeight/2).map(r=>r.top-8));
+  w.style.top=top+'px';if(top+w.offsetHeight>bas)w.style.height=Math.max(140,bas-top)+'px'};
+ const suivre=w=>{let max=w.classList.contains('max');
+  new MutationObserver(()=>{const m=w.classList.contains('max');if(max&&!m)requestAnimationFrame(()=>place(w));max=m}).observe(w,{attributes:true,attributeFilter:['class']});
+  requestAnimationFrame(()=>place(w))};
+ new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(n=>n.classList&&n.classList.contains('win')&&suivre(n)))).observe(wins,{childList:true});
+ [...wins.children].forEach(suivre);
+})();
