@@ -1428,7 +1428,7 @@ const curC=()=>{$('.cur span',db).style.background=pen.m=='hl'?(pen.h||HL[0]).re
 db.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const pal=$('.pal',db);const shp=$('.shp',db);if(t.classList.contains('dbx')){db.classList.remove('fly');pal.classList.remove('open');shp.classList.remove('open');$('.gpp',db).classList.remove('open');return}
  if(t.dataset.g){$('.gpp',db).classList.remove('open');window._geo&&window._geo(t.dataset.g);return}
  if(t.classList.contains('cur')||t.classList.contains('shb')||t.classList.contains('geb')){const gpp=$('.gpp',db);const P=t.classList.contains('shb')?shp:t.classList.contains('geb')?gpp:pal;[pal,shp,gpp].forEach(q=>q!=P&&q.classList.remove('open'));const o=P.classList.toggle('open');if(o&&document.body.classList.contains('dk-h')){P.style.top='auto';P.style.bottom='calc(100% + 10px)';P.style.right='auto';P.style.margin='0';P.style.left=Math.max(0,t.offsetLeft-(P!=pal?60:120))+'px'}else if(o){P.style.bottom='';const r=db.getBoundingClientRect(),left=r.left+r.width/2>innerWidth/2;P.style.left=left?'auto':'100%';P.style.right=left?'100%':'auto';P.style.margin=left?'0 6px 0 0':'0 0 0 6px';P.style.top=(P!=pal&&t.offsetParent==db?t.offsetTop-6:0)+'px';const pr=P.getBoundingClientRect();if(pr.bottom>innerHeight-6)P.style.top=(innerHeight-6-pr.bottom)+'px';if(pr.top<6)P.style.top=(6-r.top)+'px'}return}
- if(t.dataset.c){pen.c=t.dataset.c;if(!['line','circ','tri','rect','pen','plume'].includes(pen.m))pen.m='plume';pal.classList.remove('open');toggleDraw(true)}
+ if(t.dataset.c){pen.c=t.dataset.c;if(!['line','circ','tri','rect','pen','plume'].includes(pen.m)&&!/^f:/.test(pen.m))pen.m='plume';pal.classList.remove('open');toggleDraw(true)}
  if(t.dataset.h){pen.h=t.dataset.h;pen.m='hl';pal.classList.remove('open');toggleDraw(true)}
  if(t.dataset.mo){shp.classList.remove('open');if(t.dataset.mo=='click')toggleDraw(false);else{pen.m=t.dataset.mo;toggleDraw(true)}}
  if(t.dataset.w){pen.w=+t.dataset.w;$$('.dg3 button',db).forEach(x=>x.classList.toggle('wsel',x==t))}
@@ -1439,6 +1439,18 @@ function toggleDraw(on){if(!on)poseF();cv.classList.toggle('on',on);$('#bDraw').
 $('#bDraw').onclick=()=>toggleDraw(!cv.classList.contains('on'));
 let snap=null,pts=[],st0=null;const PREV=['hl','line','circ','tri','rect','lasso'];
 const restore=()=>{cx.save();cx.setTransform(1,0,0,1,0,0);cx.putImageData(snap,0,0);cx.restore()};
+/* 13-12 : formes de l'éditeur de documents dans la tuile Formes (mode 'f:<forme>', dessinées dans le cadre glissé) */
+function formeInk(a,b){const D=window._docs;if(!D)return;const k=pen.m.slice(2),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),l=Math.max(8,Math.abs(b[0]-a[0])),h=Math.max(8,Math.abs(b[1]-a[1]));
+ const g=D.formeGeo({forme:k,l,h,epaisseur:pen.w});const P=t=>{const L=[];t.replace(/<(path|ellipse|line|polygon|rect)\b([^>]*)\/?>/g,(m,n,at)=>{const A={};at.replace(/([\w-]+)="([^"]*)"/g,(_,k2,v)=>A[k2]=v);const p=new Path2D();
+  if(n=='path')p.addPath(new Path2D(A.d));else if(n=='ellipse')p.ellipse(+A.cx,+A.cy,Math.max(.1,+A.rx),Math.max(.1,+A.ry),0,0,2*Math.PI);else if(n=='line'){p.moveTo(+A.x1,+A.y1);p.lineTo(+A.x2,+A.y2)}
+  else if(n=='polygon'){const q=A.points.trim().split(/[\s,]+/).map(Number);p.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)p.lineTo(q[i],q[i+1]);p.closePath()}
+  else if(n=='rect'){const r=+A.rx||0;p.roundRect?p.roundRect(+A.x,+A.y,+A.width,+A.height,r):p.rect(+A.x,+A.y,+A.width,+A.height)}L.push(p)});return L};
+ cx.save();cx.translate(x,y);cx.strokeStyle=cx.fillStyle=pen.c;cx.lineWidth=pen.w;cx.lineJoin='round';cx.lineCap=/^(ligne|fleche)$/.test(k)?'round':'butt';
+ P(g.sh).forEach(p=>cx.stroke(p));P(g.deco||'').forEach(p=>cx.fill(p));cx.restore()}
+(function addF(){const D=window._docs,shp=$('#drawbar .shp:not(.gpp)');if(!D||!shp)return setTimeout(addF,200);
+ (D.FORMES_D||[]).filter(([k])=>!/^(rect|cercle|triangle|ligne)$/.test(k)).forEach(([k,n])=>{const m='f:'+k;if(shp.querySelector(`[data-mo="${m}"]`))return;
+  const ic=`<span class="fic">${D.formeSvg({forme:k,l:44,h:32,epaisseur:3,trait:'currentColor'},true)}</span>`;SHI[m]=ic;PREV.push(m);
+  const bt=document.createElement('button');bt.dataset.mo=m;bt.title=n;bt.innerHTML=ic;shp.appendChild(bt)})})();
 cv.addEventListener('pointerdown',e=>{poseF();if(pen.m!='lasso')pushH();drawing=true;sm={p:[e.clientX,e.clientY],t:performance.now(),w:pen.w,prev:null};last=st0=[e.clientX,e.clientY];pts=[last];cv.setPointerCapture(e.pointerId);snap=PREV.includes(pen.m)?cx.getImageData(0,0,cv.width,cv.height):null;
  if(pen.m=='pen'||pen.m=='plume'||pen.m=='er')dot(last,pen.m=='er')});
 /* 03-12 : point au simple toucher */
@@ -1451,6 +1463,7 @@ function mvI(e){cx.lineCap=cx.lineJoin='round';const p=[e.clientX,e.clientY];cx.
   if(pen.m=='circ'){const r=Math.hypot(p[0]-st0[0],p[1]-st0[1]);cx.arc(st0[0],st0[1],r,0,2*Math.PI);cv._cp=[st0[0],st0[1],r,pen.c,pen.w]}
   if(pen.m=='tri'){cx.moveTo((st0[0]+p[0])/2,st0[1]);cx.lineTo(p[0],p[1]);cx.lineTo(st0[0],p[1]);cx.closePath()}
   if(pen.m=='rect')cx.rect(st0[0],st0[1],p[0]-st0[0],p[1]-st0[1]);
+  if(/^f:/.test(pen.m))formeInk(st0,p);
   if(pen.m=='lasso'){pts.push(p);cx.strokeStyle='#1565c0';cx.lineWidth=2;cx.setLineDash([8,6]);cx.moveTo(...pts[0]);pts.forEach(q=>cx.lineTo(...q));cx.closePath()}
   cx.stroke();cx.setLineDash([]);return}
  if(pen.m=='pen'||pen.m=='plume'){smooth(p);return}
@@ -1685,8 +1698,8 @@ function float(o,P,cut){poseF();const d=document.createElement('div');d.classNam
  d.addEventListener('pointermove',e=>{if(!dr)return;d.style.left=e.clientX-dr[0]+'px';d.style.top=e.clientY-dr[1]+'px'});d.addEventListener('pointerup',()=>dr=null);
  $('.fbar',d).onclick=e=>{const f=e.target.dataset.f;if(!f)return;
   if(f=='cut'){if(!flt.cut&&flt.P){pushH();eraseP(flt.P)}clip=o;clipSys(o);d.remove();flt=null;toast('Coupé : <span class=ic-clipboard-paste></span> pour coller')}
-  if(f=='copy'){clip=flt.P?grab(flt.P,true):o;clipSys(clip);poseF();toast('Copié : <span class=ic-clipboard-paste></span> pour coller')}
-  if(f=='dup'){const c2=flt.P&&!flt.cut?grab(flt.P,true):copyO(o);poseF();c2.x+=40;c2.y+=40;float(c2,null,true)}
+  if(f=='copy'){clip=flt.P?grab(flt.P,false):o;clipSys(clip);poseF();toast('Copié : <span class=ic-clipboard-paste></span> pour coller')}
+  if(f=='dup'){const c2=flt.P&&!flt.cut?grab(flt.P,false):copyO(o);poseF();c2.x+=40;c2.y+=40;float(c2,null,true)}
   if(f=='mx'||f=='my'){o.rot=-o.rot;f=='mx'?o.sx*=-1:o.sy*=-1;xf()}
   if(f=='r90'){o.rot=Math.round((o.rot+90)/15)*15;xf()}
   if(f=='del'){if(!flt.cut&&flt.P){pushH();eraseP(flt.P)}d.remove();flt=null}

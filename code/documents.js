@@ -134,20 +134,27 @@ function formeGeo(o){const s=+(o.epaisseur||o.ep||6),l=+o.l||1,h=+o.h||1,fm=FALI
  case'etoile':{const r=A.r!=null?A.r:.45,pts=[];for(let k=0;k<10;k++){const t=(k*36-90)*Math.PI/180,q=k%2?r:1;pts.push(mapS([q*Math.cos(t),q*Math.sin(t)]))}
   sh=pth(P(pts));const b=mapS([0,r]);adj={x:b[0],y:b[1],set:(px,py)=>({r:r2(bornes((py-y0)/hh*1.809-1,.12,.8))})};break}
  case'coeur':sh=pth(`M${C([.5,.24])}C${C([.5,.1],[.36,0],[.25,0])}C${C([.1,0],[0,.12],[0,.3])}C${C([0,.55],[.3,.74],[.5,1])}C${C([.7,.74],[1,.55],[1,.3])}C${C([1,.12],[.9,0],[.75,0])}C${C([.64,0],[.5,.1],[.5,.24])}Z`);break;
- case'nuage':sh=pth(nuage(cx,cy,w*.4,hh*.37));break;
+ case'nuage':sh=pth(nuage(cx,cy,w/2,hh/2));break;
  case'flechebloc':{const t=(A.t!=null?A.t:.4)*w,e=(A.e!=null?A.e:.5)*hh;sh=pth(P([[x0,cy-e/2],[x1-t,cy-e/2],[x1-t,y0],[x1,cy],[x1-t,y1],[x1-t,cy+e/2],[x0,cy+e/2]]));
   adj={x:x1-t,y:cy-e/2,set:(px,py)=>({t:r2(bornes((x1-px)/w,.05,1)),e:r2(bornes((cy-py)*2/hh,.05,1))})};break}
- case'accolade':plein=false;sh=pth(`M${C([1,0])}C${C([.55,0],[.5,.04],[.5,.15])}L${C([.5,.37])}C${C([.5,.46],[.42,.5],[0,.5])}C${C([.42,.5],[.5,.54],[.5,.63])}L${C([.5,.85])}C${C([.5,.96],[.55,1],[1,1])}`);break;
+ case'accolade':{plein=false;/* 13-12 : horizontale (pointe en bas) si le cadre est plus large que haut ; courbes proportionnées à la profondeur */
+  const hz=w>hh,Dp=hz?hh:w,Lg=hz?w:hh,c=Math.min(Dp*.6,Lg*.15),c2=c*.87,m=Lg/2,
+   T=(d,t)=>hz?[x0+t,y1-d]:[x0+d,y0+t],Q=(...a)=>a.map(([d,t])=>T(d,t).map(r2).join(' ')).join(' ');
+  sh=pth(`M${Q([Dp,0])}C${Q([Dp*.55,0],[Dp*.5,c*.27],[Dp*.5,c])}L${Q([Dp*.5,m-c2])}C${Q([Dp*.5,m-c2*.3],[Dp*.42,m],[0,m])}C${Q([Dp*.42,m],[Dp*.5,m+c2*.3],[Dp*.5,m+c2])}L${Q([Dp*.5,Lg-c])}C${Q([Dp*.5,Lg-c*.27],[Dp*.55,Lg],[Dp,Lg])}`);break}
  case'bulle':{const[tx,ty]=queue([.2,1.35]),r=mn*.16;sh=pth(bulleRect(x0,y0,x1,y1,r,tx,ty,mn*.22));ext=[[tx,ty]];adj={x:tx,y:ty,set:setQ};break}
  case'bulleovale':{const[tx,ty]=queue([.2,1.3]),rx=w/2,ry=hh/2,dx=(tx-cx)/rx,dy=(ty-cy)/ry;
   if(dx*dx+dy*dy<=1)sh=`<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="${r2(rx)}" ry="${r2(ry)}"/>`;
   else{const th=Math.atan2(dy,dx),dl=.2,pt=a=>[cx+rx*Math.cos(a),cy+ry*Math.sin(a)].map(r2),b1=pt(th-dl),b2=pt(th+dl);sh=pth(`M${b1.join(' ')}L${r2(tx)} ${r2(ty)}L${b2.join(' ')}A${r2(rx)} ${r2(ry)} 0 1 1 ${b1.join(' ')}Z`)}
   ext=[[tx,ty]];adj={x:tx,y:ty,set:setQ};break}
- case'pensee':{const[tx,ty]=queue([.15,1.4]),ax=w*.4,ay=hh*.37;sh=pth(nuage(cx,cy,ax,ay));const th=Math.atan2((ty-cy)/ay,(tx-cx)/ax),ex=cx+(ax+mn*.1)*Math.cos(th),ey=cy+(ay+mn*.1)*Math.sin(th);
-  [[.22,.085],[.58,.06],[.92,.04]].forEach(([t,k])=>{const qx=ex+(tx-ex)*t,qy=ey+(ty-ey)*t,rr=Math.max(2,mn*k);sh+=`<ellipse cx="${r2(qx)}" cy="${r2(qy)}" rx="${r2(rr)}" ry="${r2(rr)}"/>`;ext.push([qx-rr,qy-rr],[qx+rr,qy+rr])});
+ case'pensee':{const[tx,ty]=queue([.15,1.4]),ax=w/2,ay=hh/2;sh=pth(nuage(cx,cy,ax,ay));
+  /* 13-12 : 3 bulles alignées du bord du nuage vers la poignée, toujours à l'extérieur, de la plus grosse à la plus petite */
+  const th=Math.atan2((ty-cy)/ay,(tx-cx)/ax),ex=cx+ax*Math.cos(th),ey=cy+ay*Math.sin(th);let ux=tx-ex,uy=ty-ey,D=Math.hypot(ux,uy);
+  const nx=ex-cx,ny=ey-cy,nl=Math.hypot(nx,ny)||1;if(D<1||(ux*nx+uy*ny)<0){ux=nx/nl;uy=ny/nl;D=0}else{ux/=D;uy/=D}
+  const R=[.09,.065,.045].map(k=>Math.max(3,mn*k)),g=mn*.03,need=2*(R[0]+R[1]+R[2])+3*g,sp=Math.max(D,need)/need;let pos=g*sp;
+  R.forEach(rr=>{pos+=rr*sp;const qx=ex+ux*pos,qy=ey+uy*pos;pos+=rr*sp+g*sp;sh+=`<ellipse cx="${r2(qx)}" cy="${r2(qy)}" rx="${r2(rr)}" ry="${r2(rr)}"/>`;ext.push([qx-rr,qy-rr],[qx+rr,qy+rr])});
   adj={x:tx,y:ty,set:setQ};break}
  case'ligne':plein=false;sh=`<line x1="${r2(i)}" y1="${r2(cy)}" x2="${r2(l-i)}" y2="${r2(cy)}"/>`;break;
- case'fleche':{plein=false;const dbl=o.bouts=='deux',a=bornes(A.pa!=null?+A.pa:Math.min(l*.45,Math.max(s*3.2,h*.9,24)),s*1.5,l*(dbl?.48:.95)),b=bornes(A.pb!=null?+A.pb:Math.min(h/2,Math.max(s*2.2,a*.55)),s*.8,h/2);
+ case'fleche':{plein=false;const dbl=o.bouts=='deux',a=bornes(A.pa!=null?+A.pa:Math.min(l*.45,Math.max(s*4,22)),s*1.5,l*(dbl?.48:.95)),b=bornes(A.pb!=null?+A.pb:Math.min(h/2,Math.max(s*2.2,a*.5)),s*.8,h/2);
   sh=`<line x1="${r2(dbl?a*.6:i)}" y1="${r2(cy)}" x2="${r2(l-a*.6)}" y2="${r2(cy)}"/>`;
   deco=`<polygon points="${r2(l-a)},${r2(cy-b)} ${r2(l-i)},${r2(cy)} ${r2(l-a)},${r2(cy+b)}"/>`+(dbl?`<polygon points="${r2(a)},${r2(cy-b)} ${r2(i)},${r2(cy)} ${r2(a)},${r2(cy+b)}"/>`:'');
   adj={x:l-a,y:cy-b,set:(px,py)=>({pa:Math.round(bornes(l-px,s*1.5,l*(dbl?.48:.95))),pb:Math.round(bornes(cy-py,s*.8,h/2))})};break}
@@ -162,8 +169,13 @@ const sansTexte=fm=>/^(ligne|line|fleche|accolade)$/.test(FALIAS[fm]||fm||'rect'
 function formeTexte(o,edit){if(sansTexte(o.forme)||(!o.html&&!edit))return'';const z=ZT[FALIAS[o.forme]||o.forme]||[.06,.06,.06,.06];
  return`<div class="ed-ftx" style="position:absolute;left:${z[0]*100}%;top:${z[1]*100}%;right:${z[2]*100}%;bottom:${z[3]*100}%;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;font-family:${esc(o.police||'Hyperlegible,Verdana,sans-serif')};font-size:${+o.taille||40}px;line-height:1.15;color:${esc(o.couleur||'#1d2433')};overflow-wrap:break-word"><div class="ed-ftt"${edit?' contenteditable="true" spellcheck="false" style="outline:none;min-height:1.15em"':''}>${nettoyer(o.html||'')}</div></div>`}
 /* nuage : 8 bosses en arcs autour d'une ellipse (rx, ry) */
-function nuage(cx,cy,rx,ry){const J=[0,6,-4,5,-6,4,-3,7],pts=J.map((j,k)=>{const t=(k*45-90+j)*Math.PI/180;return[cx+rx*Math.cos(t),cy+ry*Math.sin(t)]});
- let d='M'+pts[0].map(r2).join(' ');for(let k=1;k<=8;k++){const a=pts[k-1],b=pts[k%8],c=Math.hypot(b[0]-a[0],b[1]-a[1])*.52;d+=`A${r2(c)} ${r2(c)} 0 0 1 ${r2(b[0])} ${r2(b[1])}`}return d+'Z'}
+function nuage(cx,cy,rx,ry){/* 13-12 : bosses régulières (longueur d'arc égale) qui tiennent dans l'ellipse extérieure (rx, ry) quelle que soit la proportion */
+ rx=Math.max(4,rx);ry=Math.max(4,ry);let b=Math.min(rx,ry)*.22,n=8,ix,iy;
+ for(let it=0;it<4;it++){ix=Math.max(2,rx-b);iy=Math.max(2,ry-b);const Pe=Math.PI*(3*(ix+iy)-Math.sqrt((3*ix+iy)*(ix+3*iy)));n=Math.max(7,Math.min(18,Math.round(Pe/(Math.min(ix,iy)*.8))));b=Math.min(Math.min(rx,ry)*.45,.37*Pe/n)}
+ const S=360,cum=[0];let pv=[cx,cy-iy];for(let k=1;k<=S;k++){const t=-Math.PI/2+k*2*Math.PI/S,p=[cx+ix*Math.cos(t),cy+iy*Math.sin(t)];cum.push(cum[k-1]+Math.hypot(p[0]-pv[0],p[1]-pv[1]));pv=p}
+ const tot=cum[S],J=[0,.12,-.08,.1,-.12,.07,-.05,.11,-.09],at=L=>{L=((L%tot)+tot)%tot;let k=1;while(k<S&&cum[k]<L)k++;const f=(L-cum[k-1])/((cum[k]-cum[k-1])||1),t=-Math.PI/2+(k-1+f)*2*Math.PI/S;return[cx+ix*Math.cos(t),cy+iy*Math.sin(t)]};
+ const pts=[];for(let k=0;k<n;k++)pts.push(at((k+J[k%J.length])*tot/n));
+ let d='M'+pts[0].map(r2).join(' ');for(let k=1;k<=n;k++){const a=pts[k-1],q=pts[k%n],c=Math.hypot(q[0]-a[0],q[1]-a[1])*.52;d+=`A${r2(c)} ${r2(c)} 0 0 1 ${r2(q[0])} ${r2(q[1])}`}return d+'Z'}
 /* bulle rectangulaire arrondie avec une pointe vers (tx, ty), insérée dans le côté le plus proche */
 function bulleRect(x0,y0,x1,y1,r,tx,ty,bw){const w=x1-x0,h=y1-y0,dx=tx<x0?x0-tx:tx>x1?tx-x1:0,dy=ty<y0?y0-ty:ty>y1?ty-y1:0;
  const cote=!dx&&!dy?'':dy/h>=dx/w?(ty>y0+h/2?'b':'t'):(tx>x0+w/2?'r':'l');

@@ -100,3 +100,25 @@
 .ed-fgr button.ed-act{box-shadow:inset 0 0 0 2px #2f6fd0}
 .ed-fsel{display:inline-flex;align-items:center;gap:6px}.ed-fsel svg{width:30px;height:22px;color:#2f6fd0}
 .ed-tir svg{display:block;color:#1d2433}.ed-tir.ed-act svg{color:#2f6fd0}
+
+/* 13-12 : barre des formes en cartes + bulles de couleur */
+.ed-fmt .ed-card{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 8px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #e3e7ee,0 1px 3px rgba(20,30,50,.06);margin:2px 3px}
+.ed-fmt .ed-card .ed-lbl{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:#8a94a6;padding:0 2px 0 4px}
+.ed-fmt .ed-card .ed-lbl [class^=ic-]{font-size:18px;color:#5b6473}
+.ed-fmt .ed-card>button.ed-txt{height:36px;display:flex;align-items:center;gap:6px;border-radius:10px}
+.ed-fmt .ed-ico{width:38px;height:38px;display:grid;place-items:center;border-radius:10px}
+.ed-fmt .ed-card select{height:36px;border-radius:10px}
+.ed-fmt .ed-pol{max-width:170px}
+.ed-fmt .ed-seg{background:#eef1f5;border-radius:10px;padding:2px}
+.ed-fmt .ed-seg button{width:40px;height:32px;border-radius:8px}
+.ed-fmt .ed-seg button.ed-act{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.15)!important}
+.ed-kpop{position:relative;display:inline-flex}
+.ed-cpb{display:inline-flex!important;align-items:center;gap:4px;height:36px;padding:0 6px 0 4px!important;border-radius:10px;background:#eef1f5}
+.ed-cpb>i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.ed-cpb>i.ed-none{background:linear-gradient(135deg,#fff 45%,#e53935 45% 55%,#fff 55%)}
+.ed-cpb [class^=ic-]{font-size:15px!important;color:#5b6473}
+.ed-cpc{display:none;position:absolute;top:calc(100% + 8px);left:-6px;z-index:50;grid-template-columns:repeat(6,34px);gap:6px;padding:10px;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgba(20,30,50,.22),0 0 0 1px rgba(20,30,50,.08)}
+.ed-kpop.open .ed-cpc{display:grid}
+.ed-cpc .ed-sw{width:34px!important;height:34px!important;margin:0}
+
+.ed-fmt .ed-sw.ed-act{background:var(--c)!important}

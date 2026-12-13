@@ -1,0 +1,128 @@
+/* Test iOS (13-12) — surcharge des barres du Tableau TBI, sans toucher à code/tbi.js.
+   Chargé après tbi.js : réorganise les boutons existants (gestionnaires conservés). */
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const db=$('#drawbar'),rail=$('#rail'),nav=$('#rnav'),B=document.body;
+const lay=()=>setTimeout(()=>{try{window._lay&&window._lay()}catch(e){}},60);
+
+/* ---------- 1. Barre dessin : 11 tuiles ---------- */
+if(db){
+ const q=s=>$(s,db);
+ const T={click:q('[data-mo=click]'),lasso:q('[data-mo=lasso]'),paste:q('[data-x=paste]'),
+  plume:q('[data-mo=plume]'),hl:q('[data-mo=hl]'),txt:q('[data-x=txt]'),
+  cur:q('.cur'),shb:q('.shb'),geb:q('.geb'),er:q('[data-mo=er]'),
+  clr:q('[data-x=clr]'),line:q('[data-mo=line]'),undo:q('[data-x=undo]'),redo:q('[data-x=redo]'),
+  dg3:q('.dg3'),pal:q('.pal'),shp:q('.shp:not(.gpp)')};
+ const LB={click:'Clic',lasso:'Lasso',paste:'Coller',plume:'Stylo',hl:'Surligneur',txt:'Texte',cur:'Trait',shb:'Formes',geb:'Géométrie',er:'Gomme'};
+ for(const k in LB)if(T[k]){T[k].dataset.lb=LB[k];T[k].classList.add('ios-t')}
+ ['cur','shb','geb'].forEach(k=>T[k]&&T[k].classList.add('ios-m'));
+ $$(':scope>i.sp',db).forEach(i=>i.remove());
+ // ordre : Clic | Stylo Surligneur Texte | Trait Formes Géométrie | Gomme | Annuler/Rétablir
+ const ur=mk('div','ios-ur');ur.append(T.undo,T.redo);
+ const seq=[[T.click],[T.plume,T.hl,T.txt],[T.cur,T.shb,T.geb],[T.er,T.clr],[ur],[T.lasso,T.paste]];/* 18h30 : Lasso et Coller seuls à droite */
+ const first=T.pal||null;
+ seq.forEach((g,i)=>{if(i)db.insertBefore(mk('i','ios-sp'),first);g.forEach(b=>b&&db.insertBefore(b,first))});
+ // Trait : couleur + épaisseur dans le même menu
+ if(T.pal&&T.dg3){T.pal.append(mk('div','ios-h','Épaisseur'),T.dg3);T.pal.prepend(mk('div','ios-h','Couleur'))}
+ // Formes : trait droit en tête
+ if(T.shp&&T.line){T.line.dataset.lb='Trait droit';T.shp.prepend(T.line)}
+ const fixShb=()=>{if(T.line&&T.shb&&T.line.classList.contains('sel')&&!T.shb.classList.contains('sel')){T.shb.classList.add('sel');T.shb.innerHTML='<span class=ic-slash></span>'}};
+ if(T.line&&T.shb)new MutationObserver(fixShb).observe(T.line,{attributes:true,attributeFilter:['class']}),new MutationObserver(fixShb).observe(T.shb,{attributes:true,attributeFilter:['class']});
+ // Tout effacer : tuile visible à côté de la gomme
+ if(T.clr){T.clr.dataset.lb='Tout effacer';T.clr.classList.add('ios-t','ios-clr');T.er.after(T.clr)}
+ if(T.undo){T.undo.dataset.lb='Annuler';T.undo.classList.add('ios-t')}
+ if(T.redo){T.redo.dataset.lb='Rétablir';T.redo.classList.add('ios-t')}
+}
+
+/* ---------- 2. Barre principale : icônes d'appli + sélecteur Tableau/Diapo ---------- */
+const b2=$('#rail .rb2');
+if(b2){
+ const AP={cl:'orange',fr:'rouge',ma:'bleu',jx:'violet',ln:'vert',web:'indigo',fond:'cyan'};
+ $$('button[data-m],button.rnavw',b2).forEach(b=>{const k=b.dataset.m||'web';if(k=='fond'&&!b.dataset.lb)b.dataset.lb='Fond';const ic=b.querySelector('span[class^=ic-]');if(!ic)return;const a=mk('b','ios-app '+(AP[k]||'gris'));b.insertBefore(a,ic);a.append(ic);b.classList.add('ios-a')});
+ const rs=$('.rset',b2);if(rs){const ic=rs.querySelector('span[class^=ic-]');const a=mk('b','ios-app gris');rs.insertBefore(a,ic);a.append(ic);rs.classList.add('ios-a')}
+ const rd=$('.rdia',b2),seg=mk('div','ios-seg','<button type="button" data-sg="0" title="Tableau"><span class=ic-pencil></span><small>Tableau</small></button><button type="button" data-sg="1" title="Diaporama (D)"><span class=ic-presentation></span><small>Diapo</small></button>');
+ if(rd){rd.before(seg);rd.classList.add('ios-hide')}else b2.append(seg);
+ const segUp=()=>{const d=B.classList.contains('diapo');$$('button',seg).forEach(x=>x.classList.toggle('on',(x.dataset.sg=='1')==d))};
+ seg.addEventListener('click',e=>{const t=e.target.closest('[data-sg]');if(!t)return;e.stopPropagation();if((t.dataset.sg=='1')!=B.classList.contains('diapo'))$('#bDiapo').click();segUp()});
+ new MutationObserver(segUp).observe(B,{attributes:true,attributeFilter:['class']});segUp();
+}
+
+/* ---------- 3. Navigation : capsules Diapo / Zoom / Vue ---------- */
+if(nav){
+ const rn=$('.rn',nav),zb=$('.zbx',nav),ib=$('.ibx',nav);
+ [[rn,'Diapo'],[zb,'Zoom'],[ib,'Zoom du tableau']].forEach(([e,t])=>{if(e){e.classList.add('ios-cap');e.dataset.cap=t}});
+ const vue=mk('span','ios-cap ios-vue');vue.dataset.cap='Vue';
+ const L=$$(':scope>button',nav).filter(b=>!b.classList.contains('bmin'));
+ if(L.length){L[0].before(vue);vue.append(...L)}
+ const NL=[['[data-p=sPrev]','Préc.'],['[data-p=sNext]','Suiv.'],['[data-p=sRef]','Actualiser'],['[data-p=sBack]','Fermer'],
+  ['[data-z="-1"]','Moins'],['[data-z="0"]','Taille'],['[data-z="1"]','Plus'],
+  ['[data-i=h]','Main'],['[data-i="-"]','Moins'],['[data-i="0"]','Taille'],['[data-i="+"]','Plus'],['[data-i=c]','Centrer'],['[data-i=a]','Tout voir'],
+  ['[data-kb]','Clavier'],['[data-cap]','Capturer'],['[data-p=bCap]','Galerie'],['[data-doc]','Documents'],['[data-edoc]','Modifier'],['[data-p=bFull]','Écran']];
+ NL.forEach(([sel,t])=>$$(sel,nav).forEach(b=>{if(!b.dataset.lb)b.dataset.lb=t}));
+ $$('.ios-cap button',nav).forEach(b=>{if(!b.dataset.lb)b.dataset.lb=(b.title||'').split(/[ (:]/)[0]});
+}
+
+/* ---------- orientation (horizontale / verticale) ---------- */
+const ori=()=>{if(db&&rail){const r=rail.getBoundingClientRect();db.classList.toggle('iosv',r.height>r.width)}};
+if(rail){new ResizeObserver(()=>{ori();}).observe(rail);ori()}
+setTimeout(ori,400);lay();
+document.documentElement.classList.add('ios-ok');
+})();
+
+/* ===================== Extension iOS (13-12, 18h) : menus, fenêtres, Réglages ===================== */
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const AP={cl:'orange',fr:'rouge',ma:'bleu',jx:'violet',ln:'vert',web:'indigo',fond:'cyan'};
+/* Menus : icône d'appli colorée selon le menu ouvert */
+const menu=$('#menu');let col='bleu';
+document.addEventListener('click',e=>{const b=e.target.closest('#rail [data-m]');if(b)col=AP[b.dataset.m]||'bleu'},true);
+const mWrap=()=>{if(!menu)return;const t=$('.tabs [data-sm]',menu);const c=t?(AP[t.dataset.sm]||col):col;
+ $$(':scope>button:not(.xcl)',menu).forEach(b=>{let i=b.querySelector(':scope>b');
+  if(!i){const f=b.firstElementChild;if(!f||!/^(ic-|fsw-)/.test(f.className))return;i=document.createElement('b');b.insertBefore(i,f);i.append(f);while(i.nextSibling&&i.nextSibling.nodeType==3&&!i.nextSibling.textContent.trim())i.nextSibling.remove()}
+  const sw=!!i.querySelector('[class^=fsw-]')||c=='cyan';i.className='ios-app '+(sw?'ios-sw':c)})};
+if(menu)new MutationObserver(mWrap).observe(menu,{childList:true});
+/* Fenêtres : « ▁ » → icône moins */
+const wins=$('#wins');
+const wFix=()=>$$('.win .wh button[data-a=n]',wins).forEach(b=>{if(!b.querySelector('span'))b.innerHTML='<span class=ic-minus></span>'});
+if(wins){new MutationObserver(wFix).observe(wins,{childList:true});wFix()}
+/* Réglages : pastilles d'icônes colorées */
+const rs=$('#rsetp'),RC={sDir:'bleu',sFile:'rouge',bClose:'gris',rExp:'indigo',rImp:'indigo',clImp:'orange',anclr:'rouge'};
+const rWrap=()=>{if(!rs)return;$$(':scope>button:not(.xcl)>span[class^=ic-]',rs).forEach(s=>{const b=s.parentNode,k=b.dataset.p||b.id;const i=document.createElement('b');i.className='ios-ico '+(RC[k]||'gris');b.insertBefore(i,s);i.append(s)})};
+if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWrap()}
+})();
+
+/* ===== 13-12, 18h15 : barres flottantes. lay() (tbi.js) réécrit le style en ligne : inset collé au bord (0px), margin:0 et coins
+   arrondis seulement côté écran, en !important. On corrige ce style en ligne juste après : bord → 8 px, coins rendus au CSS (capsule). ===== */
+(()=>{const M='8px',els=()=>[document.querySelector('#rail'),document.querySelector('#rail .rb2'),document.querySelector('#rnav')].filter(Boolean);let q=0;
+ const fix=()=>{q=0;els().forEach(el=>{const s=el.style;if(s.getPropertyValue('border-radius'))s.removeProperty('border-radius');
+  const r=el.getBoundingClientRect(),vt=r.height>r.width;
+  ['top','bottom'].concat(vt?['left','right']:[]).forEach(k=>{if(s.getPropertyValue(k)==='0px')s.setProperty(k,M,'important')})})};
+ const go=()=>{if(!q)q=requestAnimationFrame(fix)};
+ const mo=new MutationObserver(go);els().forEach(e=>mo.observe(e,{attributes:true,attributeFilter:['style']}));
+ addEventListener('resize',go);setTimeout(go,300)})();
+
+/* ===== 13-12, 18h20 : plein écran / fenêtre / éteindre en haut à droite, curseurs des Réglages remplis ===== */
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+ const tr=document.createElement('div');tr.className='ios-tr';document.body.appendChild(tr);
+ const nav=$('#rnav');
+ if(nav){$$('.bwin',nav).forEach(b=>{b.title=b.title||'Fenêtre';tr.appendChild(b)});
+  const f=$('[data-p=bFull]',nav);if(f){const p=document.createElement('button');p.type='button';p.className='ios-trb';p.title=f.title;p.innerHTML=f.innerHTML;f.classList.add('ios-hide');tr.appendChild(p);
+   p.addEventListener('click',e=>{e.stopPropagation();$('#bFull').click();requestAnimationFrame(()=>{const a=$('#ask');if(a){const r=p.getBoundingClientRect();a.style.left=Math.max(6,r.right-a.offsetWidth)+'px';a.style.top=(r.bottom+8)+'px'}})});
+   if(!window.tbiApp){const up=()=>{const i=p.querySelector('[class^=ic-]');if(i)i.className=document.fullscreenElement?'ic-minimize':'ic-maximize';p.title=document.fullscreenElement?'Quitter le plein écran':'Plein écran'};document.addEventListener('fullscreenchange',up);up()}}}
+ try{window._lay&&setTimeout(window._lay,80)}catch(e){}
+ /* curseurs : partie remplie = valeur (variable --p) */
+ const rs=$('#rsetp'),R=()=>$$('#rsetp input[type=range],#menu input[type=range]').forEach(i=>{const p=(i.value-i.min)/((i.max-i.min)||1);i.style.setProperty('--p',`calc(14px + (100% - 28px) * ${p})`)});document.addEventListener('input',e=>{if(e.target.type=='range')R()},true);const mn=$('#menu');if(mn)new MutationObserver(R).observe(mn,{childList:true});
+ if(rs){rs.addEventListener('input',R);new MutationObserver(R).observe(rs,{attributes:true,attributeFilter:['class']});R();setInterval(()=>{if(rs.classList.contains('open'))R()},700)}
+})();
+
+/* ===== 13-12, 18h25 : barres plus compactes (place rendue aux tuiles) ===== */
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];const nav=$('#rnav'),b2=$('#rail .rb2');
+ /* sans libellé : précédent / suivant, moins / taille / plus (zoom diapo et tableau) */
+ if(nav)$$('[data-p=sPrev],[data-p=sNext],[data-z],[data-i="-"],[data-i="0"],[data-i="+"]',nav).forEach(b=>b.classList.add('ios-nl'));
+ /* Mes documents : dans la barre principale, avant Réglages (bouton relais : le clic reste géré par documents.js dans #rnav) */
+ const go=()=>{const d=nav&&$('[data-doc]',nav),rs=b2&&$('.rset',b2);if(!d||!rs)return setTimeout(go,300);if($('.ios-doc',b2))return;
+  const p=document.createElement('button');p.type='button';p.className='ios-a ios-doc';p.dataset.lb='Documents';p.title='Mes documents';
+  p.innerHTML='<b class="ios-app brun"><span class=ic-library-big></span></b>';d.classList.add('ios-hide');rs.before(p);
+  p.addEventListener('click',e=>{e.stopPropagation();d.click()});try{window._lay&&setTimeout(window._lay,60)}catch(e){}};go();
+})();

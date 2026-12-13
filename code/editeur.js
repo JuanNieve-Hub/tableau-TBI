@@ -283,14 +283,19 @@ function majFmt(){if(!E)return;const F=$('.ed-fmt',E),o=un();
  else if(o.type=='image'){const r=o.rognage||[0,0,1,1],rg=r.some((v,i)=>v!=(i<2?0:1));
   F.innerHTML=`${fb('rogner','crop','Rogner (ou double-touche l\'image)',rogne)}<span class="ed-lbl">${rogne?'Tire les poignées pour rogner, puis touche ailleurs.':'Rogner'}</span>${rg?`<button data-f="rraz" class="ed-txt" title="Rétablir l'image entière">Image entière</button>`:''}${sep}<span class="ed-lbl">${o.l} × ${o.h}</span>`}
  else if(o.type=='forme'){const li=o.forme=='ligne'||o.forme=='fleche',rp=o.remplissage&&o.remplissage!='none'?o.remplissage:'';
-  const g=D.formeGeo(o),nf=(FORMES.find(x=>x[0]==(o.forme||'rect'))||['',"Forme"])[1];
-  F.innerHTML=`<button data-f="formes" class="ed-txt ed-fsel" title="Changer la forme">${vigForme(o.forme||'rect',o)}<span>${nf}</span><span class=ic-chevron-down></span></button>${sep}<span class="ed-lbl">Trait</span>${COUL.map(c=>sw('ftr',c,(o.trait||'#1d2433')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="ftrx" value="${o.trait||'#1d2433'}"></label>
-   <select data-f="fep" title="Épaisseur du trait">${[2,4,6,8,12,16,24,32].map(v=>`<option value="${v}"${(+o.epaisseur||6)==v?' selected':''}>${v} px</option>`).join('')}</select>
-   <span class="ed-grp">${TIRETS.map(([t,n])=>`<button data-f="tir:${t}" class="ed-tir${(o.tiret||'plein')==t?' ed-act':''}" title="${n}">${vigTiret(t)}</button>`).join('')}</span>
-   ${o.forme=='fleche'?`<button data-f="bouts" class="ed-txt${o.bouts=='deux'?' ed-act':''}" title="Pointe aux deux bouts"><span class=ic-move-horizontal></span> Deux pointes</button>`:''}
-   ${D.sansTexte(o.forme)?'':`${sep}<button data-f="fecr" class="ed-txt" title="Écrire dans la forme (ou double-touche la forme)"><span class=ic-type></span> Texte</button>${o.html||edId==o.id?`<span class="ed-grp">${fb('t-','minus','Texte plus petit')}<select data-f="taille" title="Taille du texte">${[...new Set([...TAILLES,+o.taille||40])].sort((a,b)=>a-b).map(x=>`<option${x==(+o.taille||40)?' selected':''}>${x}</option>`).join('')}</select>${fb('t+','plus','Texte plus grand')}</span>${COUL.map(c=>sw('fco',c,(o.couleur||'#1d2433')==c)).join('')}`:''}`}
-   ${o.adj?`<button data-f="adjraz" class="ed-txt" title="Remettre la forme d'origine (poignée jaune)">Forme d'origine</button>`:''}
-   ${!g.plein?'':`${sep}<span class="ed-lbl">Remplissage</span>${REMP.map(c=>sw('frm',c,rp==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="frmx" value="${rp||'#ffffff'}"></label>`}`}
+  const g=D.formeGeo(o),nf=(FORMES.find(x=>x[0]==(o.forme||'rect'))||['',"Forme"])[1],tc=o.trait||'#1d2433',fc=o.couleur||'#1d2433';
+  /* 13-12 : barre regroupée en cartes ; les couleurs s'ouvrent dans une bulle (.ed-pop) au lieu d'occuper toute la ligne */
+  const pop=(lab,cur,inner,tit)=>`<span class="ed-kpop"><button class="ed-cpb" title="${tit}"><i style="--c:${cur||'transparent'}"${cur?'':' class="ed-none"'}></i>${lab}<span class=ic-chevron-down></span></button><span class="ed-cpc">${inner}</span></span>`;
+  const plus=(f,v)=>`<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="${f}" value="${v}"></label>`;
+  const PP=[...POLICES,...PERSO.map(n=>['"'+n+'"',n])];if(o.police&&!PP.some(x=>x[0]==o.police))PP.push([o.police,o.police.replace(/"/g,'')+' (absente)']);
+  const polSel=`<select data-f="police" title="Police du texte" class="ed-pol">${PP.map(([v,n],k)=>(k==POLICES.length?'<optgroup label="Mes polices">':'')+`<option value="${esc(v)}"${(o.police||'')==v?' selected':''} style="font-family:${esc(v||'Hyperlegible')}">${esc(n)}</option>`).join('')}${PERSO.length?'</optgroup>':''}<option value="__perso">${PERSO.length?'Changer le dossier des polices…':'Police personnalisée…'}</option></select>`;
+  F.innerHTML=`<span class="ed-card"><button data-f="formes" class="ed-txt ed-fsel" title="Changer la forme">${vigForme(o.forme||'rect',o)}<span>${nf}</span><span class=ic-chevron-down></span></button>${o.adj?`<button data-f="adjraz" class="ed-ico" title="Remettre la forme d'origine (poignée jaune)"><span class=ic-rotate-ccw></span></button>`:''}</span>
+   <span class="ed-card"><span class="ed-lbl">Contour</span>${pop('',tc,COUL.map(c=>sw('ftr',c,tc==c)).join('')+plus('ftrx',tc),'Couleur du contour')}
+    <select data-f="fep" title="Épaisseur du trait">${[2,4,6,8,12,16,24,32].map(v=>`<option value="${v}"${(+o.epaisseur||6)==v?' selected':''}>${v} px</option>`).join('')}</select>
+    <span class="ed-grp ed-seg">${TIRETS.map(([t,n])=>`<button data-f="tir:${t}" class="ed-tir${(o.tiret||'plein')==t?' ed-act':''}" title="${n}">${vigTiret(t)}</button>`).join('')}</span>
+    ${o.forme=='fleche'?`<button data-f="bouts" class="ed-txt${o.bouts=='deux'?' ed-act':''}" title="Pointe aux deux bouts"><span class=ic-move-horizontal></span> Deux pointes</button>`:''}</span>
+   ${!g.plein?'':`<span class="ed-card"><span class="ed-lbl">Fond</span>${pop('',rp,sw('frm','',!rp)+REMP.filter(c=>c).map(c=>sw('frm',c,rp==c)).join('')+plus('frmx',rp||'#ffffff'),'Couleur de remplissage')}</span>`}
+   ${D.sansTexte(o.forme)?'':`<span class="ed-card">${o.html||edId==o.id?`<span class="ed-lbl"><span class=ic-type></span></span>${polSel}<span class="ed-grp">${fb('t-','minus','Texte plus petit')}<select data-f="taille" title="Taille du texte">${[...new Set([...TAILLES,+o.taille||40])].sort((a,b)=>a-b).map(x=>`<option${x==(+o.taille||40)?' selected':''}>${x}</option>`).join('')}</select>${fb('t+','plus','Texte plus grand')}</span>${pop('',fc,COUL.map(c=>sw('fco',c,fc==c)).join(''),'Couleur du texte')}`:`<button data-f="fecr" class="ed-txt" title="Écrire dans la forme (ou double-touche la forme)"><span class=ic-type></span> Ajouter du texte</button>`}</span>`}`}
  else if(o.type=='cache'){F.innerHTML=`<span class="ed-lbl">Couleur</span>${CACHEC.map(c=>sw('cco',c,(o.couleur||'#8a94a6')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="ccox" value="${o.couleur||'#8a94a6'}"></label>${sep}
    <span class="ed-lbl">Au clic</span><button data-f="eff:fondu" class="ed-txt${o.effet!='glisser'?' ed-act':''}">Disparaît</button><button data-f="eff:glisser" class="ed-txt${o.effet=='glisser'?' ed-act':''}">Glisse</button>${sep}
    <span class="ed-lbl">Texte</span><input data-f="ctx" class="ed-ttx ed-court" value="${esc(o.texte||'')}" placeholder="ex. ?" maxlength="40">`}
@@ -349,7 +354,7 @@ async function insererImage(f,p){if(!doc)return;finEdition();let src;try{src=awa
  p=p||{x:W/2,y:H/2};const o={id:uid('o'),type:'image',src,x:Math.round(cl(p.x-w/2,0,Math.max(0,W-w))),y:Math.round(cl(p.y-h/2,0,Math.max(0,H-h))),l:w,h,rot:0,z:zMax()+1,verrou:false,rognage:[0,0,1,1]};
  avant();page().objets.push(o);apres();await refaire(o);choisir([o.id])}
 function choisirFichier(accept,multi){return new Promise(r=>{const i=$('.ed-fi',E);i.accept=accept;i.multiple=!!multi;i.value='';i.onchange=()=>r([...i.files]);i.click()})}
-async function popCaptures(btn){const L=(await idb('readonly',s=>s.get('capidx')))||[];const p=pop(btn,'ed-popc');
+async function popCaptures(btn){const L=(await idb('readonly',s=>s.get('capidx')))||[];const p=pop(btn,'ed-cpc');
  p.innerHTML=L.length?`<div class="ed-pt">Captures</div><div class="ed-capl">${L.slice(0,60).map(m=>`<button data-c="${m.id}" title="${esc(m.name||'')}"><img src="${m.thumb||''}" alt=""><small>${esc(m.date||'')}</small></button>`).join('')}</div>`:'<div class="ed-pt">Aucune capture</div><small>Les captures se font avec le bouton Capture de la barre.</small>';
  p.onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;fermerPop();const x=await idb('readonly',s=>s.get('cap:'+b.dataset.c));if(!x||!x.full){toast('Capture introuvable sur cet ordinateur');return}
   await insererImage(new File([x.full],'capture.png',{type:'image/png'}))}}
@@ -400,7 +405,7 @@ async function action(a,btn){if(!doc)return;
   case'texte':return nouveauTexte();
   case'titre':return nouveauTitre();
   case'image':{const fs=await choisirFichier('image/*',true);let p={x:W/2,y:H/2};for(const f of fs){await insererImage(f,p);p={x:p.x+40,y:p.y+40}}return}
-  case'capture':return POP&&POP.classList.contains('ed-popc')?fermerPop():popCaptures(btn);
+  case'capture':return POP&&POP.classList.contains('ed-cpc')?fermerPop():popCaptures(btn);
   case'fond':return POP&&POP.classList.contains('ed-popf')?fermerPop():popFond(btn);
   case'media':return POP&&POP.classList.contains('ed-popm')?fermerPop():popMedia(btn);
   case'forme':return POP&&POP.classList.contains('ed-popfo')?fermerPop():popForme(btn);
@@ -545,6 +550,11 @@ function menuContexte(ev){ev.preventDefault();if(!doc)return;fermerPop();
    case'texte':return nouveauTexte('',p0);case'tout':return choisir(page().objets.map(y=>y.id));case'fond':return popFond($('[data-a=fond]',E)||x)}}}
 document.addEventListener('contextmenu',e=>{if(ouvert()&&e.target.closest&&e.target.closest('.ed-scene')&&!e.target.closest('[contenteditable="true"],input,textarea'))menuContexte(e)});
 
+
+/* 13-12 : bulles de couleur de la barre des formes */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.ed-cpb');const ins=e.target.closest&&e.target.closest('.ed-cpc');
+ document.querySelectorAll('.ed-kpop.open').forEach(p=>{if(!(b&&p.contains(b))&&!(ins&&p.contains(ins)))p.classList.remove('open')});
+ if(b){e.preventDefault();b.parentNode.classList.toggle('open')}},true);
 /* ================= accès ================= */
 window._edit={raster,importer,famille,polices:{dossier:dossierPolices,recharger:chargerPolices,fichier:f=>PFICH.get(f),liste:()=>PERSO},ouvrir,fermer,sauver,etat:()=>doc&&{parts:doc.parts,page:pi+1,sel:[...sel],dirty}};
 })();
