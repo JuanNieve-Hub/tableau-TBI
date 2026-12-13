@@ -92,7 +92,8 @@ function majSel(){const S=$('.ed-sels',E);if(!S)return;S.replaceChildren();
   if(rogne&&o.type=='image'&&sel.length==1){const r=o.rognage||[0,0,1,1],Fw=o.l/r[2],Fh=o.h/r[3],i=document.createElement('img');i.className='ed-fant';i.src=($('img',ELS.get(id))||{}).src||'';
    i.style.cssText=`left:${-r[0]*Fw}px;top:${-r[1]*Fh}px;width:${Fw}px;height:${Fh}px`;b.appendChild(i);b.classList.add('ed-rg')}
   if(o.verrou)b.insertAdjacentHTML('beforeend','<span class="ed-cad"><span class=ic-lock></span></span>');
-  else if(sel.length==1&&id!=edId){b.insertAdjacentHTML('beforeend',Object.keys(HD).map(h=>`<span class="ed-h ed-h-${h}" data-h="${h}"></span>`).join('')+(rogne?'':'<span class="ed-hr" data-h="rot"><span class=ic-rotate-cw></span></span>'))}
+  else if(sel.length==1&&id!=edId){b.insertAdjacentHTML('beforeend',Object.keys(HD).map(h=>`<span class="ed-h ed-h-${h}" data-h="${h}"></span>`).join('')+(rogne?'':'<span class="ed-hr" data-h="rot"><span class=ic-rotate-cw></span></span>'));
+   const g=o.type=='forme'&&D.formeGeo(o);if(g&&g.adj)b.insertAdjacentHTML('beforeend',`<span class="ed-ha" data-h="adj" title="Ajuster la forme" style="left:${g.adj.x}px;top:${g.adj.y}px"></span>`)}
   S.appendChild(b)}}
 function choisir(ids){if(edId&&!ids.includes(edId))finEdition();if(rogne&&!(ids.length==1&&ids[0]==sel[0]))rogne=false;sel=ids;majSel();majFmt();majBoutons()}
 
@@ -145,8 +146,9 @@ async function raster(d,p,w,opt){opt=opt||{};const h=Math.round(w*H/W),c=documen
     const m=Math.min(L,Hh)*.16,cx=L/2,cy=Hh/2;g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(cx,cy,m*1.25,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(cx-m*.4,cy-m*.6);g.lineTo(cx+m*.65,cy);g.lineTo(cx-m*.4,cy+m*.6);g.fill();
     if(opt.exp&&o.texte){const fs=Math.max(12,Math.min(Hh*.09,36*s));g.font=`700 ${fs}px Hyperlegible,Verdana,sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillText(String(o.texte).slice(0,80),L/2,Hh-fs*.6,L*.92)}}
    else if(fo){const e=await D.objetEl(o,d,false);e.style.left=e.style.top='0';e.style.transform='none';
-    const x=`<svg xmlns="http://www.w3.org/2000/svg" width="${o.l}" height="${o.h}"><foreignObject width="${o.l}" height="${o.h}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${o.l}px;height:${o.h}px"><style>${fc}${cssObjets()}</style>${new XMLSerializer().serializeToString(e)}</div></foreignObject></svg>`;
-    const i=await svgImg(x);if(i)g.drawImage(i,0,0,o.l*s,o.h*s)}}catch(e){}
+    /* m = débord (pointe des bulles hors du cadre) */const m=o.type=='forme'?D.formeGeo(o).deb:0,L2=o.l+2*m,H2=o.h+2*m;
+    const x=`<svg xmlns="http://www.w3.org/2000/svg" width="${L2}" height="${H2}"><foreignObject width="${L2}" height="${H2}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:${m}px;top:${m}px;width:${o.l}px;height:${o.h}px"><style>${fc}${cssObjets()}</style>${new XMLSerializer().serializeToString(e)}</div></foreignObject></svg>`;
+    const i=await svgImg(x);if(i)g.drawImage(i,-m*s,-m*s,L2*s,H2*s)}}catch(e){}
   g.restore()}
  return c}
 
@@ -181,7 +183,7 @@ let op=null,der={t:0,id:null};
 function scene(){const S=$('.ed-scene',E);
  S.addEventListener('pointerdown',e=>{if(e.button>0||!doc)return;fermerPop();const p=pt(e),h=e.target.closest('[data-h]');
   if(h){const o=un();if(!o||o.verrou)return;e.preventDefault();const s=JSON.parse(JSON.stringify(o));
-   op=h.dataset.h=='rot'?{t:'rot',o,s,id:e.pointerId}:{t:'red',o,s,hx:HD[h.dataset.h][0],hy:HD[h.dataset.h][1],p0:p,id:e.pointerId};return}
+   op=h.dataset.h=='rot'?{t:'rot',o,s,id:e.pointerId}:h.dataset.h=='adj'?{t:'adj',o,s,id:e.pointerId}:{t:'red',o,s,hx:HD[h.dataset.h][0],hy:HD[h.dataset.h][1],p0:p,id:e.pointerId};return}
   const el=e.target.closest('.ed-objs .ed-o'),id=el&&el.dataset.id;
   if(id&&id==edId)return;/* sélection de texte dans la zone en cours d'écriture */
   if(!id){if(edId)finEdition();choisir([]);return}
@@ -196,7 +198,9 @@ function scene(){const S=$('.ed-scene',E);
   if(!op.on){op.on=true;avant()}
   if(op.t=='rot'){const o=op.o,cx=o.x+o.l/2,cy=o.y+o.h/2;let a=Math.atan2(p.y-cy,p.x-cx)*180/Math.PI+90;a=((a%360)+540)%360-180;
    if(e.shiftKey)a=Math.round(a/15)*15;else{a=Math.round(a);for(const m of[-180,-90,0,90,180])if(Math.abs(a-m)<4)a=m}o.rot=a==-180?180:a;geo(o);majSel();return}
-  if(op.t=='red'){redim(op,p,e.shiftKey);geo(op.o);majSel()}});
+  if(op.t=='red'){redim(op,p,e.shiftKey);geo(op.o);majSel()}
+  if(op.t=='adj'){const o=op.o,g=D.formeGeo(o);if(!g.adj)return;const a=(o.rot||0)*Math.PI/180,dx=p.x-(o.x+o.l/2),dy=p.y-(o.y+o.h/2);
+   o.adj={...(o.adj||{}),...g.adj.set(dx*Math.cos(a)+dy*Math.sin(a)+o.l/2,-dx*Math.sin(a)+dy*Math.cos(a)+o.h/2)};const el=ELS.get(o.id);if(el)el.innerHTML=D.formeSvg(o);majSel()}});
  const fin=e=>{if(!op||e.pointerId!=op.id)return;const x=op;op=null;if(!x.on){/* 2e clic sur l'objet sélectionné : écrire dedans */if(x.re&&x.t=='dep'&&x.L.length==1){const o=x.L[0];if(o.type=='titre')editerTitre(o);else if(o.type=='texte')commencerEdition(o)}return}const L=x.L||[x.o];apres();L.forEach(o=>{if(o.type=='forme'||x.t=='red')refaire(o)});majFmt()};
  addEventListener('pointerup',fin);addEventListener('pointercancel',fin)}
 function redim(op,p,shift){const o=op.o,s=op.s,hx=op.hx,hy=op.hy,a=(s.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
@@ -204,6 +208,7 @@ function redim(op,p,shift){const o=op.o,s=op.s,hx=op.hx,hy=op.hy,a=(s.rot||0)*Ma
  let nl=hx?s.l+hx*lx:s.l,nh=hy?s.h+hy*ly:s.h;const crop=rogne&&o.type=='image';
  const garde=!crop&&hx&&hy&&((o.type=='image'||o.type=='video')!=!!shift);
  if(garde){const f=Math.max(nl/s.l,nh/s.h);nl=s.l*f;nh=s.h*f}
+ if(shift&&o.type=='forme'&&!/^(ligne|fleche|line)$/.test(o.forme)){const m=hx&&hy?Math.max(nl,nh):hx?nl:nh;nl=nh=m}
  nl=Math.max(20,nl);nh=Math.max(20,nh);if(garde){const f=Math.max(nl/s.l,nh/s.h);nl=s.l*f;nh=s.h*f}
  if(crop){const r=s.rognage||[0,0,1,1],Fw=s.l/r[2],Fh=s.h/r[3];
   if(hx<0)nl=Math.min(nl,s.l+r[0]*Fw);if(hx>0)nl=Math.min(nl,Fw-r[0]*Fw);if(hy<0)nh=Math.min(nh,s.h+r[1]*Fh);if(hy>0)nh=Math.min(nh,Fh-r[1]*Fh);
@@ -248,7 +253,7 @@ function cmd(o,c,v){const e=ELS.get(o.id);if(!e)return;
  const s0=instant();e.contentEditable='true';e.focus();const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);
  document.execCommand('styleWithCSS',false,c=='foreColor');document.execCommand(c,false,v);o.html=D.nettoyer(e.innerHTML);e.contentEditable='false';s.removeAllRanges();
  if(instant()!=s0){avant(s0);apres();refaire(o)}}
-function prop(o,k2,v){if(o[k2]===v)return;const s0=instant();if(v===''||v==null)delete o[k2];else o[k2]=v;avant(s0);apres();
+function prop(o,k2,v){if(o[k2]===v)return;if(edT&&edId==o.id&&k2!='texte')finEdition();const s0=instant();if(v===''||v==null)delete o[k2];else o[k2]=v;avant(s0);apres();
  if(edId==o.id){const e=ELS.get(o.id);if(k2=='police')e.style.fontFamily=v||'';if(k2=='taille')e.style.fontSize=v+'px';if(k2=='couleur')e.style.color=v;if(k2=='align')e.style.textAlign=v;if(k2=='fondCouleur')e.style.background=v||'';syncTexte(o,e)}else refaire(o).then(majSel);majFmt()}
 
 /* ---- barre de mise en forme ---- */
@@ -266,13 +271,17 @@ function majFmt(){if(!E)return;const F=$('.ed-fmt',E),o=un();
    <span class="ed-lbl">Couleur</span>${COUL.map(c=>sw('col',c,(o.couleur||'#1d2433')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="colx" value="${o.couleur||'#1d2433'}"></label>${sep}
    <span class="ed-lbl">Fond</span>${FONDT.map(c=>sw('fdt',c,(o.fondCouleur||'')==c)).join('')}`}
  else if(o.type=='titre'){F.innerHTML=cbt+`<span class="ed-lbl">Matière</span><select data-f="mat"><option value="">(aucune)</option>${Object.entries(D.MATIERES).map(([k2,[n]])=>`<option value="${k2}"${o.matiere==k2?' selected':''}>${n}</option>`).join('')}</select>
-   <span class="ed-lbl">Titre</span><input data-f="ttx" class="ed-ttx" value="${esc(o.texte||'')}" placeholder="Texte du titre" maxlength="120">`}
+   <span class="ed-lbl">Titre</span><input data-f="ttx" class="ed-ttx" value="${esc(o.texte||'')}" placeholder="Texte du titre" maxlength="120">${sep}${fmtTitre(o,fb,sep)}`}
  else if(o.type=='image'){const r=o.rognage||[0,0,1,1],rg=r.some((v,i)=>v!=(i<2?0:1));
   F.innerHTML=`${fb('rogner','crop','Rogner (ou double-touche l\'image)',rogne)}<span class="ed-lbl">${rogne?'Tire les poignées pour rogner, puis touche ailleurs.':'Rogner'}</span>${rg?`<button data-f="rraz" class="ed-txt" title="Rétablir l'image entière">Image entière</button>`:''}${sep}<span class="ed-lbl">${o.l} × ${o.h}</span>`}
  else if(o.type=='forme'){const li=o.forme=='ligne'||o.forme=='fleche',rp=o.remplissage&&o.remplissage!='none'?o.remplissage:'';
-  F.innerHTML=`${FORMES.map(([f,ic,n])=>fb('fo:'+f,ic,n,(o.forme||'rect')==f)).join('')}${sep}<span class="ed-lbl">Trait</span>${COUL.map(c=>sw('ftr',c,(o.trait||'#1d2433')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="ftrx" value="${o.trait||'#1d2433'}"></label>
+  const g=D.formeGeo(o),nf=(FORMES.find(x=>x[0]==(o.forme||'rect'))||['',"Forme"])[1];
+  F.innerHTML=`<button data-f="formes" class="ed-txt ed-fsel" title="Changer la forme">${vigForme(o.forme||'rect',o)}<span>${nf}</span><span class=ic-chevron-down></span></button>${sep}<span class="ed-lbl">Trait</span>${COUL.map(c=>sw('ftr',c,(o.trait||'#1d2433')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="ftrx" value="${o.trait||'#1d2433'}"></label>
    <select data-f="fep" title="Épaisseur du trait">${[2,4,6,8,12,16,24,32].map(v=>`<option value="${v}"${(+o.epaisseur||6)==v?' selected':''}>${v} px</option>`).join('')}</select>
-   ${li?'':`${sep}<span class="ed-lbl">Remplissage</span>${REMP.map(c=>sw('frm',c,rp==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="frmx" value="${rp||'#ffffff'}"></label>`}`}
+   <span class="ed-grp">${TIRETS.map(([t,n])=>`<button data-f="tir:${t}" class="ed-tir${(o.tiret||'plein')==t?' ed-act':''}" title="${n}">${vigTiret(t)}</button>`).join('')}</span>
+   ${o.forme=='fleche'?`<button data-f="bouts" class="ed-txt${o.bouts=='deux'?' ed-act':''}" title="Pointe aux deux bouts"><span class=ic-move-horizontal></span> Deux pointes</button>`:''}
+   ${o.adj?`<button data-f="adjraz" class="ed-txt" title="Remettre la forme d'origine (poignée jaune)">Forme d'origine</button>`:''}
+   ${!g.plein?'':`${sep}<span class="ed-lbl">Remplissage</span>${REMP.map(c=>sw('frm',c,rp==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="frmx" value="${rp||'#ffffff'}"></label>`}`}
  else if(o.type=='cache'){F.innerHTML=`<span class="ed-lbl">Couleur</span>${CACHEC.map(c=>sw('cco',c,(o.couleur||'#8a94a6')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="ccox" value="${o.couleur||'#8a94a6'}"></label>${sep}
    <span class="ed-lbl">Au clic</span><button data-f="eff:fondu" class="ed-txt${o.effet!='glisser'?' ed-act':''}">Disparaît</button><button data-f="eff:glisser" class="ed-txt${o.effet=='glisser'?' ed-act':''}">Glisse</button>${sep}
    <span class="ed-lbl">Texte</span><input data-f="ctx" class="ed-ttx ed-court" value="${esc(o.texte||'')}" placeholder="ex. ?" maxlength="40">`}
@@ -283,16 +292,28 @@ function majFmt(){if(!E)return;const F=$('.ed-fmt',E),o=un();
    ${anc?`<span class="ed-aide">${GRAND.includes(o.outil)?'<span class=ic-triangle-alert></span> Outil prévu pour le plein écran : garde un grand rectangle.':'S\'ouvre à l\'arrivée sur la page, dans ce rectangle ; il reprend où il en était.'}</span>`
     :`<span class="ed-lbl">Libellé</span><input data-f="otx" class="ed-ttx ed-court" value="${esc(o.texte||'')}" placeholder="${esc(TO[o.outil]?TO[o.outil].t:'')}" maxlength="60">`}`}
  else F.innerHTML=`<span class="ed-aide">Objet</span>`}
+/* titre : police, taille, gras/italique/souligné, alignement, couleur du texte, couleur de la barre (défaut = matière) */
+function fmtTitre(o,fb,sep){const t=+o.taille||44,PP=[...POLICES,...PERSO.map(n=>['"'+n+'"',n])];if(o.police&&!PP.some(x=>x[0]==o.police))PP.push([o.police,o.police.replace(/"/g,'')+' (absente)']);
+ const m=D.MATIERES[o.matiere],mc=m?m[1]:'#dfe4ea';
+ return`<select data-f="police" title="Police du titre">${PP.map(([v,n])=>`<option value="${esc(v)}"${(o.police||'')==v?' selected':''} style="font-family:${esc(v||'Hyperlegible')}">${esc(n)}</option>`).join('')}<option value="__perso">${PERSO.length?'Changer le dossier des polices…':'Police personnalisée…'}</option></select>
+  <span class="ed-grp">${fb('t-','minus','Plus petit')}<select data-f="taille" title="Taille">${[...new Set([...TAILLES,t])].sort((a,b)=>a-b).map(v=>`<option${v==t?' selected':''}>${v}</option>`).join('')}</select>${fb('t+','plus','Plus grand')}</span>${sep}
+  ${fb('tb:gras','bold','Gras',o.gras!==false)}${fb('tb:italique','italic','Italique',!!o.italique)}${fb('tb:souligne','underline','Souligné',!!o.souligne)}${fb('tal:left','align-left','À gauche',o.align!='center')}${fb('tal:center','align-center','Centré',o.align=='center')}${sep}
+  <span class="ed-lbl">Texte</span>${COUL.map(c=>sw('tco',c,(o.couleur||'#1d2433')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="tcx" value="${o.couleur||'#1d2433'}"></label>${sep}
+  <span class="ed-lbl">Barre</span><button data-f="tfd" data-v="" class="ed-sw${o.fondCouleur?'':' ed-act'}" title="Couleur de la matière" style="--c:${mc}"><span class=ic-rotate-ccw></span></button>${FONDT.filter(Boolean).map(c=>sw('tfd',c,o.fondCouleur==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="tfx" value="${o.fondCouleur||mc}"></label>`}
 function fmtEvts(){const F=$('.ed-fmt',E);
  F.addEventListener('pointerdown',e=>{const s=getSelection();if(edId&&s.rangeCount&&ELS.get(edId)&&ELS.get(edId).contains(s.anchorNode))rng=s.getRangeAt(0).cloneRange();if(e.target.closest('button'))e.preventDefault()});
  F.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');const o=un();if(!b||!o)return;const f=b.dataset.f,v=b.dataset.v;
-  if(f=='t-'||f=='t+'){const t=+o.taille||48,L=[...new Set([...TAILLES,t])].sort((a,c)=>a-c),i=L.indexOf(t);prop(o,'taille',L[cl(i+(f=='t+'?1:-1),0,L.length-1)]);return}
+  if(f=='t-'||f=='t+'){const t=+o.taille||(o.type=='titre'?44:48),L=[...new Set([...TAILLES,t])].sort((a,c)=>a-c),i=L.indexOf(t);prop(o,'taille',L[cl(i+(f=='t+'?1:-1),0,L.length-1)]);return}
   if(/^(bold|italic|underline|insertUnorderedList|insertOrderedList)$/.test(f)){cmd(o,f);return}
   if(f.startsWith('al:')){prop(o,'align',f.slice(3));return}
   if(f=='col'){const s=getSelection();if(edId==o.id&&rng&&!rng.collapsed)cmd(o,'foreColor',v);else prop(o,'couleur',v);return}
   if(f=='fdt'){prop(o,'fondCouleur',v);return}
   if(f=='rogner'){rogne=!rogne;majSel();majFmt();return}
-  if(f.startsWith('fo:')){prop(o,'forme',f.slice(3));return}if(f=='ftr'){prop(o,'trait',v);return}if(f=='frm'){prop(o,'remplissage',v);return}
+  if(f=='formes'){popForme(b,o);return}if(f.startsWith('tir:')){prop(o,'tiret',f.slice(4)=='plein'?'':f.slice(4));return}
+  if(f=='bouts'){prop(o,'bouts',o.bouts=='deux'?'':'deux');return}if(f=='adjraz'){prop(o,'adj','');majSel();return}
+  if(f.startsWith('tb:')){const k2=f.slice(3);prop(o,k2,k2=='gras'?(o.gras===false?'':false):(o[k2]?'':true));return}
+  if(f.startsWith('tal:')){prop(o,'align',f.slice(4)=='center'?'center':'');return}
+  if(f=='tco'){prop(o,'couleur',v);return}if(f=='tfd'){prop(o,'fondCouleur',v);return}if(f=='ftr'){prop(o,'trait',v);return}if(f=='frm'){prop(o,'remplissage',v);return}
   if(f=='cco'){prop(o,'couleur',v);return}if(f.startsWith('eff:')){prop(o,'effet',f.slice(4));return}
   if(f.startsWith('om:')){modeOutil(o,f.slice(3));return}
   if(f=='rraz'){const s0=instant(),r=o.rognage||[0,0,1,1],Fw=o.l/r[2],Fh=o.h/r[3];o.x=Math.round(o.x-r[0]*Fw);o.y=Math.round(o.y-r[1]*Fh);o.l=Math.round(Fw);o.h=Math.round(Fh);o.rognage=[0,0,1,1];avant(s0);apres();rogne=false;refaire(o).then(()=>{majSel();majFmt()})}});
@@ -301,7 +322,7 @@ function fmtEvts(){const F=$('.ed-fmt',E);
   if(!o)return;
   if(f=='police'){if(t.value=='__perso'){t.value=o.police||'';choisirPolices().then(majFmt);return}prop(o,'police',t.value)}if(f=='taille')prop(o,'taille',+t.value);if(f=='mat')prop(o,'matiere',t.value);
   if(f=='colx'){if(edId==o.id&&rng&&!rng.collapsed)cmd(o,'foreColor',t.value);else prop(o,'couleur',t.value)}
-  if(f=='ttx')prop(o,'texte',t.value.trim());
+  if(f=='ttx')prop(o,'texte',t.value.trim());if(f=='tcx')prop(o,'couleur',t.value);if(f=='tfx')prop(o,'fondCouleur',t.value);
   if(f=='ftrx')prop(o,'trait',t.value);if(f=='frmx')prop(o,'remplissage',t.value);if(f=='fep')prop(o,'epaisseur',+t.value);if(f=='ccox')prop(o,'couleur',t.value);
   if(f=='ctx'||f=='mtx'||f=='otx')prop(o,'texte',t.value.trim());if(f=='otl'&&outils().TOOLS[t.value]){const s0=instant();o.outil=t.value;delete o.icone;avant(s0);apres();refaire(o).then(()=>{majSel();majFmt()})}});
  F.addEventListener('input',e=>{const t=e.target,o=un();if(t.dataset.f=='ttx'&&o){const e2=ELS.get(o.id),m=D.MATIERES[o.matiere];if(e2)e2.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>`+(t.value?' : ':''):'')+esc(t.value)}});
@@ -334,12 +355,14 @@ async function popFond(btn){const f=page().fond||{type:'blanc'},p=pop(btn,'ed-po
  let np=0;if(f.type=='pdf'&&f.valeur&&window.pdfjsLib){try{const fh=await fichierDoc(f.valeur);np=(await pdfjsLib.getDocument({data:await(await fh.getFile()).arrayBuffer()}).promise).numPages}catch(e){}}
  p.innerHTML=`<div class="ed-pt">Fond de la page ${pi+1}</div><div class="ed-fdl">${it('blanc','square','Blanc')}${it('seyes','notebook','Seyès')}${it('quadrillage','grid-3x3','Quadrillage')}${it('image','image','Image…')}${it('pdf','file-text','Page de PDF…')}</div>
   <div class="ed-pt">Couleur</div><div class="ed-fdc">${FONDP.map(c=>`<button data-fc="${c}" class="ed-sw${f.type=='couleur'&&f.valeur==c?' ed-act':''}" style="--c:${c}"></button>`).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" value="${f.type=='couleur'?f.valeur:'#ffffff'}"></label></div>
+  ${f.type=='seyes'||f.type=='quadrillage'?`<div class="ed-pt">Taille des carreaux</div><div class="ed-fdn"><button data-cr="-1" title="Plus petits"><span class=ic-minus></span></button><b>${Math.round(D.carreau(f)/(f.type=='seyes'?48:40)*100)} %</b><button data-cr="1" title="Plus grands"><span class=ic-plus></span></button></div>`:''}
   ${f.type=='pdf'?`<div class="ed-pt">Page du PDF</div><div class="ed-fdn"><button data-pn="-1"><span class=ic-minus></span></button><b>${f.page||1}${np?' / '+np:''}</b><button data-pn="1"><span class=ic-plus></span></button></div>`:''}
   <button class="ed-txt ed-tout" data-tout="1"><span class=ic-layers></span> Appliquer à toutes les pages</button>`;
  const poser=async fd=>{avant();page().fond=fd;apres();await fondPage();popFond(btn)};
  p.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.fd){const t=b.dataset.fd;if(t=='image'||t=='pdf'){fermerPop();const[fi]=await choisirFichier(t=='pdf'?'application/pdf,.pdf':'image/*');if(!fi)return;let src;try{src=await importer(fi)}catch(er){toast('Fichier non copié');return}avant();page().fond={type:t,valeur:src,...(t=='pdf'?{page:1}:{})};apres();await fondPage();popFond(btn);return}poser({type:t});return}
   if(b.dataset.fc)return poser({type:'couleur',valeur:b.dataset.fc});
+  if(b.dataset.cr){const L=f.type=='seyes'?[24,32,36,40,48,56,64,72,96]:[20,24,30,32,40,48,60,64,80,100],c0=D.carreau(f),i=L.findIndex(v=>v>=c0),j=cl((i<0?L.length-1:i)+ +b.dataset.cr,0,L.length-1);if(L[j]!=c0)poser({...f,carreau:L[j]});return}
   if(b.dataset.pn){const n=cl((f.page||1)+ +b.dataset.pn,1,np||9999);if(n!=(f.page||1))poser({...f,page:n});return}
   if(b.dataset.tout){avant();const fd=JSON.stringify(page().fond||{type:'blanc'});doc.data.pages.forEach(x=>x.fond=JSON.parse(fd));apres(doc.data.pages.map(x=>x.id));fermerPop();toast('<span class=ic-layers></span> Fond appliqué à toutes les pages')}};
  $('input[type=color]',p).onchange=e=>poser({type:'couleur',valeur:e.target.value})}
@@ -425,7 +448,10 @@ async function choisirPolices(){let h=null;if(APP)h=await APP.choisir('polices',
 chargerPolices(false).catch(()=>{});
 
 /* ================= lot 3 : vidéo, son, formes, cache, outils, ordre, alignement ================= */
-const FORMES=[['rect','square','Rectangle'],['cercle','circle','Cercle'],['triangle','triangle','Triangle'],['ligne','minus','Trait'],['fleche','arrow-right','Flèche']];
+const FORMES=D.FORMES_D,LIGNES=/^(ligne|fleche|line)$/;
+const vigForme=(f,o)=>{const li=LIGNES.test(f);return D.formeSvg({forme:f,l:li?44:40,h:li?14:30,epaisseur:2.5,trait:'currentColor',remplissage:'none',tiret:o&&o.tiret,bouts:o&&o.bouts},true)};
+const TIRETS=[['plein','Trait plein'],['tirets','Tirets'],['points','Pointillés']];
+const vigTiret=t=>`<svg width="34" height="12" viewBox="0 0 34 12"><line x1="3" y1="6" x2="31" y2="6" stroke="currentColor" stroke-width="3" stroke-linecap="${t=='points'?'round':'butt'}"${t=='points'?' stroke-dasharray="0 6"':t=='tirets'?' stroke-dasharray="8 5"':''}/></svg>`;
 const REMP=['','#ffffff','#fff59d','#bbdefb','#c8e6c9','#ffcdd2','#ffe0b2','#1d2433','#c62828','#1565c0','#2e7d32','#ef6c00','#6a1b9a'];
 const CACHEC=['#8a94a6','#455a64','#1d2433','#1565c0','#2e7d32','#c62828','#ef6c00','#6a1b9a','#f9a825'];
 const CATS={cl:'Vie de classe',fr:'Français',ma:'Maths',ge:'Géométrie',jx:'Jeux'};
@@ -452,9 +478,16 @@ function popMedia(btn){const p=pop(btn,'ed-popm');
  setTimeout(()=>{const i=$('input',p);i&&i.focus()},60);
  p.onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m=='u'){const v=$('input',p).value;fermerPop();insererLien(v);return}
   fermerPop();const fs=await choisirFichier('video/*,audio/*,.mp4,.webm,.mov,.m4v,.mp3,.m4a,.ogg,.wav',true);let q={x:W/2,y:H/2};for(const f of fs){await insererMedia(f,q);q={x:q.x+40,y:q.y+40}}}}
-function popForme(btn){const p=pop(btn,'ed-popfo');p.innerHTML=`<div class="ed-pt">Forme</div><div class="ed-fdl">${FORMES.map(([f,ic,n])=>`<button data-fo="${f}"><span class=ic-${ic}></span> ${n}</button>`).join('')}</div>`;
- p.onclick=e=>{const b=e.target.closest('[data-fo]');if(!b)return;fermerPop();const f=b.dataset.fo,li=f=='ligne'||f=='fleche';
-  poser({type:'forme',forme:f,trait:'#1d2433',epaisseur:li?8:6,remplissage:'none',l:li?520:f=='cercle'?360:440,h:li?60:f=='cercle'?360:300})}}
+/* o fourni = changer la forme de l'objet sélectionné */
+function popForme(btn,o){const p=pop(btn,'ed-popfo'),cur=o&&(o.forme||'rect');
+ p.innerHTML=`<div class="ed-pt">${o?'Changer la forme':'Forme'}</div><div class="ed-fgr">${FORMES.map(([f,n])=>`<button data-fo="${f}" title="${n}"${cur==f?' class="ed-act"':''}>${vigForme(f)}<small>${n}</small></button>`).join('')}</div>
+  <small class="ed-note">Maj en tirant un coin : proportions égales (cercle parfait, carré). Le losange jaune ajuste la forme.</small>`;
+ p.onclick=e=>{const b=e.target.closest('[data-fo]');if(!b)return;fermerPop();const f=b.dataset.fo,li=LIGNES.test(f);
+  if(o){if(f==cur)return;const s0=instant(),av=LIGNES.test(cur);o.forme=f;delete o.adj;if(f!='fleche')delete o.bouts;
+   if(li!=av){const cx=o.x+o.l/2,cy=o.y+o.h/2;o.l=li?Math.max(o.l,320):Math.max(200,o.l);o.h=li?60:300;o.x=Math.round(cx-o.l/2);o.y=Math.round(cy-o.h/2);if(li)o.epaisseur=+o.epaisseur||8}
+   avant(s0);apres();refaire(o).then(()=>{majSel();majFmt()});return}
+  const ca=/^(cercle|etoile|coeur|pentagone|hexagone|losange)$/.test(f),bu=/^bulle|pensee/.test(f);
+  poser({type:'forme',forme:f,trait:'#1d2433',epaisseur:li?8:6,remplissage:bu?'#ffffff':'none',l:li?520:ca?360:f=='accolade'?140:440,h:li?60:ca?360:f=='accolade'?400:bu?260:300})}}
 function nouveauCache(){const o=un();let p,l=600,h=260;
  if(o&&o.type!='titre'&&o.type!='cache'){p={x:o.x+o.l/2,y:o.y+o.h/2};l=Math.max(60,o.l+24);h=Math.max(40,o.h+24)}
  poser({type:'cache',couleur:'#8a94a6',effet:'fondu',l,h},p).then(()=>toast('<span class=ic-square-dashed></span> Cache : il se retire au clic pendant la présentation'))}

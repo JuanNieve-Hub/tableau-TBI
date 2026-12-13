@@ -74,15 +74,19 @@ const IMGS=new Map();const chargerImg=u=>{if(IMGS.has(u))return IMGS.get(u);cons
 const PDFS=new Map();
 async function pdfDe(doc,src){const k=doc.parts.join('/')+'|'+src;if(!PDFS.has(k))PDFS.set(k,(async()=>{try{let d=doc.h;const a=src.split('/'),f=a.pop();for(const n of a)d=await d.getDirectoryHandle(n);
   const b=await(await(await d.getFileHandle(f)).getFile()).arrayBuffer();return await pdfjsLib.getDocument({data:b}).promise}catch(e){return null}})());return PDFS.get(k)}
-/* fond : dessiné sur un canevas (qualité au zoom) */
+/* fond : dessiné sur un canevas (qualité au zoom) ; carreau = taille du gros carreau (repère 1920) */
+const carreau=f=>Math.max(16,Math.min(160,+(f&&f.carreau)||(f&&f.type=='seyes'?48:40)));
 async function dessinerFond(g,fond,w,h,doc){fond=fond||{type:'blanc'};const k=w/W;
  g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=fond.type=='couleur'&&fond.valeur?fond.valeur:'#fff';g.fillRect(0,0,w,h);
  const ligne=(x1,y1,x2,y2,c,lw)=>{g.strokeStyle=c;g.lineWidth=Math.max(.5,lw*k);g.beginPath();g.moveTo(x1*k,y1*k);g.lineTo(x2*k,y2*k);g.stroke()};
- if(fond.type=='seyes'){const u=48;for(let y=u;y<H;y+=u/4)ligne(0,y,W,y,y%u?'#c9d8f0':'#8fa9d8',y%u?1:1.6);for(let x=u*4;x<W;x+=u)ligne(x,0,x,H,'#c9b8e0',1.2);ligne(u*3,0,u*3,H,'#e57373',2)}
- else if(fond.type=='quadrillage'){const u=40;for(let y=u;y<H;y+=u)ligne(0,y,W,y,'#c3cfdf',1.2);for(let x=u;x<W;x+=u)ligne(x,0,x,H,'#c3cfdf',1.2)}
+ if(fond.type=='seyes'){const u=carreau(fond);for(let j=4;j*u/4<H;j++){const m=j%4==0;ligne(0,j*u/4,W,j*u/4,m?'#8fa9d8':'#c9d8f0',m?1.6:1)}for(let x=u*4;x<W;x+=u)ligne(x,0,x,H,'#c9b8e0',1.2);ligne(u*3,0,u*3,H,'#e57373',2)}
+ else if(fond.type=='quadrillage'){const u=carreau(fond);for(let y=u;y<H;y+=u)ligne(0,y,W,y,'#c3cfdf',1.2);for(let x=u;x<W;x+=u)ligne(x,0,x,H,'#c3cfdf',1.2)}
  else if(fond.type=='image'&&fond.valeur){const i=await chargerImg(await mediaUrl(doc,fond.valeur));if(i){const s=Math.min(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*s,ih=i.naturalHeight*s;g.imageSmoothingQuality='high';g.drawImage(i,(w-iw)/2,(h-ih)/2,iw,ih)}}
- else if(fond.type=='pdf'&&fond.valeur&&window.pdfjsLib){const p=await pdfDe(doc,fond.valeur);if(p){try{const pg=await p.getPage(Math.max(1,Math.min(p.numPages,fond.page||1))),v0=pg.getViewport({scale:1}),s=Math.min(w/v0.width,h/v0.height),v=pg.getViewport({scale:s}),
-   c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;g.drawImage(c,(w-c.width)/2,(h-c.height)/2)}catch(e){}}}
+ else if(fond.type=='pdf'&&fond.valeur&&window.pdfjsLib){const p=await pdfDe(doc,fond.valeur);if(p){try{const pg=await p.getPage(Math.max(1,Math.min(p.numPages,fond.page||1))),v0=pg.getViewport({scale:1}),s=Math.min(w/v0.width,h/v0.height),vw=v0.width*s,vh=v0.height*s;
+   /* diaporamas exportés (Canva, PowerPoint) = grandes images : rendu 2× puis réduction lissée, sinon crénelage */
+   let q=1;try{const O=pdfjsLib.OPS,ops=await pg.getOperatorList();if(ops.fnArray.some(f=>f==O.paintImageXObject||f==O.paintInlineImageXObject||f==O.paintImageXObjectRepeat))q=Math.max(1,Math.min(2,Math.sqrt(3.2e7/(vw*vh))))}catch(e){}
+   const v=pg.getViewport({scale:s*q}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,(w-vw)/2,(h-vh)/2,vw,vh)}catch(e){}}}
  g.restore()}
 /* texte : HTML restreint */
 const OKT=new Set(['B','STRONG','I','EM','U','BR','UL','OL','LI','SPAN','DIV','P']);
@@ -93,16 +97,10 @@ async function objetEl(o,doc,pres){
  const e=document.createElement('div');e.className='ed-o ed-'+o.type;e.dataset.id=o.id;
  e.style.cssText=`left:${+o.x||0}px;top:${+o.y||0}px;width:${+o.l||0}px;height:${+o.h||0}px;z-index:${(+o.z||0)+1};${o.rot?`transform:rotate(${+o.rot}deg);`:''}`;
  if(o.type=='texte'){e.innerHTML=nettoyer(o.html!=null?o.html:esc(o.texte||''));e.style.fontFamily=o.police||'';e.style.fontSize=(+o.taille||40)+'px';if(o.couleur)e.style.color=o.couleur;e.style.textAlign=o.align||'left';if(o.fondCouleur)e.style.background=o.fondCouleur}
- else if(o.type=='titre'){const m=MATIERES[o.matiere];e.style.background=m?m[1]:'#dfe4ea';e.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>`+(o.texte?'\u202f: ':''):'')+esc(o.texte||'')}
+ else if(o.type=='titre'){const m=MATIERES[o.matiere];e.style.background=o.fondCouleur||(m?m[1]:'#dfe4ea');styleTitre(e,o);e.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>`+(o.texte?'\u202f: ':''):'')+esc(o.texte||'')}
  else if(o.type=='image'){const u=await mediaUrl(doc,o.src||o.url);const r=Array.isArray(o.rognage)?o.rognage:[0,0,1,1];
   e.innerHTML=u?`<img src="${esc(u)}" alt="" draggable="false" style="left:${-r[0]/r[2]*100}%;top:${-r[1]/r[3]*100}%;width:${100/r[2]}%;height:${100/r[3]}%">`:'<span class="ed-manque"><span class=ic-image></span></span>'}
- else if(o.type=='forme'){const s=+(o.epaisseur||o.ep||6),c=o.trait||'#1d2433',f=o.remplissage||'none',l=+o.l||1,h=+o.h||1,fm=o.forme||'rect';let sh,def='';
-  if(fm=='cercle'||fm=='circ'||fm=='ellipse')sh=`<ellipse cx="${l/2}" cy="${h/2}" rx="${Math.max(1,l/2-s/2)}" ry="${Math.max(1,h/2-s/2)}"/>`;
-  else if(fm=='ligne'||fm=='line')sh=`<line x1="${s/2}" y1="${h/2}" x2="${l-s/2}" y2="${h/2}" stroke-linecap="round"/>`;
-  else if(fm=='fleche'){const a=Math.min(l*.45,Math.max(s*3.2,h*.9,24)),b=Math.min(h/2,Math.max(s*2.2,a*.55));sh=`<line x1="${s/2}" y1="${h/2}" x2="${l-a*.6}" y2="${h/2}" stroke-linecap="round"/><polygon points="${l-a},${h/2-b} ${l-s/2},${h/2} ${l-a},${h/2+b}" fill="${esc(c)}"/>`}
-  else if(fm=='triangle'||fm=='tri')sh=`<polygon points="${l/2},${s} ${l-s},${h-s} ${s},${h-s}"/>`;
-  else sh=`<rect x="${s/2}" y="${s/2}" width="${Math.max(1,l-s)}" height="${Math.max(1,h-s)}" rx="${o.arrondi?Math.min(l,h)/8:4}"/>`;
-  e.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 ${l} ${h}" preserveAspectRatio="none" fill="${esc(f)}" stroke="${esc(c)}" stroke-width="${s}" stroke-linejoin="round">${def}${sh}</svg>`}
+ else if(o.type=='forme')e.innerHTML=formeSvg(o);
  else if(o.type=='cache'){e.style.background=o.couleur||'#8a94a6';if(o.texte)e.innerHTML=`<span class="ed-ctx">${esc(o.texte)}</span>`;
   if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();e.classList.add(o.effet=='glisser'?'ed-glisse':'ed-fondu')}}}
  else if(o.type=='outil'){const TT=outilsTBI()[o.outil],ic=o.icone||icDe(TT)||'wrench',nm=o.texte||(TT&&TT.t)||o.outil||'Outil';
@@ -110,6 +108,71 @@ async function objetEl(o,doc,pres){
   else{e.innerHTML=`<span class="ed-ob"><span class=ic-${esc(ic)}></span><b>${esc(nm)}</b></span>`;if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();try{openTool(o.outil,o.params)}catch(x){toast('Outil introuvable')}}}}}
  else if(o.type=='video'||o.type=='son')await lecteur(e,o,doc,pres);
  return e}
+/* ---- titre : police, taille, couleur, gras/italique/souligné, alignement (la couleur de fond par défaut reste celle de la matière) ---- */
+function styleTitre(e,o){const st=e.style;if(o.police)st.fontFamily=o.police;if(+o.taille)st.fontSize=+o.taille+'px';if(o.couleur)st.color=o.couleur;
+ if(o.gras===false)st.fontWeight='400';if(o.italique)st.fontStyle='italic';if(o.souligne)st.textDecoration='underline';if(o.align=='center'){st.justifyContent='center';st.textAlign='center'}}
+/* ---- formes : géométrie partagée (rendu, miniatures, export, poignées d'ajustement jaunes) ----
+   o.adj = réglages de la forme (fractions ou px), o.tiret = plein|points|tirets, o.bouts = 'deux' (flèche double) */
+const FORMES_D=[['rect','Rectangle'],['cercle','Cercle / ellipse'],['triangle','Triangle'],['losange','Losange'],['pentagone','Pentagone'],['hexagone','Hexagone'],
+ ['etoile','Étoile'],['coeur','Cœur'],['nuage','Nuage'],['flechebloc','Flèche épaisse'],['bulle','Bulle'],['bulleovale','Bulle ovale'],['pensee','Bulle de pensée'],
+ ['accolade','Accolade'],['ligne','Trait'],['fleche','Flèche']];
+const FALIAS={circ:'cercle',ellipse:'cercle',line:'ligne',tri:'triangle'};
+const r2=v=>Math.round(v*100)/100,bornes=(v,a,b)=>Math.max(a,Math.min(b,v));
+function formeGeo(o){const s=+(o.epaisseur||o.ep||6),l=+o.l||1,h=+o.h||1,fm=FALIAS[o.forme]||o.forme||'rect',A=o.adj||{},i=s/2,x0=i,y0=i,x1=l-i,y1=h-i,
+ w=Math.max(1,x1-x0),hh=Math.max(1,y1-y0),cx=l/2,cy=h/2,mn=Math.min(w,hh);
+ const P=(pts,ferme=true)=>'M'+pts.map(p=>r2(p[0])+' '+r2(p[1])).join('L')+(ferme?'Z':''),pth=d=>`<path d="${d}"/>`;
+ const STAR=[-.9511,-1,.9511,.809],mapS=([u,v])=>[x0+(u+.9511)/1.9022*w,y0+(v+1)/1.809*hh];
+ const U=([u,v])=>[x0+u*w,y0+v*hh],C=(...a)=>a.map(p=>U(p).map(r2).join(' ')).join(' ');
+ const queue=(d)=>{const p=A.p||d;return[x0+p[0]*w,y0+p[1]*hh]},setQ=(px,py)=>({p:[r2((px-x0)/w),r2((py-y0)/hh)].map(v=>bornes(v,-1.5,2.5))});
+ let sh='',deco='',adj=null,plein=true,ext=[];
+ switch(fm){
+ case'cercle':sh=`<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="${r2(Math.max(1,w/2))}" ry="${r2(Math.max(1,hh/2))}"/>`;break;
+ case'triangle':{const a=A.a!=null?A.a:.5;sh=pth(P([[x0+a*w,y0],[x1,y1],[x0,y1]]));adj={x:x0+a*w,y:y0,set:(px)=>({a:r2(bornes((px-x0)/w,0,1))})};break}
+ case'losange':sh=pth(P([[cx,y0],[x1,cy],[cx,y1],[x0,cy]]));break;
+ case'pentagone':sh=pth(P([0,1,2,3,4].map(k=>mapS([Math.cos((k*72-90)*Math.PI/180),Math.sin((k*72-90)*Math.PI/180)]))));break;
+ case'hexagone':{const c=(A.c!=null?A.c:.25)*w;sh=pth(P([[x0+c,y0],[x1-c,y0],[x1,cy],[x1-c,y1],[x0+c,y1],[x0,cy]]));adj={x:x0+c,y:y0,set:px=>({c:r2(bornes((px-x0)/w,0,.5))})};break}
+ case'etoile':{const r=A.r!=null?A.r:.45,pts=[];for(let k=0;k<10;k++){const t=(k*36-90)*Math.PI/180,q=k%2?r:1;pts.push(mapS([q*Math.cos(t),q*Math.sin(t)]))}
+  sh=pth(P(pts));const b=mapS([0,r]);adj={x:b[0],y:b[1],set:(px,py)=>({r:r2(bornes((py-y0)/hh*1.809-1,.12,.8))})};break}
+ case'coeur':sh=pth(`M${C([.5,.24])}C${C([.5,.1],[.36,0],[.25,0])}C${C([.1,0],[0,.12],[0,.3])}C${C([0,.55],[.3,.74],[.5,1])}C${C([.7,.74],[1,.55],[1,.3])}C${C([1,.12],[.9,0],[.75,0])}C${C([.64,0],[.5,.1],[.5,.24])}Z`);break;
+ case'nuage':sh=pth(nuage(cx,cy,w*.4,hh*.37));break;
+ case'flechebloc':{const t=(A.t!=null?A.t:.4)*w,e=(A.e!=null?A.e:.5)*hh;sh=pth(P([[x0,cy-e/2],[x1-t,cy-e/2],[x1-t,y0],[x1,cy],[x1-t,y1],[x1-t,cy+e/2],[x0,cy+e/2]]));
+  adj={x:x1-t,y:cy-e/2,set:(px,py)=>({t:r2(bornes((x1-px)/w,.05,1)),e:r2(bornes((cy-py)*2/hh,.05,1))})};break}
+ case'accolade':plein=false;sh=pth(`M${C([1,0])}C${C([.55,0],[.5,.04],[.5,.15])}L${C([.5,.37])}C${C([.5,.46],[.42,.5],[0,.5])}C${C([.42,.5],[.5,.54],[.5,.63])}L${C([.5,.85])}C${C([.5,.96],[.55,1],[1,1])}`);break;
+ case'bulle':{const[tx,ty]=queue([.2,1.35]),r=mn*.16;sh=pth(bulleRect(x0,y0,x1,y1,r,tx,ty,mn*.22));ext=[[tx,ty]];adj={x:tx,y:ty,set:setQ};break}
+ case'bulleovale':{const[tx,ty]=queue([.2,1.3]),rx=w/2,ry=hh/2,dx=(tx-cx)/rx,dy=(ty-cy)/ry;
+  if(dx*dx+dy*dy<=1)sh=`<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="${r2(rx)}" ry="${r2(ry)}"/>`;
+  else{const th=Math.atan2(dy,dx),dl=.2,pt=a=>[cx+rx*Math.cos(a),cy+ry*Math.sin(a)].map(r2),b1=pt(th-dl),b2=pt(th+dl);sh=pth(`M${b1.join(' ')}L${r2(tx)} ${r2(ty)}L${b2.join(' ')}A${r2(rx)} ${r2(ry)} 0 1 1 ${b1.join(' ')}Z`)}
+  ext=[[tx,ty]];adj={x:tx,y:ty,set:setQ};break}
+ case'pensee':{const[tx,ty]=queue([.15,1.4]),ax=w*.4,ay=hh*.37;sh=pth(nuage(cx,cy,ax,ay));const th=Math.atan2((ty-cy)/ay,(tx-cx)/ax),ex=cx+(ax+mn*.1)*Math.cos(th),ey=cy+(ay+mn*.1)*Math.sin(th);
+  [[.22,.085],[.58,.06],[.92,.04]].forEach(([t,k])=>{const qx=ex+(tx-ex)*t,qy=ey+(ty-ey)*t,rr=Math.max(2,mn*k);sh+=`<ellipse cx="${r2(qx)}" cy="${r2(qy)}" rx="${r2(rr)}" ry="${r2(rr)}"/>`;ext.push([qx-rr,qy-rr],[qx+rr,qy+rr])});
+  adj={x:tx,y:ty,set:setQ};break}
+ case'ligne':plein=false;sh=`<line x1="${r2(i)}" y1="${r2(cy)}" x2="${r2(l-i)}" y2="${r2(cy)}"/>`;break;
+ case'fleche':{plein=false;const dbl=o.bouts=='deux',a=bornes(A.pa!=null?+A.pa:Math.min(l*.45,Math.max(s*3.2,h*.9,24)),s*1.5,l*(dbl?.48:.95)),b=bornes(A.pb!=null?+A.pb:Math.min(h/2,Math.max(s*2.2,a*.55)),s*.8,h/2);
+  sh=`<line x1="${r2(dbl?a*.6:i)}" y1="${r2(cy)}" x2="${r2(l-a*.6)}" y2="${r2(cy)}"/>`;
+  deco=`<polygon points="${r2(l-a)},${r2(cy-b)} ${r2(l-i)},${r2(cy)} ${r2(l-a)},${r2(cy+b)}"/>`+(dbl?`<polygon points="${r2(a)},${r2(cy-b)} ${r2(i)},${r2(cy)} ${r2(a)},${r2(cy+b)}"/>`:'');
+  adj={x:l-a,y:cy-b,set:(px,py)=>({pa:Math.round(bornes(l-px,s*1.5,l*(dbl?.48:.95))),pb:Math.round(bornes(cy-py,s*.8,h/2))})};break}
+ default:{const r=typeof A.r=='number'?A.r*mn:o.arrondi?Math.min(l,h)/8:4;sh=`<rect x="${r2(x0)}" y="${r2(y0)}" width="${r2(w)}" height="${r2(hh)}" rx="${r2(r)}"/>`;
+  adj={x:x0+Math.max(r,mn*.06),y:y0,set:px=>({r:r2(bornes((px-x0)/mn,0,.5))})}}}
+ let deb=0;for(const[x,y]of ext)deb=Math.max(deb,-x,-y,x-l,y-h);deb=deb>0?Math.ceil(deb+s):0;
+ return{sh,deco,adj,plein,deb,fm,s}}
+/* nuage : 8 bosses en arcs autour d'une ellipse (rx, ry) */
+function nuage(cx,cy,rx,ry){const J=[0,6,-4,5,-6,4,-3,7],pts=J.map((j,k)=>{const t=(k*45-90+j)*Math.PI/180;return[cx+rx*Math.cos(t),cy+ry*Math.sin(t)]});
+ let d='M'+pts[0].map(r2).join(' ');for(let k=1;k<=8;k++){const a=pts[k-1],b=pts[k%8],c=Math.hypot(b[0]-a[0],b[1]-a[1])*.52;d+=`A${r2(c)} ${r2(c)} 0 0 1 ${r2(b[0])} ${r2(b[1])}`}return d+'Z'}
+/* bulle rectangulaire arrondie avec une pointe vers (tx, ty), insérée dans le côté le plus proche */
+function bulleRect(x0,y0,x1,y1,r,tx,ty,bw){const w=x1-x0,h=y1-y0,dx=tx<x0?x0-tx:tx>x1?tx-x1:0,dy=ty<y0?y0-ty:ty>y1?ty-y1:0;
+ const cote=!dx&&!dy?'':dy/h>=dx/w?(ty>y0+h/2?'b':'t'):(tx>x0+w/2?'r':'l');
+ const n=(c,a,b)=>{const L=(c=='t'||c=='b'?w:h)-2*r,bb=Math.min(bw,L*.8),m=bornes(c=='t'||c=='b'?tx:ty,(c=='t'||c=='b'?x0:y0)+r+bb/2,(c=='t'||c=='b'?x1:y1)-r-bb/2);return cote==c?[m-bb/2,m+bb/2]:null};
+ const T=r2,pt=(x,y)=>`L${T(x)} ${T(y)}`,arc=(x,y)=>`A${T(r)} ${T(r)} 0 0 1 ${T(x)} ${T(y)}`,q=`L${T(tx)} ${T(ty)}`;let d=`M${T(x0+r)} ${T(y0)}`,z;
+ if(z=n('t'))d+=pt(z[0],y0)+q+pt(z[1],y0);d+=pt(x1-r,y0)+arc(x1,y0+r);
+ if(z=n('r'))d+=pt(x1,z[0])+q+pt(x1,z[1]);d+=pt(x1,y1-r)+arc(x1-r,y1);
+ if(z=n('b'))d+=pt(z[1],y1)+q+pt(z[0],y1);d+=pt(x0+r,y1)+arc(x0,y1-r);
+ if(z=n('l'))d+=pt(x0,z[1])+q+pt(x0,z[0]);d+=pt(x0,y0+r)+arc(x0+r,y0);return d+'Z'}
+/* SVG complet ; vignette = viewBox élargi au débord (pointe des bulles) */
+function formeSvg(o,vignette){const g=formeGeo(o),s=g.s,c=o.trait||'#1d2433',f=g.plein?(o.remplissage||'none'):'none',l=+o.l||1,h=+o.h||1,t=o.tiret;
+ const cap=t=='points'||(t!='tirets'&&(g.fm=='ligne'||g.fm=='fleche'))?'round':'butt',da=t=='points'?` stroke-dasharray="0 ${r2(s*2)}"`:t=='tirets'?` stroke-dasharray="${r2(s*3)} ${r2(s*2)}"`:'';
+ const vb=vignette&&g.deb?`${-g.deb} ${-g.deb} ${l+2*g.deb} ${h+2*g.deb}`:`0 0 ${l} ${h}`;
+ return`<svg width="100%" height="100%" viewBox="${vb}" preserveAspectRatio="${vignette?'xMidYMid meet':'none'}" fill="${esc(f)}" stroke="${esc(c)}" stroke-width="${s}" stroke-linejoin="round"><g stroke-linecap="${cap}"${da}>${g.sh}</g>${g.deco?`<g fill="${esc(c)}">${g.deco}</g>`:''}</svg>`}
+
 /* ---- outils de tbi.js ---- */
 const outilsTBI=()=>{try{return T.outils().TOOLS}catch(e){return{}}};
 const icDe=TT=>{const m=TT&&String(TT.i||'').match(/ic-([a-z0-9-]+)/);return m&&m[1]};
@@ -342,5 +405,5 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&P&&P.classList.contains('ed-o
 const INT={dirAt,existe,lister,lireTexte,ecrireF,nomLibre,uid,dossierCourant,
  rafraichirVue:async()=>{if(P&&P.classList.contains('ed-on')){DOCS.clear();await rafraichir()}},
  voir:async(parts,x)=>{enCorb=false;vue=parts.length?parts:null;if(x)sel={parts:[...parts,x.n],doc:!!x.doc};const s=new Set(store.get('docsouv',[]));parts.forEach((p,i)=>s.add(parts.slice(0,i+1).join('/')));store.set('docsouv',[...s]);DOCS.clear();await rafraichir()}};
-window._docs={int:INT,outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
+window._docs={formeGeo,formeSvg,FORMES_D,carreau,styleTitre,int:INT,outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
 })();

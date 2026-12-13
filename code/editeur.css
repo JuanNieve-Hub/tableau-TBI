@@ -91,3 +91,12 @@
 #ed-edit .ed-popx button:hover{background:#eef2f7}#ed-edit .ed-popx button:active{background:#e1e7f0}
 .ed-popx button [class^=ic-]{font-size:19px;color:#2f6fd0}.ed-popx button span:nth-child(2){flex:1}.ed-popx small{color:#8a94a6;font-size:13px}
 .ed-popx hr{border:0;border-top:1px solid #e3e7ed;margin:4px 6px}
+/* formes avancées (13-12) : poignée d'ajustement, choix de la forme, style de trait */
+.ed-ha{position:absolute;width:calc(16px*var(--ik));height:calc(16px*var(--ik));margin:calc(-8px*var(--ik)) 0 0 calc(-8px*var(--ik));background:#fbc02d;border:calc(2px*var(--ik)) solid #fff;box-shadow:0 0 0 calc(1px*var(--ik)) #8d6e00;transform:rotate(45deg);box-sizing:border-box;pointer-events:auto;touch-action:none;cursor:move;z-index:2}
+.ed-ha::after{content:'';position:absolute;inset:calc(-12px*var(--ik))}
+.ed-fgr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;max-width:420px}
+.ed-fgr button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px!important;background:#f1f4f8!important;color:#2f6fd0}
+.ed-fgr button svg{width:44px;height:30px}.ed-fgr small{font-size:11px;color:#1d2433;text-align:center;line-height:1.15}
+.ed-fgr button.ed-act{box-shadow:inset 0 0 0 2px #2f6fd0}
+.ed-fsel{display:inline-flex;align-items:center;gap:6px}.ed-fsel svg{width:30px;height:22px;color:#2f6fd0}
+.ed-tir svg{display:block;color:#1d2433}.ed-tir.ed-act svg{color:#2f6fd0}
