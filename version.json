@@ -1,5 +1,5 @@
 {
-"v": "12/12/2026 09h29",
+"v": "13/12/2026 09h29",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -303,13 +303,14 @@
 "code/donnees/fonds.js": "62328b0e2957f1656a79f972056ec976ff2b0129dee6f55e67b6b17baa482afa",
 "code/donnees/louvre-data.js": "4a4f0c1d937ab6c4185ccc20ea3eceb66ffb23eb40697d75e2fc0014692e95af",
 "code/donnees/musee-data.js": "b1840aa54d39a67673d1e42aad0c7341a722465fae9ea07c852a370cb12b4a4c",
-"code/donnees/quiz-data.js": "2c05ed40f0ccfb273cc79bf4595f86ccc7bf8879a32ce7e9475730a265be84ba",
+"code/donnees/quiz-data.js": "4b81d1100ec14617b866d6b94b441e26dc608b1d665bce529cee18877ba46d15",
 "code/icones.css": "cd46a6e9bf589d670f8c60d0bcd1b9e25bcede9a887f5070dd96a90e38748277",
 "code/polices.css": "6302d4deb61997e4556e1b6e5d0471c4ab87f075340232754d24a73ce561feb6",
-"code/tbi.css": "9b2fb36ad6fb4445a0d7a415a78578f43cf87fd032763ea416df7b6e5dbf8ad3",
-"code/tbi.js": "201fdac33f22e65dd14a5cc8907095173db43b0c3d8d12adbdaa77cc3dd2d26d",
+"code/tbi.css": "04287adf11d0252b6c63bab33c4d12d9c562d4b87a5bedb7fd5cda9d94b8c7bd",
+"code/tbi.js": "102f55bf5434fd1657ef3d4c6fb35405b9240dfaea861fd22f6acaac8879b1b8",
 "index.html": "e4127e6950475d2dd9eb840dd6770a0642d02ec0710d85dbc91ce9febcf5170d",
 "pdfjs/pdf.min.js": "978fd1b2d134a98e98966186a97777bebf87d8e770dadab1ece3687e21a5aa6c",
+"pdfjs/pdf.sandbox.min.js": "675eeb1f02e749bd6196a6d6a55dfa524927ccb6e3e2d6e72511c91d9e6bb31d",
 "pdfjs/pdf.worker.min.js": "38cde5311957b86bc3669f93e7d2566de333a90055ed6635bef60d9bf00e96f2"
 }
 }

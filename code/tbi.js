@@ -2083,9 +2083,104 @@ const qBT=()=>{const L=String(store.get('quizbt','')).split('\n').map(l=>l.split
  return L.map(([u,r],i)=>({_k:'bt|'+u,domaine:'Blind test',niveau:'CM2',periode:0,difficulte:2,type:'audio',question:'Quel est ce morceau ?',media:u,bonne:r,reponses:A.length>=4?[r,...shuffle(A.filter(x=>x!=r)).slice(0,3)]:[]}))};
 const QFILE='Banque quiz.json';
 let QB=null,QSRC='intégrée';
+/* 13-12 : questions personnelles de chaque utilisateur (ajouts, modifications, suppressions) — store 'quizperso' {a:[ajoutées],m:{id:modifiée},s:[ids masqués]} ;
+   images dans IndexedDB ('qzimg:<clé>', question.image = 'idb:<clé>') ; copie auto « Mes questions quiz.json » dans le dossier de données (appli) */
+const QPF='Mes questions quiz.json',QIMG={};
+const qPget=()=>{const p=store.get('quizperso',null)||{};return{a:p.a||[],m:p.m||{},s:(p.s||[]).map(String)}};
+const qImgK=v=>typeof v=='string'&&v.startsWith('idb:')?v.slice(4):null;
+const qImgGet=async k=>k in QIMG?QIMG[k]:(QIMG[k]=(await idb('readonly',s=>s.get('qzimg:'+k)))||'');
+const qImgPut=async(k,d)=>{QIMG[k]=d;await idb('readwrite',s=>s.put(d,'qzimg:'+k))};
+const qImgDel=async k=>{delete QIMG[k];await idb('readwrite',s=>s.delete('qzimg:'+k))};
+const qPall=p=>p.a.concat(Object.values(p.m));
+async function qPexport(p){p=p||qPget();const im={};for(const q of qPall(p)){const k=qImgK(q.image);if(k)im[k]=await qImgGet(k)}return{type:'tbi-quiz-perso',version:1,t:Date.now(),a:p.a,m:p.m,s:p.s,images:im}}
+async function qPsave(p,nofile){store.set('quizperso',p);if(nofile)return;try{const h=await avDir(false);if(h){const w=await(await h.getFileHandle(QPF,{create:true})).createWritable();await w.write(JSON.stringify(await qPexport(p)));await w.close()}}catch(e){}}
+async function qPimport(o,nofile){if(!o||o.type!='tbi-quiz-perso')throw 0;const p=qPget(),ids=new Set(p.a.map(q=>String(q.id)));let n=0;
+ for(const k in(o.images||{}))if(o.images[k])await qImgPut(k,o.images[k]);
+ (o.a||[]).forEach(q=>{q=Object.assign({},q);if(ids.has(String(q.id))){const old=p.a.find(x=>String(x.id)==String(q.id));if(old&&old.question==q.question&&old.bonne==q.bonne)return;q.id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}ids.add(String(q.id));p.a.push(q);n++});
+ for(const id in(o.m||{})){p.m[id]=o.m[id];n++}(o.s||[]).map(String).forEach(id=>{if(!p.s.includes(id)){p.s.push(id);n++}});await qPsave(p,nofile);return n}
+async function qPapply(){const p=qPget();if(!p.a.length&&!Object.keys(p.m).length&&!p.s.length)return;const S=new Set(p.s);
+ const fx=async q=>{q=Object.assign({},q,{_p:1});const k=qImgK(q.image);if(k){q.image=await qImgGet(k);if(!q.image)delete q.image}return q};
+ const M={};for(const id in p.m)M[id]=(await qNorm([await fx(p.m[id])]))[0];const A=[];for(const q of p.a)A.push(await fx(q));
+ QB=QB.filter(q=>!S.has(String(q.id))).map(q=>M[q.id]||q).concat(qNorm(A))}
 const qNorm=a=>a.filter(q=>q&&q.question&&!q.attente).map((q,i)=>Object.assign({},q,{_k:String(q.id||i)+'|'+q.question,periode:+q.periode||1,difficulte:+q.difficulte||1,reponses:Array.isArray(q.reponses)?q.reponses:[]}));
-async function qLoad(ask){if(!QB){try{QB=qNorm(JSON.parse($('#quiz-data').textContent).questions)}catch(e){QB=[]}}
- try{const h=await avDir(ask);if(h){const f=await(await h.getFileHandle(QFILE)).getFile(),j=JSON.parse(await f.text());if(j&&j.questions&&j.questions.length){/* 12-12 : fichier plus ancien que la banque intégrée → banque intégrée + questions propres au fichier */let E={};try{E=JSON.parse($('#quiz-data').textContent)}catch(e){}if(E.version&&String(j.version||'')<E.version){const ids=new Set((E.questions||[]).map(q=>q.id));QB=qNorm((E.questions||[]).concat(j.questions.filter(q=>q.id==null||!ids.has(q.id))))}else QB=qNorm(j.questions);QSRC='Drive'}}}catch(e){}/* 12-12 f : images privées (prive:1, perso-/film-) : question gardée seulement si l'image se charge */const pv=QB.filter(q=>q.prive&&q.image);if(pv.length){const ok=await Promise.all(pv.map(q=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=q.image})));const bad=new Set(pv.filter((q,k)=>!ok[k]).map(q=>q._k));if(bad.size)QB=QB.filter(q=>!bad.has(q._k))}return QSRC}
+async function qLoad(ask){/* 13-12 : banque relue à chaque chargement (les questions perso s'y ajoutent ensuite) */try{QB=qNorm(JSON.parse($('#quiz-data').textContent).questions)}catch(e){QB=[]}
+ try{const h=await avDir(ask);if(h){const f=await(await h.getFileHandle(QFILE)).getFile(),j=JSON.parse(await f.text());if(j&&j.questions&&j.questions.length){/* 12-12 : fichier plus ancien que la banque intégrée → banque intégrée + questions propres au fichier */let E={};try{E=JSON.parse($('#quiz-data').textContent)}catch(e){}if(E.version&&String(j.version||'')<E.version){const ids=new Set((E.questions||[]).map(q=>q.id));QB=qNorm((E.questions||[]).concat(j.questions.filter(q=>q.id==null||!ids.has(q.id))))}else QB=qNorm(j.questions);QSRC='Drive'}}}catch(e){}/* 13-12 : questions perso (restaurées depuis « Mes questions quiz.json » si le navigateur n'en a pas) */if(!store.get('quizperso',null)){try{const h=await avDir(false);if(h){const t=await(await(await h.getFileHandle(QPF)).getFile()).text();await qPimport(JSON.parse(t),1)}}catch(e){}}try{await qPapply()}catch(e){}/* 12-12 f : images privées (prive:1, perso-/film-) : question gardée seulement si l'image se charge */const pv=QB.filter(q=>q.prive&&q.image);if(pv.length){const ok=await Promise.all(pv.map(q=>new Promise(r=>{const i=new Image();i.onload=()=>r(1);i.onerror=()=>r(0);i.src=q.image})));const bad=new Set(pv.filter((q,k)=>!ok[k]).map(q=>q._k));if(bad.size)QB=QB.filter(q=>!bad.has(q._k))}return QSRC}
+/* 13-12 : éditeur des questions (réglages du quiz) — chacun modifie sa propre banque, gardée dans son navigateur / son appli */
+const QDed=()=>QD.filter(d=>d[0]!='Blind test');
+async function qImgFile(f){if(!f||!/^image\//.test(f.type))throw 0;const u=URL.createObjectURL(f);try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+ const M=1000,k=Math.min(1,M/Math.max(im.naturalWidth||M,im.naturalHeight||M)),w=Math.max(1,Math.round((im.naturalWidth||M)*k)),h=Math.max(1,Math.round((im.naturalHeight||M)*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',.86)}finally{URL.revokeObjectURL(u)}}
+const qImgH=v=>!v?'':/^\s*<svg/.test(v)?v:`<img src="${esc(v)}" alt="">`;
+function qEdit(b,back,md0){const F={md:md0=='cg'?'cg':'sco',nv:'',dm:'',pe:'',t:'',lim:120};
+ const raw=q=>{const p=qPget();return q._p?(p.m[q.id]||p.a.find(x=>String(x.id)==String(q.id))||q):q};
+ const list=()=>{const ds=F.md=='mes'?null:QDm(F.md).map(d=>d[0]),t=qNormA(F.t);return(QB||[]).filter(q=>(F.md=='mes'?q._p:ds.includes(q.domaine))&&(!F.nv||q.niveau==F.nv)&&(!F.dm||q.domaine==F.dm)&&(!F.pe||q.periode==+F.pe)&&(!t||qNormA(q.question+' '+q.bonne).includes(t)))};
+ const R=async()=>{await qLoad(false);const p=qPget(),L=list(),sh=L.slice(-F.lim).reverse(),nd=QDm(F.md=='mes'?'sco':F.md).concat(F.md=='mes'?QDm('cg').filter(d=>d[3]=='cg'):[]).filter(d=>d[0]!='Blind test');
+  b.innerHTML=`<div class="qz-sc2 qz-ed"><div class="row qz-edh"><button class="bt qeb"><span class=ic-arrow-left></span> Retour aux réglages</button><h2>Questions du quiz</h2>
+   <span class="qz-info">${p.a.length} ajoutée${p.a.length>1?'s':''} · ${Object.keys(p.m).length} modifiée${Object.keys(p.m).length>1?'s':''} · ${p.s.length} masquée${p.s.length>1?'s':''}</span></div>
+  <div class="row"><select class="qef" data-f="md">${[['sco','Scolaire'],['cg','Culture G'],['mes','Mes questions (ajoutées ou modifiées)']].map(([k,l])=>`<option value="${k}" ${F.md==k?'selected':''}>${l}</option>`).join('')}</select>
+   <select class="qef" data-f="nv"><option value="">Tous les niveaux</option>${QNIV.map(v=>`<option ${F.nv==v?'selected':''}>${v}</option>`).join('')}</select>
+   <select class="qef" data-f="dm"><option value="">Tous les ${F.md=='cg'?'thèmes':'domaines'}</option>${nd.map(d=>`<option value="${esc(d[0])}" ${F.dm==d[0]?'selected':''}>${esc(d[1])}</option>`).join('')}</select>
+   <select class="qef" data-f="pe"><option value="">Toutes les périodes</option>${[1,2,3,4,5].map(k=>`<option value="${k}" ${F.pe==k?'selected':''}>P${k}</option>`).join('')}</select>
+   <input type="text" class="qes" placeholder="Rechercher un mot…" value="${esc(F.t)}" style="flex:1;min-width:12em"></div>
+  <div class="row"><button class="bt pri qea"><span class=ic-plus></span> Ajouter une question</button><button class="bt qex"><span class=ic-download></span> Exporter mes questions</button><button class="bt qei"><span class=ic-upload></span> Importer des questions</button>
+   ${p.s.length?`<button class="bt qeu"><span class=ic-eye></span> Réafficher les ${p.s.length} questions masquées</button>`:''}${p.a.length||Object.keys(p.m).length||p.s.length?'<button class="bt qez"><span class=ic-rotate-ccw></span> Tout réinitialiser</button>':''}</div>
+  <div class="qz-info">${L.length} question${L.length>1?'s':''}${L.length>sh.length?` · les ${sh.length} plus récentes affichées : affinez avec les filtres <button class="bt qem">Afficher plus</button>`:''}</div>
+  <div class="qz-el">${sh.map(q=>{const dc=QDc(q.domaine),p2=qPget(),tag=q._p?(p2.m[q.id]?'modifiée':'ajoutée'):'';return`<div class="qz-ei" data-k="${esc(q._k)}"><div class="qz-et">${qImgH(q.image)}</div><div class="qz-eq"><b>${esc(q.question)}</b>
+   <small><span class="qz-tk" style="--c:${dc[2]}"></span> ${esc(dc[1])} · ${esc(q.niveau||'')} · P${q.periode} · ${'★'.repeat(q.difficulte)} · réponse : <i>${esc(q.bonne)}</i>${q.reponses.length?'':' (réponse courte)'}${tag?` <em class="qz-etg">${tag}</em>`:''}</small></div>
+   <button class="bt qee" title="Modifier"><span class=ic-pencil></span></button><button class="bt qed" title="${tag=='ajoutée'?'Supprimer':'Masquer'}"><span class=ic-trash-2></span></button></div>`}).join('')||'<p class="qz-ph">Aucune question avec ces filtres.</p>'}</div></div>`;
+  $('.qeb',b).onclick=back;
+  $$('.qef',b).forEach(x=>x.onchange=()=>{F[x.dataset.f]=x.value;if(x.dataset.f=='md')F.dm='';F.lim=120;R()});
+  let tt;$('.qes',b).oninput=e=>{clearTimeout(tt);tt=setTimeout(()=>{F.t=e.target.value;F.lim=120;R().then(()=>{const i=$('.qes',b);i.focus();i.setSelectionRange(i.value.length,i.value.length)})},300)};
+  $('.qem',b)&&($('.qem',b).onclick=()=>{F.lim+=300;R()});
+  $('.qea',b).onclick=()=>form(null);
+  $('.qex',b).onclick=async()=>{const o=await qPexport();if(!o.a.length&&!Object.keys(o.m).length&&!o.s.length)return toast('Aucune question perso à exporter');const txt=JSON.stringify(o),nm='Questions quiz '+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.json';
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast('<span class=ic-download></span> '+nm+' : à envoyer à un·e collègue, qui l\'importe ici')};
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.hidden=true;b.appendChild(inp);
+  $('.qei',b).onclick=()=>inp.click();inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const n=await qPimport(JSON.parse(await f.text()));toast(n+' élément'+(n>1?'s':'')+' importé'+(n>1?'s':''));R()}catch(e){toast('Fichier de questions illisible')}};
+  $('.qeu',b)&&($('.qeu',b).onclick=async()=>{const p=qPget();p.s=[];await qPsave(p);R()});
+  $('.qez',b)&&($('.qez',b).onclick=e=>askYes(e.currentTarget,'Effacer toutes vos questions ajoutées, vos modifications et réafficher les questions masquées ?',async()=>{const p=qPget();for(const q of qPall(p)){const k=qImgK(q.image);if(k)await qImgDel(k)}await qPsave({a:[],m:{},s:[]});R()}));
+  $$('.qz-ei',b).forEach(r=>{const q=(QB||[]).find(x=>x._k==r.dataset.k);if(!q)return;$('.qee',r).onclick=()=>form(q);
+   $('.qed',r).onclick=e=>{const p=qPget(),ad=p.a.some(x=>String(x.id)==String(q.id));askYes(e.currentTarget,ad?'Supprimer définitivement cette question ?':'Masquer cette question ? (vous pourrez la réafficher)',async()=>{const p=qPget(),k=qImgK(raw(q).image);
+    if(ad){p.a=p.a.filter(x=>String(x.id)!=String(q.id));if(k)await qImgDel(k)}else{if(p.m[q.id]){if(k)await qImgDel(k);delete p.m[q.id]}if(!p.s.includes(String(q.id)))p.s.push(String(q.id))}await qPsave(p);R()})}})};
+ /* ---- formulaire ---- */
+ const form=async q0=>{const r0=q0?raw(q0):null,p0=qPget(),isB=q0&&!p0.a.some(x=>String(x.id)==String(q0.id)),isM=isB&&p0.m[q0.id];
+  const E={niveau:'CM2',domaine:F.dm||(F.md=='cg'?'Animaux et nature':'Nombres et calcul'),periode:+F.pe||1,difficulte:2,type:'QCM',question:'',bonne:'',reponses:[]};
+  if(!q0&&F.nv)E.niveau=F.nv;const q=Object.assign({},E,r0||{});let img=q.image||'',imgSrc=qImgK(img)?await qImgGet(qImgK(img)):img,court=!(q.reponses||[]).length&&!!q0;
+  const autres=(q.reponses||[]).filter(x=>x!=q.bonne);
+  const ov=document.createElement('div');ov.className='qz-eov';b.appendChild(ov);
+  const draw=()=>{ov.innerHTML=`<div class="qz-ef"><h2>${q0?'Modifier la question':'Nouvelle question'}${isB?' <small>(question de la banque : la modification ne concerne que vous)</small>':''}</h2>
+   <div class="row"><label>Niveau <select data-e="niveau">${QNIV.map(v=>`<option ${q.niveau==v?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label>Domaine / thème <select data-e="domaine"><optgroup label="Scolaire">${QDed().filter(d=>d[3]!='cg').map(d=>`<option value="${esc(d[0])}" ${q.domaine==d[0]?'selected':''}>${esc(d[1])}</option>`).join('')}</optgroup><optgroup label="Culture G">${QDed().filter(d=>d[3]=='cg').map(d=>`<option value="${esc(d[0])}" ${q.domaine==d[0]?'selected':''}>${esc(d[1])}</option>`).join('')}</optgroup></select></label>
+    <label>Période <select data-e="periode">${[1,2,3,4,5].map(k=>`<option value="${k}" ${q.periode==k?'selected':''}>P${k}</option>`).join('')}</select></label>
+    <label>Difficulté <select data-e="difficulte">${[[1,'★ facile'],[2,'★★ moyenne'],[3,'★★★ difficile']].map(([k,l])=>`<option value="${k}" ${q.difficulte==k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+   <label class="qz-el2">Question<textarea data-e="question" rows="2" placeholder="Ex. : Quelle est la capitale de l'Italie ?">${esc(q.question)}</textarea></label>
+   <div class="row"><b>Type</b><label class="qz-ck"><input type="radio" name="qty" value="q" ${court?'':'checked'}> Choix multiples (QCM)</label><label class="qz-ck"><input type="radio" name="qty" value="c" ${court?'checked':''}> Réponse courte (tapée)</label></div>
+   <div class="qz-eans"><label class="ok">Bonne réponse<input type="text" data-e="bonne" value="${esc(q.bonne)}" placeholder="Ex. : Rome"></label>
+    ${court?'':[0,1,2].map(i=>`<label>Mauvaise réponse ${i+1}<input type="text" data-w="${i}" value="${esc(autres[i]||'')}"></label>`).join('')}</div>
+   <div class="qz-eimg"><div class="qz-eip">${imgSrc?qImgH(imgSrc):'<span class="qz-ph"><span class=ic-image></span> Pas d\'image</span>'}</div>
+    <div><button class="bt qeip"><span class=ic-image></span> ${imgSrc?'Changer l\'image':'Ajouter une image'}</button>${imgSrc?'<button class="bt qeix"><span class=ic-x></span> Retirer l\'image</button>':''}
+    <p class="qz-ph">Ou glissez une image ici, ou copiez-la puis collez-la (Ctrl+V).</p></div></div>
+   <div class="row center"><button class="bt qecan">Annuler</button>${isM?'<button class="bt qeor"><span class=ic-undo-2></span> Revenir à l\'original</button>':''}<button class="bt pri qeok"><span class=ic-check></span> Enregistrer</button></div></div>`;
+   const g=()=>{$$('[data-e]',ov).forEach(x=>{q[x.dataset.e]=/periode|difficulte/.test(x.dataset.e)?+x.value:x.value});$$('[data-w]',ov).forEach(x=>autres[+x.dataset.w]=x.value)};
+   $$('[data-e],[data-w]',ov).forEach(x=>x.oninput=x.onchange=g);
+   $$('[name=qty]',ov).forEach(x=>x.onchange=()=>{g();court=x.value=='c';draw()});
+   const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;ov.appendChild(fi);
+   const setImg=async f=>{try{imgSrc=await qImgFile(f);img='new';g();draw()}catch(e){toast('Image illisible')}};
+   $('.qeip',ov).onclick=()=>fi.click();fi.onchange=()=>{fi.files[0]&&setImg(fi.files[0])};
+   $('.qeix',ov)&&($('.qeix',ov).onclick=()=>{g();imgSrc='';img='';draw()});
+   const ef=$('.qz-ef',ov);ef.ondragover=e=>{e.preventDefault();ef.classList.add('ov')};ef.ondragleave=()=>ef.classList.remove('ov');ef.ondrop=e=>{e.preventDefault();ef.classList.remove('ov');const f=[...(e.dataTransfer.files||[])].find(f=>/^image\//.test(f.type));f&&setImg(f)};
+   ov.onpaste=e=>{const it=[...(e.clipboardData?.items||[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();setImg(it.getAsFile())}};
+   $('.qecan',ov).onclick=()=>ov.remove();
+   $('.qeor',ov)&&($('.qeor',ov).onclick=async()=>{const p=qPget(),k=qImgK(p.m[q0.id]&&p.m[q0.id].image);if(k)await qImgDel(k);delete p.m[q0.id];await qPsave(p);ov.remove();R()});
+   $('.qeok',ov).onclick=async()=>{g();const Q2=String(q.question).trim(),B=String(q.bonne).trim(),W=[...new Set(autres.map(x=>String(x||'').trim()).filter(x=>x&&x!=B))];
+    if(!Q2)return toast('Écrivez la question');if(!B)return toast('Écrivez la bonne réponse');if(!court&&!W.length)return toast('Ajoutez au moins une mauvaise réponse (ou choisissez « Réponse courte »)');
+    const p=qPget(),o=Object.assign({},r0||{},{niveau:q.niveau,domaine:q.domaine,periode:+q.periode,difficulte:+q.difficulte,question:Q2,bonne:B,reponses:court?[]:[B,...W].slice(0,4)});
+    delete o._k;delete o._p;delete o.attente;o.type=court?'court':(imgSrc?'image':'QCM');
+    const oldK=qImgK(r0&&r0.image),own=!isB||isM;
+    if(img=='new'){const k='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await qImgPut(k,imgSrc);o.image='idb:'+k;if(oldK&&own)await qImgDel(oldK)}else if(!imgSrc){delete o.image;delete o.prive;if(oldK&&own)await qImgDel(oldK)}
+    if(isB)p.m[q0.id]=Object.assign(o,{id:q0.id});else if(q0){const i=p.a.findIndex(x=>String(x.id)==String(q0.id));p.a[i]=Object.assign(o,{id:q0.id})}else{o.id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);p.a.push(o)}
+    await qPsave(p);ov.remove();toast('<span class=ic-check></span> Question enregistrée');R()}};
+  draw();setTimeout(()=>$('[data-e=question]',ov)?.focus(),50)};
+ R()}
 /* 07-12 : pions et dé du Trivial */
 const QPW=[['rond','Rond'],['carre','Carré'],['triangle','Triangle'],['etoile','Étoile'],['losange','Losange'],['coeur','Cœur'],['hexagone','Hexagone']];
 function qPawn(sh,c,r,nk){const st=`fill="${c}" ${nk?'':'stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"'} stroke-linejoin="round"`,pg=a=>`<polygon points="${a.map(p=>p.join(',')).join(' ')}" ${st}/>`,ng=(n,a0,f)=>[...Array(n)].map((_,i)=>{const a=a0+i*2*Math.PI/n,k=f?f(i):1;return[(k*Math.cos(a)).toFixed(3),(k*Math.sin(a)).toFixed(3)]});
@@ -2140,7 +2235,7 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
   <div class="row"><b>Minuteur</b> <select class="qtm">${[[0,'désactivé'],[15,'15 s'],[30,'30 s'],[45,'45 s'],[60,'1 min'],[90,'1 min 30'],[120,'2 min']].map(([v,l])=>`<option value="${v}" ${v==C.tm?'selected':''}>${l}</option>`).join('')}</select>
    ${ck('op','vol','Vol de question par l\'équipe suivante',C.vol)}${ck('op','ard','Ardoises (points = réponses justes)',C.ard)}
    ${C.g=='qvg'?`<label>Paliers <select class="qld">${[6,8,10,12,15].map(k=>`<option ${k==C.lad?'selected':''}>${k}</option>`).join('')}</select></label>`:''}</div>
-  <div class="row qz-info"><span class=ic-library></span> ${n} question${n>1?'s':''} disponible${n>1?'s':''} avec ces choix · banque ${QSRC}<button class="bt qdrv"><span class=ic-refresh-cw></span> Recharger la banque du Drive</button></div>
+  <div class="row qz-info"><span class=ic-library></span> ${n} question${n>1?'s':''} disponible${n>1?'s':''} avec ces choix · banque ${QSRC}<button class="bt qdrv"><span class=ic-refresh-cw></span> Recharger la banque du Drive</button><button class="bt pri qedq"><span class=ic-square-pen></span> Modifier les questions</button></div>
   <div class="row center" style="margin-top:2vh"><button class="bt pri qgo" style="font-size:1.3em"><span class=ic-play></span> Commencer la partie</button>${G?'<button class="bt qres" style="font-size:1.3em"><span class=ic-redo-2></span> Reprendre la partie en cours</button>':''}</div></div>`;
   $$('[data-g]',b).forEach(x=>x.onclick=()=>{C.g=x.dataset.g;save();cfg()}); $$('[data-tf]',b).forEach(x=>x.onclick=()=>{C.tf=x.dataset.tf;save();cfg()});
   $$('[data-md]',b).forEach(x=>x.onclick=()=>{C.md=x.dataset.md;save();cfg()});
@@ -2164,6 +2259,7 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
   $('.qld',b)&&($('.qld',b).onchange=e=>{C.lad=+e.target.value;save()});
   $('.qdrv',b).onclick=async()=>{const s=await qLoad(true);toast(s=='Drive'?'Banque du Drive chargée':'Banque du Drive introuvable : banque intégrée');cfg()};
   $('.qres',b)&&($('.qres',b).onclick=()=>{C=Object.assign(C,G.C);board()});
+  $('.qedq',b).onclick=()=>qEdit(b,cfg,C.md);
   $('.qgo',b).onclick=start};
  /* ---------- partie ---------- */
  const start=()=>{let P=pool(),D=doms();if(!D.length)return toast('Cochez au moins un domaine');if(P.length<(C.g=='jeo'?5:4))return toast('Pas assez de questions : cochez d\'autres niveaux, domaines ou périodes');
