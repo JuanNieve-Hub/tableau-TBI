@@ -1658,7 +1658,7 @@ function grab(P,withSlide){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.flo
  const c=document.createElement('canvas');c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);g.translate(-x0,-y0);tracePoly(g,P);g.clip();
  if(withSlide&&document.body.classList.contains('diapo')&&pdf){const R=sc.getBoundingClientRect();g.drawImage(sc,R.left,R.top,R.width,R.height)}g.drawImage(cv,0,0,cv.width/r,cv.height/r);return{c,x:x0,y:y0,w,h}}
 const eraseP=P=>{cx.save();tracePoly(cx,P);cx.clip();cx.clearRect(0,0,innerWidth,innerHeight);cx.restore()};
-const toast=m=>{let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 18px;border-radius:12px;z-index:2000;font-size:18px;transition:opacity .4s';document.body.appendChild(t)}t[/<span class=ic-/.test(m)?'innerHTML':'textContent']=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1600)};
+const toast=m=>{let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#263238;color:#fff;padding:10px 18px;border-radius:12px;z-index:2000;font-size:18px;transition:opacity .4s;pointer-events:none';document.body.appendChild(t)}t[/<span class=ic-/.test(m)?'innerHTML':'textContent']=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1600)};
 function float(o,P,cut){poseF();const d=document.createElement('div');d.className='flt';d.style.cssText=`left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`;o.c.style.cssText='width:100%;height:100%;display:block';d.appendChild(o.c);
  d.insertAdjacentHTML('beforeend',`<div class="fbar"><button data-f="cut"><span class=ic-scissors></span> Couper</button><button data-f="copy"><span class=ic-copy></span> Copier</button><button data-f="dup"><span class=ic-copy-plus></span> Dupliquer</button><button data-f="mx" title="Miroir gauche ↔ droite"><span class=ic-flip-horizontal-2></span> Miroir</button><button data-f="my" title="Miroir haut ↕ bas"><span class=ic-flip-vertical-2></span> Miroir</button><button data-f="r90" title="Tourner d'un quart de tour"><span class=ic-rotate-cw></span> 90°</button><button data-f="del"><span class=ic-trash-2></span></button><button data-f="ok"><span class=ic-check></span></button></div><div class="frot" title="Tourner (glisser)"><span class=ic-rotate-cw></span><b></b></div><div class="fsz" title="Agrandir / réduire (glisser)"><span class=ic-move-diagonal-2></span></div>`);document.body.appendChild(d);
  flt={d,o,P,cut};let dr=null;
@@ -2573,7 +2573,7 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  toast('Données personnelles chargées');setTimeout(()=>location.reload(),900)}catch(e){console.warn('Perso.json',e)}})();
 
 /* 13-12 : accès pour code/documents.js (mode Documents) — ouvrir une source de pages à la place du PDF */
-window.__tbi={toast,askYes,store,idb,esc,drag,
+window.__tbi={toast,askYes,store,idb,esc,drag,outils:()=>({TOOLS,MENU}),ouvrirOutil:openTool,
  ouvrirSrc(o,key){pdf=o;cur=key;busy=false;document.body.classList.add('xpdf');warn('');smsg('');pg=Math.max(1,Math.min(o.numPages,(store.get('pos',{})[key])||1));if(document.body.classList.contains('diapo'))show();else setDiapo(true)},
  page(n){if(!pdf)return;pg=Math.max(1,Math.min(pdf.numPages,n));show()},
  etat:()=>({pdf,cur,pg}),redessiner(){if(pdf){busy=false;show()}}};
