@@ -302,7 +302,7 @@ async function afficher(){
  if(!P)construire();P.classList.add('ed-on');document.body.classList.add('ed-docs-on');
  if(!await racine(false)){$('.ed-arbre',P).innerHTML='';$('.ed-fil',P).innerHTML='';
   $('.ed-grille',P).innerHTML=!APP&&!window.showDirectoryPicker?`<div class="ed-vide"><span class=ic-monitor-play></span> Le mode Documents fonctionne dans l'application « Tableau TBI » (ou dans Chrome / Edge).</div>`
-   :`<div class="ed-vide"><p>Choisis une fois le dossier où ranger tes documents.<br><small>Conseil : un dossier « Mes documents » dans ton Drive (Outils TBI › Mes documents).</small></p><button class="ed-gros" data-a="racine"><span class=ic-folder-open></span> Choisir le dossier</button></div>`;
+   :`<div class="ed-vide"><p>Choisis une fois le dossier où ranger tes documents.<br><small>Conseil : un dossier « Mes documents » dans un espace sauvegardé (cloud, clé USB…).</small></p><button class="ed-gros" data-a="racine"><span class=ic-folder-open></span> Choisir le dossier</button></div>`;
   $('.ed-grille [data-a]',P).onclick=()=>action('racine');return}
  corbeillePurge();await rafraichir()}
 function fermer(){if(P){P.classList.remove('ed-on');document.body.classList.remove('ed-docs-on')}}

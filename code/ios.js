@@ -126,3 +126,6 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
   p.innerHTML='<b class="ios-app brun"><span class=ic-library-big></span></b>';d.classList.add('ios-hide');rs.before(p);
   p.addEventListener('click',e=>{e.stopPropagation();d.click()});try{window._lay&&setTimeout(window._lay,60)}catch(e){}};go();
 })();
+
+/* 13-12, 18h35 : une fenêtre en plein cadre laisse la place à la capsule du coin haut-droit (--trw = sa largeur) */
+(()=>{const tr=document.querySelector('.ios-tr');if(!tr)return;const up=()=>document.documentElement.style.setProperty('--trw',(tr.offsetWidth||0)+'px');new ResizeObserver(up).observe(tr);up()})();
