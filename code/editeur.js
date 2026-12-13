@@ -227,16 +227,18 @@ function prop(o,k2,v){if(o[k2]===v)return;const s0=instant();if(v===''||v==null)
 /* ---- barre de mise en forme ---- */
 const sw=(f,c,on)=>`<button data-f="${f}" data-v="${c}" class="ed-sw${on?' ed-act':''}" title="${c||'Aucun'}" style="--c:${c||'transparent'}">${c?'':'<span class=ic-x></span>'}</button>`;
 function majFmt(){if(!E)return;const F=$('.ed-fmt',E),o=un();
- if(!o){F.innerHTML=`<span class="ed-aide">Page ${pi+1} / ${doc?doc.data.pages.length:1} — touche un objet pour le sélectionner, double-touche un texte pour l'écrire, glisse une image ici pour l'insérer.</span>`;return}
+ const cbt=`<label class="ed-cb" title="Afficher la barre de titre (matière) sur cette page"><input type="checkbox" data-f="pgtitre"${doc&&page().objets.some(x=>x.type=='titre')?' checked':''}> Barre de titre</label><span class="ed-sep"></span>`;
+ if(!o){F.innerHTML=cbt+`<span class="ed-aide">Page ${pi+1} / ${doc?doc.data.pages.length:1} — touche un objet pour le sélectionner, double-touche un texte pour l'écrire, glisse une image ici pour l'insérer.</span>`;return}
  const fb=(f,ic,t,on)=>`<button data-f="${f}"${on?' class="ed-act"':''} title="${t}"><span class=ic-${ic}></span></button>`,sep='<span class="ed-sep"></span>';
  if(o.type=='texte'){const t=+o.taille||48;
-  F.innerHTML=`<select data-f="police" title="Police">${POLICES.map(([v,n])=>`<option value="${v}"${(o.police||'')==v?' selected':''}>${n}</option>`).join('')}</select>
+  const PP=[...POLICES,...PERSO.map(n=>['"'+n+'"',n])];if(o.police&&!PP.some(x=>x[0]==o.police))PP.push([o.police,o.police.replace(/"/g,'')+' (absente)']);
+  F.innerHTML=`<select data-f="police" title="Police">${PP.map(([v,n],i)=>(i==POLICES.length?'<optgroup label="Mes polices">':'')+`<option value="${esc(v)}"${(o.police||'')==v?' selected':''} style="font-family:${esc(v||'Hyperlegible')}">${esc(n)}</option>`).join('')}${PERSO.length?'</optgroup>':''}<option value="__perso">${PERSO.length?'Changer le dossier des polices…':'Police personnalisée…'}</option></select>
    <span class="ed-grp">${fb('t-','minus','Plus petit')}<select data-f="taille" title="Taille">${[...new Set([...TAILLES,t])].sort((a,b)=>a-b).map(v=>`<option${v==t?' selected':''}>${v}</option>`).join('')}</select>${fb('t+','plus','Plus grand')}</span>${sep}
    ${fb('bold','bold','Gras')}${fb('italic','italic','Italique')}${fb('underline','underline','Souligné')}${sep}
    ${['left','center','right'].map(a=>fb('al:'+a,'align-'+a,{left:'À gauche',center:'Centré',right:'À droite'}[a],(o.align||'left')==a)).join('')}${fb('insertUnorderedList','list','Liste à puces')}${fb('insertOrderedList','list-ordered','Liste numérotée')}${sep}
    <span class="ed-lbl">Couleur</span>${COUL.map(c=>sw('col',c,(o.couleur||'#1d2433')==c)).join('')}<label class="ed-sw ed-plusc" title="Autre couleur"><span class=ic-palette></span><input type="color" data-f="colx" value="${o.couleur||'#1d2433'}"></label>${sep}
    <span class="ed-lbl">Fond</span>${FONDT.map(c=>sw('fdt',c,(o.fondCouleur||'')==c)).join('')}`}
- else if(o.type=='titre'){F.innerHTML=`<span class="ed-lbl">Matière</span><select data-f="mat"><option value="">(aucune)</option>${Object.entries(D.MATIERES).map(([k2,[n]])=>`<option value="${k2}"${o.matiere==k2?' selected':''}>${n}</option>`).join('')}</select>
+ else if(o.type=='titre'){F.innerHTML=cbt+`<span class="ed-lbl">Matière</span><select data-f="mat"><option value="">(aucune)</option>${Object.entries(D.MATIERES).map(([k2,[n]])=>`<option value="${k2}"${o.matiere==k2?' selected':''}>${n}</option>`).join('')}</select>
    <span class="ed-lbl">Titre</span><input data-f="ttx" class="ed-ttx" value="${esc(o.texte||'')}" placeholder="Texte du titre" maxlength="120">`}
  else if(o.type=='image'){const r=o.rognage||[0,0,1,1],rg=r.some((v,i)=>v!=(i<2?0:1));
   F.innerHTML=`${fb('rogner','crop','Rogner (ou double-touche l\'image)',rogne)}<span class="ed-lbl">${rogne?'Tire les poignées pour rogner, puis touche ailleurs.':'Rogner'}</span>${rg?`<button data-f="rraz" class="ed-txt" title="Rétablir l'image entière">Image entière</button>`:''}${sep}<span class="ed-lbl">${o.l} × ${o.h}</span>`}
@@ -251,8 +253,10 @@ function fmtEvts(){const F=$('.ed-fmt',E);
   if(f=='fdt'){prop(o,'fondCouleur',v);return}
   if(f=='rogner'){rogne=!rogne;majSel();majFmt();return}
   if(f=='rraz'){const s0=instant(),r=o.rognage||[0,0,1,1],Fw=o.l/r[2],Fh=o.h/r[3];o.x=Math.round(o.x-r[0]*Fw);o.y=Math.round(o.y-r[1]*Fh);o.l=Math.round(Fw);o.h=Math.round(Fh);o.rognage=[0,0,1,1];avant(s0);apres();rogne=false;refaire(o).then(()=>{majSel();majFmt()})}});
- F.addEventListener('change',e=>{const t=e.target,o=un();if(!o)return;const f=t.dataset.f;
-  if(f=='police')prop(o,'police',t.value);if(f=='taille')prop(o,'taille',+t.value);if(f=='mat')prop(o,'matiere',t.value);
+ F.addEventListener('change',e=>{const t=e.target,o=un(),f=t.dataset.f;
+  if(f=='pgtitre'){const tt=page().objets.filter(x=>x.type=='titre');if(t.checked&&!tt.length)nouveauTitre();else if(!t.checked&&tt.length){finEdition();avant();page().objets=page().objets.filter(x=>x.type!='titre');tt.forEach(x=>{const e2=ELS.get(x.id);e2&&e2.remove();ELS.delete(x.id)});apres();choisir(sel.filter(id=>obj(id)))}return}
+  if(!o)return;
+  if(f=='police'){if(t.value=='__perso'){t.value=o.police||'';choisirPolices().then(majFmt);return}prop(o,'police',t.value)}if(f=='taille')prop(o,'taille',+t.value);if(f=='mat')prop(o,'matiere',t.value);
   if(f=='colx'){if(edId==o.id&&rng&&!rng.collapsed)cmd(o,'foreColor',t.value);else prop(o,'couleur',t.value)}
   if(f=='ttx')prop(o,'texte',t.value.trim())});
  F.addEventListener('input',e=>{const t=e.target,o=un();if(t.dataset.f=='ttx'&&o){const e2=ELS.get(o.id),m=D.MATIERES[o.matiere];if(e2)e2.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>`+(t.value?' : ':''):'')+esc(t.value)}});
@@ -350,6 +354,23 @@ document.addEventListener('paste',async e=>{if(!ouvert())return;const t=e.target
  if(t.matches&&t.matches('input,textarea,select'))return;
  e.preventDefault();if(fs.length){let p={x:W/2,y:H/2};for(const f of fs){await insererImage(f,p);p={x:p.x+40,y:p.y+40}}return}
  if(CLIP)return coller();const tx=cd.getData('text/plain');if(tx.trim())nouveauTexte(esc(tx.trim()).replace(/\r?\n/g,'<br>'))},true);
+
+/* ================= polices personnelles (dossier choisi une fois, mémorisé) ================= */
+let PERSO=[];const FX=window.__tbiApp&&window.__tbiApp.fs,APP=window.__tbiApp;
+async function dossierPolices(ask){
+ if(APP){let h=await APP.dossier('polices');if(!h&&ask)h=await APP.choisir('polices',true);return h}
+ if(!window.showDirectoryPicker)return null;let h=await idb('readonly',s=>s.get('policesDir'));
+ if(h){let p='prompt';try{p=await h.queryPermission({mode:'read'});if(p!='granted'&&ask)p=await h.requestPermission({mode:'read'})}catch(e){}if(p=='granted')return h;if(!ask)return null}
+ if(!ask)return null;try{h=await showDirectoryPicker({id:'polices',mode:'read'})}catch(e){return null}await idb('readwrite',s=>s.put(h,'policesDir'));return h}
+async function chargerPolices(ask){const d=await dossierPolices(ask);if(!d)return 0;const L=[];
+ const f=async(h,prof)=>{for await(const[n,x]of h.entries()){if(L.length>=300)return;if(x.kind=='directory'){if(prof<2)await f(x,prof+1)}else if(/\.(ttf|otf|woff2?)$/i.test(n))L.push([n,x])}};
+ try{await f(d,0)}catch(e){}const noms=new Set();
+ for(const[n,h]of L){const fam=n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/["\\]/g,'').trim();if(!fam||noms.has(fam))continue;
+  try{const u=FX&&APP.chemin(h)?FX.url(h):URL.createObjectURL(await h.getFile());const ff=new FontFace(fam,`url("${u}")`);document.fonts.add(ff);noms.add(fam)}catch(e){}}
+ PERSO=[...noms].sort((a,b)=>a.localeCompare(b,'fr'));if(T.redessiner&&document.body.classList.contains('ed-docpres'))T.redessiner();return PERSO.length}
+async function choisirPolices(){let h=null;if(APP)h=await APP.choisir('polices',true);else if(window.showDirectoryPicker){try{h=await showDirectoryPicker({id:'polices',mode:'read'});await idb('readwrite',s=>s.put(h,'policesDir'))}catch(e){}}
+ if(!h)return;const n=await chargerPolices(false);toast(n?`<span class=ic-type></span> ${n} police${n>1?'s':''} ajoutée${n>1?'s':''}`:'Aucune police (.ttf, .otf, .woff) dans ce dossier')}
+chargerPolices(false).catch(()=>{});
 
 /* ================= accès ================= */
 window._edit={ouvrir,fermer,sauver,etat:()=>doc&&{parts:doc.parts,page:pi+1,sel:[...sel],dirty}};
