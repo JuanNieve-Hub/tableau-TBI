@@ -1280,9 +1280,9 @@ html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button.zpc{width:calc(var(--bh) * 1
 .mmn.libre{box-sizing:border-box;max-width:none;padding:6px 10px;overflow:hidden;border-radius:18px}
 .mmn.libre.r{background:#fff;color:#1d2433;border-width:5px;border-color:#1d2433}
 .mmtx{position:relative;pointer-events:none}
-.mmz .mmn svg.mmk{position:absolute;left:50%;top:0;width:1px;height:1px;overflow:visible;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.mms.pen .mmn{cursor:crosshair}
+.mmz .mmn svg.mmk{position:absolute;left:50%;top:0;width:1px;height:1px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mmn{min-width:96px;min-height:48px}
+.mmn.r{min-width:150px;min-height:70px}
 .mmr{position:absolute;right:0;bottom:0;width:34px;height:34px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--c) 50%)}
 .mmr.g{right:auto;left:0;cursor:nesw-resize;background:linear-gradient(225deg,transparent 50%,var(--c) 50%)}
 #wins .win .wb .mmt button.on{background:#1d2433;color:#fff}
-#wins .win .wb .mmc button.on{outline:3px solid #0a84ff;outline-offset:1px}

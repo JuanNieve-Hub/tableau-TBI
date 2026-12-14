@@ -1,5 +1,5 @@
 {
-"v": "14/12/2026 13h32",
+"v": "14/12/2026 13h38",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -313,8 +313,8 @@
 "code/ios.css": "eb8f5c7723d6f7f738dd740a08b166aff3701874f69d9cff0dad380405ecb36f",
 "code/ios.js": "0aff0406ec69a3b36bdb70c523b0eb6b397eac05ad054fede0b0b6d38f4827d6",
 "code/polices.css": "6302d4deb61997e4556e1b6e5d0471c4ab87f075340232754d24a73ce561feb6",
-"code/tbi.css": "1937440184f42fb9f4d02a4fb7df70cc707a190e2e6366a062095daec8e35568",
-"code/tbi.js": "3427cee1ba55ac86ff1ca47b31970125bf39e5b4b60169497f86d0bfc2f8ee20",
+"code/tbi.css": "2b53a20b3d66941f0b128869107004634166dd0c6eca290c993c2ad7301ea809",
+"code/tbi.js": "a68d6bade8725f7f07ea37a8b5fc22d96ad79999ab508b93b8ec3dd677f87eea",
 "code/volet.js": "2bb23f51b617fb11962a9d4b107d02b572daac7f0f252750df90ad4ea8e1801f",
 "demo/Découvrir le Tableau TBI.zip": "860624ef2cd4441e41cd485bd7f11aa8f73f3110b57de467f9322966d85d3b81",
 "index.html": "ac02044ae2c04a769a8985f41806fb6787bb7bdc7a8afc9a40fa268ef5d4b69c",
