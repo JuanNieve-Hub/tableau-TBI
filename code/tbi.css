@@ -1253,3 +1253,21 @@ html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button.zpc{width:calc(var(--bh) * 1
 #wins .rhx-bi .rhx-bt small{font-size:.8em;color:#7a818c;text-transform:uppercase;letter-spacing:.05em}
 #wins .rhx-bi .rhx-bt.off b{color:#9aa0a8}
 #wins .rhx-bi .rhx-bt.al{background:#fdecea!important}#wins .rhx-bi .rhx-bt.al b{color:#e0453a}
+
+/* Carte mentale (14-12) */
+.wb.mmw{display:flex!important;flex-direction:column;gap:6px;overflow:hidden!important}
+.mmt{flex:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:15px}
+.mmt button:disabled,.mmc.off{opacity:.35}
+.mmc{display:inline-flex;gap:4px}
+#wins .win .wb .mmc button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.mmt select{max-width:220px}
+.mms{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;background:#fff;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.mmz{position:absolute;left:0;top:0;transform-origin:0 0}
+.mmz svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;fill:none;stroke-linecap:round}
+.mmn{position:absolute;width:max-content;max-width:230px;padding:6px 14px;border:3px solid var(--c);border-radius:14px;background:#fff;color:#1d2433;font-size:19px;font-weight:600;line-height:1.25;text-align:center;overflow-wrap:break-word;cursor:pointer;user-select:none}
+.mmn.a{font-size:22px}
+.mmn.r{font-size:28px;font-weight:800;max-width:300px;padding:12px 24px;border-radius:999px;background:#1d2433;color:#fff}
+.mmn.vide{opacity:.6}
+.mmn.sel{box-shadow:0 0 0 5px color-mix(in srgb,#0a84ff 45%,transparent)}
+#wins .win .wb .mmp{position:absolute;width:34px;height:34px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#1d2433;color:#fff;font-size:20px}
+.mmz .mmi{position:absolute;transform:translate(-50%,-50%);width:260px;z-index:2;padding:8px 14px;border:3px solid var(--c);border-radius:14px;font:600 20px inherit;font-family:inherit;text-align:center;background:#fff;color:#1d2433}

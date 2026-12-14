@@ -177,6 +177,85 @@ T('score',{t:'Score',i:'<span class=ic-trophy></span>',c:'cl',w:640,h:340,init(b
  b.addEventListener('click',e=>{const d=e.target.dataset;if(d.v){S[d.i]+= +d.v;r()}if(e.target.classList.contains('z')){S=S.map(()=>0);r()}if(e.target.classList.contains('add')&&E.length<6){E.push('Équipe '+(E.length+1));S.push(0);store.set('equipes',E);r()}if(e.target.classList.contains('del')&&E.length>2){E.pop();S.pop();store.set('equipes',E);r()}});
  b.addEventListener('input',e=>{if(e.target.dataset.e){E[e.target.dataset.e]=e.target.textContent;store.set('equipes',E)}});r()}});
 
+/* ----- Carte mentale (14-12) : arbre rangé automatiquement, branches à droite et à gauche, cartes mémorisées (tbi_mental) ----- */
+T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h:660,init(b,w){
+ const CO=['#1565c0','#c62828','#2e7d32','#ef6c00','#8e24aa','#00838f','#6d4c41','#455a64'];
+ let D=store.get('mental',null),M,sel=null,H=[],V={s:1,x:0,y:0};
+ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const neuve=()=>{const id=uid();D.maps[id]={root:{id:uid(),x:'',k:[]}};D.cur=id};
+ if(!D||!D.maps||!D.maps[D.cur]){D={maps:{}};neuve()}
+ const save=()=>store.set('mental',D);
+ const snap=()=>{H.push(JSON.stringify(M));if(H.length>60)H.shift()};
+ const find=(id,n=M.root,p=null)=>{if(n.id==id)return{n,p};for(const c of n.k){const r=find(id,c,n);if(r)return r}return null};
+ b.classList.add('mmw');$$('[data-a=m],[data-a=p]',w).forEach(x=>x.remove());
+ const bt=(a,i,l)=>`<button type="button" data-a="${a}"><span class=ic-${i}></span> ${l}</button>`;
+ b.innerHTML=`<div class="row mmt">${bt('kid','plus','Branche')}${bt('sib','plus','Même niveau')}${bt('del','trash-2','Supprimer')}${bt('undo','undo-2','Annuler')}<span class="mmc">${CO.map(c=>`<button type="button" data-c="${c}" style="background:${c}" title="Couleur de la branche"></button>`).join('')}</span>${bt('tidy','rotate-ccw','Ranger')}<select class="mml" title="Mes cartes"></select>${bt('new','plus','Nouvelle carte')}${bt('drop','trash-2','Effacer')}</div><div class="mms"><div class="mmz"><svg></svg></div></div>`;
+ const st=$('.mms',b),zz=$('.mmz',b),svg=$('svg',zz),ml=$('.mml',b);
+ const titre=m=>m.root.x.trim()||'Carte sans titre';
+ const liste=()=>ml.innerHTML=Object.entries(D.maps).map(([id,m])=>`<option value="${id}"${id==D.cur?' selected':''}>${esc(titre(m))}</option>`).join('');
+ /* disposition : chaque sous-arbre occupe sa propre bande verticale, aucune boîte ne se chevauche */
+ function lay(){const els={};
+  const walk=(n,col,d)=>{let e=document.createElement('div');e.className='mmn'+(d==0?' r':d==1?' a':'')+(n.id==sel?' sel':'');e.dataset.id=n.id;e.style.setProperty('--c',col);
+   e.textContent=n.x||(d?'…':'Sujet');if(!n.x)e.classList.add('vide');zz.appendChild(e);els[n.id]={e,col,d,n};n.k.forEach(c=>walk(c,d?col:c.c,d+1))};
+  $$('.mmn,.mmp',zz).forEach(e=>e.remove());walk(M.root,'#1d2433',0);
+  for(const o of Object.values(els)){o.w=o.e.offsetWidth;o.h=o.e.offsetHeight}
+  const GX=56,GY=14,ht=n=>{const o=els[n.id];o.bh=Math.max(o.h,n.k.reduce((s,c,i)=>s+ht(c)+(i?GY:0),0));return o.bh};
+  ht(M.root);const R=els[M.root.id];R.x=-R.w/2;R.y=-R.h/2;R.dir=1;
+  const put=(L,p,dir)=>{let y=p.y+p.h/2-L.reduce((s,c,i)=>s+els[c.id].bh+(i?GY:0),0)/2;
+   for(const c of L){const o=els[c.id];o.dir=dir;o.x=dir>0?p.x+p.w+GX:p.x-GX-o.w;o.y=y+(o.bh-o.h)/2;y+=o.bh+GY;put(c.k,o,dir)}};
+  put(M.root.k.filter(c=>c.s>0),R,1);put(M.root.k.filter(c=>c.s<0),R,-1);
+  /* décalages faits à la main (glisser) : hérités par les sous-branches */
+  const move=(n,dx,dy)=>{const o=els[n.id];dx+=n.dx||0;dy+=n.dy||0;o.x+=dx;o.y+=dy;n.k.forEach(c=>move(c,dx,dy))};move(M.root,0,0);
+  let P='';const link=n=>{const p=els[n.id];for(const c of n.k){const o=els[c.id],dir=o.x+o.w/2>=p.x+p.w/2?1:-1,
+    x1=p.d?(dir>0?p.x+p.w:p.x):p.x+p.w/2,y1=p.y+p.h/2,x2=dir>0?o.x:o.x+o.w,y2=o.y+o.h/2,mx=(x1+x2)/2;
+    P+=`<path d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" stroke="${o.col}" stroke-width="${Math.max(2.5,7-o.d*1.5)}"/>`;link(c)}};link(M.root);svg.innerHTML=P;
+  for(const o of Object.values(els)){o.e.style.left=o.x+'px';o.e.style.top=o.y+'px'}
+  const s=els[sel];if(s){const p=document.createElement('button');p.type='button';p.className='mmp';p.title='Ajouter une branche';p.innerHTML='<span class=ic-plus></span>';
+   p.style.left=(s.dir<0?s.x-42:s.x+s.w+8)+'px';p.style.top=(s.y+s.h/2-17)+'px';zz.appendChild(p)}
+  return els}
+ let E={};
+ function fit(){const L=Object.values(E);if(!L.length||!st.clientWidth)return;
+  const x0=Math.min(...L.map(o=>o.x))-55,x1=Math.max(...L.map(o=>o.x+o.w))+55,y0=Math.min(...L.map(o=>o.y))-20,y1=Math.max(...L.map(o=>o.y+o.h))+20;
+  const s=Math.min(1.5,st.clientWidth/(x1-x0),st.clientHeight/(y1-y0));V={s,x:st.clientWidth/2-s*(x0+x1)/2,y:st.clientHeight/2-s*(y0+y1)/2};
+  zz.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`}
+ function draw(keep){M=D.maps[D.cur];E=lay();if(!keep)fit();
+  const o=sel&&find(sel);$('[data-a=sib]',b).disabled=!o||!o.p;$('[data-a=del]',b).disabled=!o||!o.p;$('.mmc',b).classList.toggle('off',!o||!o.p)}
+ function edit(id){const o=E[id];if(!o)return;const n=o.n,i=document.createElement('input');i.className='mmi';i.value=n.x;i.maxLength=80;
+  i.style.cssText=`left:${o.x+o.w/2}px;top:${o.y+o.h/2}px;--c:${o.col}`;zz.appendChild(i);let done=false,avant=JSON.stringify(M);
+  const fin=()=>{if(done||!i.isConnected)return;done=true;const v=i.value.trim();if(v!=n.x){if(n.x||n===M.root)H.push(avant);n.x=v;save();liste()}i.remove();draw()};
+  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')fin();if(e.key=='Escape'){i.value=n.x;fin()}
+   if(e.key=='Tab'){e.preventDefault();sel=id;fin();add(id)}});
+  i.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==i&&!document.activeElement?.closest?.('#vkb'))fin()},150));i._fin=fin;
+  i.focus();i.select()}
+ const clos=()=>{const i=$('.mmi',zz);i&&i._fin()};
+ function add(pid){const o=find(pid);if(!o)return;snap();const n={id:uid(),x:'',k:[]};
+  if(!o.p){const d=M.root.k.filter(c=>c.s>0).length,g=M.root.k.length-d;n.s=d<=g?1:-1;n.c=CO[M.root.k.length%CO.length]}
+  o.n.k.push(n);sel=n.id;save();draw();edit(n.id)}
+ $('.mmt',b).addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ $('.mmt',b).addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;clos();const a=t.dataset.a,o=sel&&find(sel);
+  if(t.dataset.c){if(!o||!o.p)return;snap();let n=o.n;while(find(n.id).p!==M.root)n=find(n.id).p;n.c=t.dataset.c;save();draw(true)}
+  if(a=='kid')add(sel&&o?sel:M.root.id);
+  if(a=='sib'&&o&&o.p)add(o.p.id);
+  if(a=='del'&&o&&o.p){snap();o.p.k.splice(o.p.k.indexOf(o.n),1);sel=o.p.id;save();draw()}
+  if(a=='undo'&&H.length){D.maps[D.cur]=JSON.parse(H.pop());sel=null;save();liste();draw()}
+  if(a=='tidy'){snap();const r=n=>{delete n.dx;delete n.dy;n.k.forEach(r)};r(M.root);save();draw()}
+  if(a=='new'){neuve();sel=null;H=[];save();liste();draw();sel=D.maps[D.cur].root.id;draw();edit(sel)}
+  if(a=='drop')askYes(t,'Effacer « '+esc(titre(M))+' » ?',()=>{delete D.maps[D.cur];const k=Object.keys(D.maps);k.length?D.cur=k[k.length-1]:neuve();sel=null;H=[];save();liste();draw()})});
+ ml.addEventListener('change',()=>{D.cur=ml.value;sel=null;H=[];save();draw()});
+ /* toucher : choisir ; toucher de nouveau : écrire ; glisser : déplacer la branche (ou la vue) */
+ st.addEventListener('pointerdown',e=>{if(e.target.closest('.mmi'))return;e.preventDefault();clos();
+  if(e.target.closest('.mmp')){setTimeout(()=>add(sel),0);return}
+  const el=e.target.closest('.mmn'),id=el&&el.dataset.id,x=e.clientX,y=e.clientY,v={...V},n=id&&find(id).n,d0=n&&{x:n.dx||0,y:n.dy||0},avant=JSON.stringify(M);
+  const k=st.getBoundingClientRect().width/st.offsetWidth||1;let mv=false;st.setPointerCapture(e.pointerId);
+  const move=ev=>{const dx=(ev.clientX-x)/k,dy=(ev.clientY-y)/k;if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;
+   if(n&&id!=M.root.id){n.dx=d0.x+dx/V.s;n.dy=d0.y+dy/V.s;draw(true)}else{V.x=v.x+dx;V.y=v.y+dy;zz.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`}};
+  const up=()=>{st.removeEventListener('pointermove',move);st.removeEventListener('pointerup',up);st.removeEventListener('pointercancel',up);
+   if(mv){if(n&&id!=M.root.id){H.push(avant);save()}return}
+   if(!id){sel=null;draw(true)}else if(sel==id)setTimeout(()=>edit(id),0);else{sel=id;draw(true)}};
+  st.addEventListener('pointermove',move);st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)});
+ const ro=new ResizeObserver(()=>{if(!$('.mmi',zz))fit()});ro.observe(st);w._clean=()=>{clos();ro.disconnect()};
+ liste();M=D.maps[D.cur];sel=M.root.id;draw()}});
+
 T('texte',{t:'Texte',i:'<span class=ic-type></span>',c:'cl',w:980,h:540,init(b){
  b.style.cssText='display:flex;flex-direction:column';
  const CO=['#1d2433','#1565c0','#c62828','#2e7d32','#ef6c00','#8e24aa','#6d4c41'],SZ=[['Très petit',.6],['Petit',.8],['Normal',1],['Grand',1.4],['Très grand',2],['Énorme',2.8],['Géant',4]];
@@ -1203,13 +1282,13 @@ T('nav',{t:'Navigateur',i:'<span class=ic-compass></span>',c:'cl',w:1300,h:780,i
  zm();wv.src=HOME;u.value=HOME}});
 
 ['numeration','glisse','fractions','fdec','droite'].forEach(k=>TOOLS[k]&&(TOOLS[k].fit=1));
-const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','dico'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles','roue']};
+const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','dico'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles','roue']};
 const menu=$('#menu');let curM=null;
 function showMenu(m){if(curM==m){menu.classList.remove('open');curM=null;return}if(cv.classList.contains('on'))toggleDraw(false);curM=m;
  if(m=='fond'){const FK=Math.min(store.get('subfond',0),2),FL=[[['blanc','<span class=fsw-b></span> Blanc'],['seyes','<span class=ic-notebook></span> Seyes'],['quad','<span class=ic-grid-3x3></span> Quadrillage'],['points','<span class=ic-grip></span> Pointillés'],['vert','<span class=fsw-v></span> Tableau vert'],['noir','<span class=fsw-n></span> Noir']],FD2L.c,FD2L.p][FK];menu.innerHTML=`<div class="tabs">${['<span class=ic-notebook></span> Fonds','<span class=ic-brush></span> Coloriages','<span class=ic-image></span> Paysages'].map((t,i)=>`<button data-sub="${i}" data-sm="fond" class="${i==FK?'on':''}">${t}</button>`).join('')}</div>`+FL.map(([k,l])=>`<button data-bg="${k}">${l}</button>`).join('')+(FK==0&&window._infMB?window._infMB():'')+(FK==0?`<div class="lab">Taille des carreaux <input type="range" id="usz" min="8" max="30" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14}"></div>`:'');
   if($('#usz'))$('#usz').oninput=e=>{document.documentElement.style.setProperty('--u',e.target.value+'px');store.set('u',e.target.value)}}
  else if(m=='ln')menu.innerHTML='<div class="lab">Raccourcis (s\'ouvrent dans le tableau)</div>'+liens().map((l,i)=>`<button data-ln="${i}"><b>${icoH(l.i)}</b>${esc(l.t)}</button>`).join('')+'<button data-tool="liens"><b><span class=ic-plus></span></b>Ajouter / gérer</button>';
- else if(m=='ma'||m=='cl'){const SUB=m=='ma'?[['<span class=ic-calculator></span> Nombres et calcul',['ops','cm','numeration','glisse','fractions','fdec','droite','ndj']],['<span class=ic-ruler></span> Grandeurs et mesures',['conversion']],['<span class=ic-triangle-right></span> Géométrie',['polygones','angles','solides']]]:[['<span class=ic-wrench></span> Vie de classe',['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','webcam']],['<span class=ic-earth></span> Monde, arts et saisons',['cartes','avent','musee','nav']]],k=Math.min(store.get('sub'+m,0),SUB.length-1);
+ else if(m=='ma'||m=='cl'){const SUB=m=='ma'?[['<span class=ic-calculator></span> Nombres et calcul',['ops','cm','numeration','glisse','fractions','fdec','droite','ndj']],['<span class=ic-ruler></span> Grandeurs et mesures',['conversion']],['<span class=ic-triangle-right></span> Géométrie',['polygones','angles','solides']]]:[['<span class=ic-wrench></span> Vie de classe',['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam']],['<span class=ic-earth></span> Monde, arts et saisons',['cartes','avent','musee','nav']]],k=Math.min(store.get('sub'+m,0),SUB.length-1);
   menu.innerHTML=`<div class="tabs">${SUB.map((t,i)=>`<button data-sub="${i}" data-sm="${m}" class="${i==k?'on':''}">${t[0]}</button>`).join('')}</div>`+SUB[k][1].map(id=>`<button data-tool="${id}"><b>${TOOLS[id].i}</b>${TOOLS[id].t}</button>`).join('')}
  else menu.innerHTML=MENU[m].map(id=>`<button data-tool="${id}"><b>${TOOLS[id].i}</b>${TOOLS[id].t}</button>`).join('');menu.insertAdjacentHTML('afterbegin','<button class="xcl" title="Fermer"><span class=ic-x></span></button>');menu.classList.add('open')}
 /* 03-12 : jeux (<span class=ic-gamepad-2></span>), mots mêlés HDA, clavier virtuel */
