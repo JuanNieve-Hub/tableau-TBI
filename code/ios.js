@@ -148,3 +148,15 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
  new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(n=>n.classList&&n.classList.contains('win')&&suivre(n)))).observe(wins,{childList:true});
  [...wins.children].forEach(suivre);
 })();
+
+/* 14-12 : thème au choix dans les Réglages (Couleurs / Sobre), mémorisé dans tbi_theme */
+(()=>{const H=document.documentElement,rs=document.querySelector('#rsetp');
+ const get=()=>{try{return JSON.parse(localStorage.getItem('tbi_theme'))||''}catch(e){return''}};
+ const d=document.createDocumentFragment(),l=document.createElement('div'),g=document.createElement('div');
+ l.className='rlab';l.textContent='Thème';g.className='ios-th';
+ g.innerHTML='<button type="button" data-th="">Couleurs</button><button type="button" data-th="sobre">Sobre</button>';d.append(l,g);
+ const up=()=>{const t=get();H.classList.toggle('sobre',t==='sobre');g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.th===t))};
+ g.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;localStorage.setItem('tbi_theme',JSON.stringify(b.dataset.th));up()});
+ if(rs){const ref=[...rs.querySelectorAll(':scope>.rlab')].find(x=>x.textContent.startsWith('Réglages'));rs.insertBefore(d,ref||null)}
+ up();
+})();

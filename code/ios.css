@@ -466,3 +466,36 @@
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv{padding-bottom:8px!important}
 /* 14-12 : rien n'apparaît avant la fin de ios.js (évite le flash des anciennes barres au chargement) */
 #ios:not(.ios-ok) #rail,#ios:not(.ios-ok) #rnav,#ios:not(.ios-ok) #clkb,#ios:not(.ios-ok) .ios-tr{visibility:hidden!important}
+
+/* ===== 14-12 : thème « Sobre » (Réglages > Thème) : icônes sans couleur, fonds opaques, contraste maximal ===== */
+#ios#ios#ios#ios#ios#ios.sobre{--blue:#1c1c1e;--acc:#1c1c1e;--lg:#fff;--lgD:#161618;--blur:none;--fill:rgba(0,0,0,.09);
+ --rim:inset 0 0 0 1.5px #6e6e73;--rimD:inset 0 0 0 1.5px #a1a1a6;--lift:0 3px 12px rgba(0,0,0,.2)}
+#ios#ios#ios#ios#ios#ios.sobre #rail,#ios#ios#ios#ios#ios#ios.sobre #rail.ctD{-webkit-backdrop-filter:none!important}
+#ios#ios#ios#ios#ios#ios.sobre #rail{background:#fff!important}
+#ios#ios#ios#ios#ios#ios.sobre #rail.ctD{background:#161618!important}
+/* icônes monochromes (couleur du texte) */
+#ios#ios#ios#ios#ios#ios.sobre .ios-app,#ios#ios#ios#ios#ios#ios.sobre #rail .grp.rb2 .ios-app{--c:currentColor!important;color:inherit!important}
+#ios#ios#ios#ios#ios#ios.sobre #menu>button>b.ios-app{background:#ececee!important;color:#111114!important}
+#ios#ios#ios#ios#ios#ios.sobre #menu>button>b.ios-app span[class^=ic-]{color:#111114!important}
+#ios#ios#ios#ios#ios#ios.sobre #menu>button>b.ios-sw{background:#fff!important}
+#ios#ios#ios#ios#ios#ios.sobre #rsetp b.ios-ico{background:#48484a!important}
+/* libellés pleins et plus gras, icônes hors sélection jamais estompées */
+#ios#ios#ios#ios#ios#ios.sobre #rail button.ios-t::after,#ios#ios#ios#ios#ios#ios.sobre #rail .grp.rb2 button.ios-a::after,#ios#ios#ios#ios#ios#ios.sobre #rnav .ios-cap button::after,#ios#ios#ios#ios#ios#ios.sobre #rail .grp.rb2 .ios-seg button small{opacity:1!important;font-weight:700!important}
+#ios#ios#ios#ios#ios#ios.sobre .ios-tr{opacity:1}
+/* sélection : noir plein (blanc plein sur barre sombre) */
+#ios#ios#ios#ios#ios#ios.sobre #rail #drawbar button.ios-t.sel,#ios#ios#ios#ios#ios#ios.sobre #rail .grp.rb2 .ios-seg button.on,#ios#ios#ios#ios#ios#ios.sobre #rnav .ios-cap button.on,#ios#ios#ios#ios#ios#ios.sobre #rnav .ios-cap button.sel{box-shadow:none!important}
+#ios#ios#ios#ios#ios#ios.sobre #rail.ctD #drawbar button.ios-t.sel,#ios#ios#ios#ios#ios#ios.sobre #rail .grp.rb2.ctD .ios-seg button.on,#ios#ios#ios#ios#ios#ios.sobre #rnav.ctD .ios-cap button.on,#ios#ios#ios#ios#ios#ios.sobre #rnav.ctD .ios-cap button.sel{background:#fff!important;color:#000!important}
+#ios#ios#ios#ios#ios#ios.sobre #rail .grp.rb2 button.ios-a.sel,#ios#ios#ios#ios#ios#ios.sobre #rail .grp.rb2 button.ios-a.on{background:var(--fill)!important;box-shadow:inset 0 0 0 2px currentColor!important}
+/* boutons des outils, curseurs, interrupteurs */
+#ios#ios#ios#ios#ios#ios.sobre #wins .win:not(.wnav) .wb button:not([style]):not(.pri){background:#ececee;color:#111114}
+#ios#ios#ios#ios#ios#ios.sobre #wins .win:not(.wnav) .wb button.pri{background:#1c1c1e;color:#fff;box-shadow:none}
+#ios#ios#ios#ios#ios#ios.sobre #rsetp input[type=range]::-webkit-slider-runnable-track,#ios#ios#ios#ios#ios#ios.sobre #menu input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#1c1c1e var(--p,50%),#d1d1d6 var(--p,50%))}
+#ios#ios#ios#ios#ios#ios.sobre #rsetp>button[data-o].on::before{background:radial-gradient(ellipse 17px 11.5px at 44px 50%,#fff calc(100% - 1px),transparent 100%),#1c1c1e!important}
+/* choix du thème dans les Réglages (les deux thèmes) */
+#ios#ios#ios#ios#ios#ios #rsetp .ios-th{display:flex;flex:none;gap:4px;padding:4px;border-radius:999px;background:rgba(120,120,128,.16)}
+#ios#ios#ios#ios#ios#ios #rsetp .ios-th button{flex:1;justify-content:center;height:44px!important;min-height:0;border:0;border-radius:999px!important;background:transparent!important;color:inherit;font-weight:600;cursor:pointer}
+#ios#ios#ios#ios#ios#ios #rsetp .ios-th button.on{background:#fff!important;color:#111114!important;box-shadow:0 0 0 1.5px #6e6e73!important}
+#ios#ios#ios#ios#ios#ios.sobre #rail #drawbar button.ios-clr,#ios#ios#ios#ios#ios#ios.sobre #rail #drawbar button.ios-clr span{color:inherit!important}
+#ios#ios#ios#ios#ios#ios #rsetp .ios-th button{display:flex;align-items:center;text-align:center}
+#ios#ios#ios#ios#ios#ios.sobre #wins .win .wh span,#ios#ios#ios#ios#ios#ios.sobre #menu .tabs span{color:#111114!important}
+#ios#ios#ios#ios#ios#ios.sobre #wins .win.wnav .wh span{color:inherit!important}
