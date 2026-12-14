@@ -459,3 +459,8 @@
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a::after,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button small{font-size:var(--lb2)!important;letter-spacing:-.1px!important}
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv button.ios-a,#ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv .ios-seg button{width:calc(var(--bh) * 1.2)!important}
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2:not(.vv){grid-auto-columns:max-content!important}
+/* 14-12 : barre principale — sélection Tableau/Diapo en carré arrondi avec marge autour du texte ; « Réglages » décollé du bord droit */
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button.on{border-radius:calc(var(--bh) * .24)!important;padding:0 calc(var(--bh) * .12)!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg{border-radius:calc(var(--bh) * .28)!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2:not(.vv){padding-right:8px!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv{padding-bottom:8px!important}
