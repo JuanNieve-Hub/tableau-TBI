@@ -87,7 +87,7 @@ T('minuteur',{t:'Minuteur',i:'<span class=ic-hourglass></span>',c:'cl',w:430,h:5
  const set=s=>{stop();total=left=Math.max(0,s);draw()};
  b.addEventListener('click',e=>{const d=e.target.dataset;if(d.s)set(+d.s);if(d.d){const n=Math.max(0,left+ +d.d);if(iv){end+= +d.d*1000;total=Math.max(total,n)}else{total=left=n}draw()}});
  go.onclick=()=>{if(iv){stop();return}if(left<=0)return;end=Date.now()+left*1000;go.innerHTML='<span class=ic-pause></span> Pause';iv=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);draw();if(left<=0){stop();timeUp()}},100)};
- $('.rs',b).onclick=()=>set(total);w._clean=stop;w._mini={txt:()=>disp.textContent,on:()=>!!iv,tog:()=>go.click()};draw();if(arg&&arg.s){w._go=x=>{set(x);go.click()};w._go(arg.s)}}});
+ $('.rs',b).onclick=()=>set(total);w._clean=stop;w._mini={txt:()=>disp.textContent,on:()=>!!iv,tog:()=>go.click()};draw();if(arg&&arg.p)set(+arg.p)/* 14-12 : préréglé sans démarrer (outil ancré) */;if(arg&&arg.s){w._go=x=>{set(x);go.click()};w._go(arg.s)}}});
 
 T('chrono',{t:'Chronomètre',i:'<span class=ic-timer></span>',c:'cl',w:460,h:330,init(b,w){
  b.innerHTML=`<div class="huge disp">00:00,0</div><div class="row center"><button class="pri go"><span class=ic-play></span> Démarrer</button><button class="tour"><span class=ic-flag></span> Temps</button><button class="rs"><span class=ic-rotate-ccw></span></button></div><div class="tours list" style="font-size:.9em"></div>`;
@@ -1831,7 +1831,7 @@ async function loadDir(ask){
  const pdfs=buildList();
  const t=todayStr(),today=pdfs.filter(f=>f.name.toLowerCase().includes(t)).sort((a,c)=>a.name.length-c.name.length)[0],last=pdfs.find(f=>f.path==store.get('lastPdf','')),f=today||last;
  const ppt=files.find(f=>!/\.pdf$/i.test(f.name)&&f.name.toLowerCase().includes(t));
- if(f){$('#sList').value=files.indexOf(f);await openFile(f);if(!today)warn(ppt?`<span class=ic-triangle-alert></span> Le diaporama du jour n'existe qu'en PowerPoint (${esc(ppt.name)}) : exporte-le en PDF.`:'Pas de diaporama pour aujourd\'hui : dernier ouvert affiché.')}
+ if(f){$('#sList').value=files.indexOf(f);await openFile(f);let dj=null;if(!today){try{dj=window._docs&&window._docs.duJour&&await window._docs.duJour(t)}catch(e){}}/* 14-12 : pas d'avertissement si le document du jour existe */if(!today&&!dj)warn(ppt?`<span class=ic-triangle-alert></span> Le diaporama du jour n'existe qu'en PowerPoint (${esc(ppt.name)}) : exporte-le en PDF.`:'Pas de diaporama pour aujourd\'hui : dernier ouvert affiché.')}
  else smsg(ppt?`Le diaporama du jour existe en PowerPoint mais pas en PDF :<br><b>${esc(ppt.name)}</b><br>PowerPoint › Fichier › Exporter › PDF (même nom, même dossier).`:pdfs.length?(['a','h'].includes(store.get('dock','a'))?'Choisis le diaporama dans <span class=ic-settings></span> Réglages.<br><button onclick="document.querySelector(\'#rail .rset\').click()"><span class=ic-settings></span> Choisir un diaporama</button>':'Choisis un diaporama dans la liste des commandes du diaporama.'):'Aucun PDF dans ce dossier. '+BTN_DIR)
  await docJour()}
 async function openFile(f){if(!f)return;warn('');try{const fl=await f.h.getFile(),pp=files.find(x=>x.path.toLowerCase()==f.path.toLowerCase().replace(/\.pdf$/,'.pptx'));
