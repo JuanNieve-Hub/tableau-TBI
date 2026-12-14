@@ -516,3 +516,5 @@
 #ios#ios#ios#ios#ios#ios body.ios-one #rnav .ngrip,#ios#ios#ios#ios#ios#ios body.ios-one #rnav button.bmin,#ios#ios#ios#ios#ios#ios body.ios-one #rail>.rgrip,#ios#ios#ios#ios#ios#ios body.ios-one #rail>button.mini,#ios#ios#ios#ios#ios#ios body.ios-one #rail .rb2>button.bmin{display:none!important}
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2 button[data-m=fr],#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button[data-m=ma],#ios#ios#ios#ios#ios#ios body.diapo #rail .grp.rb2 button[data-m=fond],#ios#ios#ios#ios#ios#ios body.xpdf #rail .grp.rb2 button[data-m=fond],#ios#ios#ios#ios#ios#ios body.ed-docpres #rail .grp.rb2 button[data-m=fond]{display:none!important}
 #ios#ios#ios#ios#ios#ios #rail #drawbar .gpp .fic svg{width:34px!important;height:26px!important}
+#ios#ios#ios#ios#ios#ios #rail #drawbar .gpp button[data-g]{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px;height:62px!important}
+#ios#ios#ios#ios#ios#ios #rail #drawbar .gpp button[data-g] small{display:block!important;position:static!important;font:600 10px/1 var(--sf);white-space:nowrap}

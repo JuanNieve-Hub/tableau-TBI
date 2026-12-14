@@ -27,7 +27,7 @@ if(db){
  // Trait : couleur + épaisseur dans le même menu
  if(T.pal&&T.dg3){T.pal.append(mk('div','ios-h','Épaisseur'),T.dg3);T.pal.prepend(mk('div','ios-h','Couleur'))}
  // Formes : trait droit en tête
- if(T.shp&&T.line){T.line.dataset.lb='Trait droit';T.shp.prepend(T.line)}
+ if(T.shp&&T.line){delete T.line.dataset.lb;T.shp.prepend(T.line)}
  const fixShb=()=>{if(T.line&&T.shb&&T.line.classList.contains('sel')&&!T.shb.classList.contains('sel')){T.shb.classList.add('sel');T.shb.innerHTML='<span class=ic-slash></span>'}};
  if(T.line&&T.shb)new MutationObserver(fixShb).observe(T.line,{attributes:true,attributeFilter:['class']}),new MutationObserver(fixShb).observe(T.shb,{attributes:true,attributeFilter:['class']});
  // Tout effacer : tuile visible à côté de la gomme
