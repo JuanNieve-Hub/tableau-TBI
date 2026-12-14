@@ -499,3 +499,20 @@
 #ios#ios#ios#ios#ios#ios #rsetp .ios-th button{display:flex;align-items:center;text-align:center}
 #ios#ios#ios#ios#ios#ios.sobre #wins .win .wh span,#ios#ios#ios#ios#ios#ios.sobre #menu .tabs span{color:#111114!important}
 #ios#ios#ios#ios#ios#ios.sobre #wins .win.wnav .wh span{color:inherit!important}
+
+/* 14-12 soir : barre unique en bas, Géométrie + formes */
+#ios#ios#ios#ios#ios#ios #rnav [data-p=sRef],#ios#ios#ios#ios#ios#ios #rail [data-m=fr],#ios#ios#ios#ios#ios#ios #rail [data-m=ma],#ios#ios#ios#ios#ios#ios #rail #drawbar .ios-hide,#ios#ios#ios#ios#ios#ios body.xpdf button[data-m=fond],#ios#ios#ios#ios#ios#ios body.ed-docpres button[data-m=fond]{display:none!important}
+#ios#ios#ios#ios#ios#ios #rail #drawbar .gpp.open{display:grid!important;grid-template-columns:repeat(6,48px)!important;grid-auto-rows:auto!important;gap:4px!important;width:max-content!important}
+#ios#ios#ios#ios#ios#ios #rail #drawbar .gpp .ios-h{grid-column:1/-1}
+#ios#ios#ios#ios#ios#ios #rail #drawbar .gpp button{width:48px!important;height:48px!important}
+#ios#ios#ios#ios#ios#ios #rail #drawbar .gpp button small{display:none}
+#ios#ios#ios#ios#ios#ios #ios-one{position:fixed;bottom:4px;z-index:1;pointer-events:none;background:var(--glass);border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.16),0 0 0 .5px rgba(60,60,67,.18)}
+#ios#ios#ios#ios#ios#ios #ios-one.ctD{background:var(--glassD)}
+#ios#ios#ios#ios#ios#ios body.ios-one #rail{background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important;padding:3px 0!important}
+#ios#ios#ios#ios#ios#ios body.ios-one #rail .grp.rb2{background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important;padding:3px 0!important}
+#ios#ios#ios#ios#ios#ios body.ios-one #rnav .ios-cap{background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important;padding:3px 0!important}
+#ios#ios#ios#ios#ios#ios body.ios-one #rnav{gap:0!important}
+#ios#ios#ios#ios#ios#ios body.ios-one #rnav .ios-cap:not(:empty){border-right:1px solid rgba(128,128,128,.35)!important;border-radius:0!important;margin-right:2px}
+#ios#ios#ios#ios#ios#ios body.ios-one #rnav .ngrip,#ios#ios#ios#ios#ios#ios body.ios-one #rnav button.bmin,#ios#ios#ios#ios#ios#ios body.ios-one #rail>.rgrip,#ios#ios#ios#ios#ios#ios body.ios-one #rail>button.mini,#ios#ios#ios#ios#ios#ios body.ios-one #rail .rb2>button.bmin{display:none!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button[data-m=fr],#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button[data-m=ma],#ios#ios#ios#ios#ios#ios body.diapo #rail .grp.rb2 button[data-m=fond],#ios#ios#ios#ios#ios#ios body.xpdf #rail .grp.rb2 button[data-m=fond],#ios#ios#ios#ios#ios#ios body.ed-docpres #rail .grp.rb2 button[data-m=fond]{display:none!important}
+#ios#ios#ios#ios#ios#ios #rail #drawbar .gpp .fic svg{width:34px!important;height:26px!important}

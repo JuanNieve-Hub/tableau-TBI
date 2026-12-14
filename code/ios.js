@@ -160,3 +160,22 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
  if(rs){const ref=[...rs.querySelectorAll(':scope>.rlab')].find(x=>x.textContent.startsWith('Réglages'));rs.insertBefore(d,ref||null)}
  up();
 })();
+
+/* 14-12 soir : surligneur via la couleur du trait, formes dans Géométrie, Actualiser déplacé dans les Réglages */
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+ const db=$('#drawbar'),hl=$('[data-mo=hl]',db),cur=$('.cur',db),pal=$('.pal',db),shb=$('.shb',db),geb=$('.geb',db),gpp=$('.gpp',db),shp=$('.shp:not(.gpp)',db);
+ const H=t=>{const d=document.createElement('div');d.className='ios-h';d.textContent=t;return d};
+ hl.classList.add('ios-hide');const first=$('[data-h]',pal);if(first)first.before(H('Surligneur'));
+ const upHl=()=>{const on=hl.classList.contains('sel');cur.classList.toggle('sel',on);cur.dataset.lb=on?'Surligneur':'Trait'};
+ new MutationObserver(upHl).observe(hl,{attributes:true,attributeFilter:['class']});upHl();
+ shb.classList.add('ios-hide');geb.classList.add('ios-geo');
+ const icG=geb.innerHTML;
+ const upG=()=>{const on=shb.classList.contains('sel');geb.classList.toggle('sel',on);const h=on?shb.innerHTML:icG;if(geb.innerHTML!==h)geb.innerHTML=h};
+ new MutationObserver(upG).observe(shb,{attributes:true,childList:true,attributeFilter:['class']});
+ const ins=[H('Instruments'),...$$(':scope>[data-g]',gpp)];gpp.prepend(H('Formes'));
+ const move=()=>{$$(':scope>[data-mo]',shp).forEach(b=>gpp.insertBefore(b,ins[0].parentNode===gpp?ins[0]:null));if(!ins[0].parentNode)gpp.append(...ins)};
+ move();new MutationObserver(move).observe(shp,{childList:true});
+ gpp.addEventListener('click',e=>{if(e.target.closest('[data-mo]'))gpp.classList.remove('open')});
+ const rs=$('#rsetp'),ref=$('[data-p=sFile]',rs);if(ref){const b=document.createElement('button');b.dataset.p='sRef';b.innerHTML='<b class="ios-ico bleu"><span class=ic-refresh-cw></span></b> Actualiser le diaporama';ref.after(b)}
+ setTimeout(()=>window._lay&&window._lay(),500);
+})();
