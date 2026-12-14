@@ -544,3 +544,5 @@
 /* 14-12 soir (5) : en mode Tableau, Fond toujours visible et Modifier masqué (xpdf / ed-docpres restent posés quand un document est ouvert en Diapo) */
 #ios#ios#ios#ios#ios#ios body:not(.diapo) #rail .grp.rb2 button[data-m=fond]{display:flex!important}
 #ios#ios#ios#ios#ios#ios body:not(.diapo) #rnav .ios-cap button.ed-modp{display:none!important}
+/* 14-12 20h : fond de la barre unique au-dessus des annotations (#ink z 8), juste sous les barres (z 1000) */
+#ios#ios#ios#ios#ios#ios #ios-one,#ios#ios#ios#ios#ios#ios body.diapo #ios-one{z-index:999}
