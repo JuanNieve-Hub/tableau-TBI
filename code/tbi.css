@@ -1286,3 +1286,6 @@ html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button.zpc{width:calc(var(--bh) * 1
 .mmr{position:absolute;right:0;bottom:0;width:34px;height:34px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--c) 50%)}
 .mmr.g{right:auto;left:0;cursor:nesw-resize;background:linear-gradient(225deg,transparent 50%,var(--c) 50%)}
 #wins .win .wb .mmt button.on{background:#1d2433;color:#fff}
+.mmzo{position:absolute;right:10px;top:10px;z-index:3;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);color:#1d2433;font-size:15px;font-weight:600}
+.mmzo span{min-width:54px;text-align:center}
+#wins .win .wb .mmzo button{min-width:40px;height:40px;min-height:0;padding:0 12px;border-radius:999px;font-size:18px}

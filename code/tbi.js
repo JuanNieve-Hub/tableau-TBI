@@ -191,7 +191,7 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
  const find=(id,n=M.root,p=null)=>{if(n.id==id)return{n,p};for(const c of n.k){const r=find(id,c,n);if(r)return r}return null};
  b.classList.add('mmw');$$('[data-a=m],[data-a=p]',w).forEach(x=>x.remove());
  const bt=(a,i,l)=>`<button type="button" data-a="${a}"><span class=ic-${i}></span> ${l}</button>`;
- b.innerHTML=`<div class="mmh"><div class="row mmt">${bt('kid','plus','Branche')}${bt('sib','plus','Même niveau')}${bt('del','trash-2','Supprimer')}${bt('undo','undo-2','Annuler')}<span class="mmc">${CO.map(c=>`<button type="button" data-c="${c}" style="background:${c}" title="Couleur de la branche"></button>`).join('')}</span>${bt('tidy','rotate-ccw','Ranger')}<select class="mml" title="Mes cartes"></select>${bt('new','plus','Nouvelle carte')}${bt('drop','trash-2','Effacer')}${bt('libre','pencil','Annotation libre')}${bt('wipe','eraser','Effacer les traits')}</div></div><div class="mms"><div class="mmz"><svg></svg></div></div>`;
+ b.innerHTML=`<div class="mmh"><div class="row mmt">${bt('kid','plus','Branche')}${bt('sib','plus','Même niveau')}${bt('del','trash-2','Supprimer')}${bt('undo','undo-2','Annuler')}<span class="mmc">${CO.map(c=>`<button type="button" data-c="${c}" style="background:${c}" title="Couleur de la branche"></button>`).join('')}</span>${bt('tidy','rotate-ccw','Ranger')}<select class="mml" title="Mes cartes"></select>${bt('new','plus','Nouvelle carte')}${bt('drop','trash-2','Effacer')}${bt('libre','pencil','Annotation libre')}${bt('save','download','Sauvegarder')}${bt('wipe','eraser','Effacer les traits')}</div></div><div class="mms"><div class="mmz"><svg></svg></div><div class="mmzo"><button type="button" data-zo="-" title="Dézoomer">−</button><span></span><button type="button" data-zo="+" title="Zoomer">+</button><button type="button" data-zo="0">Tout voir</button></div></div>`;
  const st=$('.mms',b),zz=$('.mmz',b),svg=$('svg',zz),ml=$('.mml',b);
  const titre=m=>m.root.x.trim()||'Carte sans titre';
  const liste=()=>ml.innerHTML=Object.entries(D.maps).map(([id,m])=>`<option value="${id}"${id==D.cur?' selected':''}>${esc(titre(m))}</option>`).join('');
@@ -222,11 +222,16 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   if(s&&!(M.libre&&encre())){const p=document.createElement('button');p.type='button';p.className='mmp';p.title='Ajouter une branche';p.innerHTML='<span class=ic-plus></span>';
    p.style.left=(s.dir<0?s.x-42:s.x+s.w+8)+'px';p.style.top=(s.y+s.h/2-17)+'px';zz.appendChild(p)}
   return els}
- let E={};
- function fit(){const L=Object.values(E);if(!L.length||!st.clientWidth)return;
+ let E={},manuel=false;
+ const pose=()=>{zz.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`;$('.mmzo span',b).textContent=Math.round(V.s*100)+' %'};
+ function zoom(f,cx=st.clientWidth/2,cy=st.clientHeight/2){const n=Math.max(.1,Math.min(4,V.s*f)),r=n/V.s;V={s:n,x:cx-(cx-V.x)*r,y:cy-(cy-V.y)*r};manuel=true;clos();pose()}
+ function fit(){const L=Object.values(E);if(!L.length||!st.clientWidth)return;if(manuel){pose();return}
   const x0=Math.min(...L.map(o=>o.x))-55,x1=Math.max(...L.map(o=>o.x+o.w))+55,y0=Math.min(...L.map(o=>o.y))-20,y1=Math.max(...L.map(o=>o.y+o.h))+20;
   const s=Math.min(1.5,st.clientWidth/(x1-x0),st.clientHeight/(y1-y0));V={s,x:st.clientWidth/2-s*(x0+x1)/2,y:st.clientHeight/2-s*(y0+y1)/2};
-  zz.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`}
+  pose()}
+ /* carte zoomée : la case ajoutée est ramenée à l'écran */
+ function montre(id){const o=E[id];if(!o||!manuel)return;const m=60,dx=(a,z,L)=>a<m?m-a:z>L-m?L-m-z:0;
+  V.x+=dx(V.x+o.x*V.s,V.x+(o.x+o.w)*V.s,st.clientWidth);V.y+=dx(V.y+o.y*V.s,V.y+(o.y+o.h)*V.s,st.clientHeight);pose()}
  function draw(keep){M=D.maps[D.cur];E=lay();if(!keep)fit();
   const o=sel&&find(sel);$('[data-a=sib]',b).disabled=!o||!o.p;$('[data-a=del]',b).disabled=!o||!o.p;$('.mmt:not(.mmd) .mmc',b).classList.toggle('off',!o||!o.p);
   $('[data-a=libre]',b).classList.toggle('on',!!M.libre);const w_=$('[data-a=wipe]',b);w_.style.display=M.libre?'':'none';w_.disabled=!o||!o.n.ink?.length}
@@ -240,10 +245,11 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
  const clos=()=>{const i=$('.mmi',zz);i&&i._fin()};
  function add(pid){const o=find(pid);if(!o)return;snap();const n={id:uid(),x:'',k:[]};
   if(!o.p){const d=M.root.k.filter(c=>c.s>0).length,g=M.root.k.length-d;n.s=d<=g?1:-1;n.c=CO[M.root.k.length%CO.length]}
-  o.n.k.push(n);sel=n.id;save();draw();if(!M.libre)edit(n.id)}
+  o.n.k.push(n);sel=n.id;save();draw();montre(n.id);if(!M.libre)edit(n.id)}
  $('.mmh',b).addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
  $('.mmh',b).addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;clos();const a=t.dataset.a,o=sel&&find(sel);
   if(a=='libre'){M.libre=!M.libre;save();draw()}
+  if(a=='save')sauver();
   if(a=='wipe'&&o&&o.n.ink){snap();delete o.n.ink;save();draw(true)}
   if(t.dataset.c){if(!o||!o.p)return;snap();let n=o.n;while(find(n.id).p!==M.root)n=find(n.id).p;n.c=t.dataset.c;save();draw(true)}
   if(a=='kid')add(sel&&o?sel:M.root.id);
@@ -251,11 +257,34 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   if(a=='del'&&o&&o.p){snap();o.p.k.splice(o.p.k.indexOf(o.n),1);sel=o.p.id;save();draw()}
   if(a=='undo'&&H.length){D.maps[D.cur]=JSON.parse(H.pop());sel=null;save();liste();draw()}
   if(a=='tidy'){snap();const r=n=>{delete n.dx;delete n.dy;n.k.forEach(r)};r(M.root);save();draw()}
-  if(a=='new'){const l=M.libre;neuve();D.maps[D.cur].libre=l;sel=null;H=[];save();liste();draw();sel=M.root.id;draw();if(!l)edit(sel)}
-  if(a=='drop')askYes(t,'Effacer « '+esc(titre(M))+' » ?',()=>{delete D.maps[D.cur];const k=Object.keys(D.maps);k.length?D.cur=k[k.length-1]:neuve();sel=null;H=[];save();liste();draw()})});
- ml.addEventListener('change',()=>{D.cur=ml.value;sel=null;H=[];save();draw()});
+  if(a=='new'){const l=M.libre;neuve();D.maps[D.cur].libre=l;manuel=false;sel=null;H=[];save();liste();draw();sel=M.root.id;draw();if(!l)edit(sel)}
+  if(a=='drop')askYes(t,'Effacer « '+esc(titre(M))+' » ?',()=>{delete D.maps[D.cur];manuel=false;const k=Object.keys(D.maps);k.length?D.cur=k[k.length-1]:neuve();sel=null;H=[];save();liste();draw()})});
+ ml.addEventListener('change',()=>{D.cur=ml.value;manuel=false;sel=null;H=[];save();draw()});
+ $('.mmzo',b).addEventListener('click',e=>{const z=e.target.closest('[data-zo]')?.dataset.zo;if(!z)return;if(z=='0'){clos();manuel=false;fit()}else zoom(z=='+'?1.25:.8)});
+ st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect(),k=r.width/st.offsetWidth||1;zoom(e.deltaY<0?1.12:1/1.12,(e.clientX-r.left)/k,(e.clientY-r.top)/k)},{passive:false});
+ /* la carte entière, quel que soit le zoom, ajoutée à la galerie des captures */
+ async function sauver(){clos();const L=Object.values(E),x0=Math.min(...L.map(o=>o.x))-40,x1=Math.max(...L.map(o=>o.x+o.w))+40,y0=Math.min(...L.map(o=>o.y))-40,y1=Math.max(...L.map(o=>o.y+o.h))+40,
+   W=x1-x0,H=y1-y0,k=Math.min(2,4096/W,4096/H),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');
+  g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.translate(-x0,-y0);g.lineCap=g.lineJoin='round';
+  const tr=(d,col,l)=>{g.strokeStyle=col;g.lineWidth=l;g.stroke(new Path2D(d))};
+  $$('path',svg).forEach(q=>tr(q.getAttribute('d'),q.getAttribute('stroke'),+q.getAttribute('stroke-width')));
+  for(const o of L){const q=getComputedStyle(o.e),bw=parseFloat(q.borderTopWidth),ra=Math.max(0,Math.min(parseFloat(q.borderTopLeftRadius)||0,o.h/2,o.w/2)-bw/2);
+   g.beginPath();g.roundRect(o.x+bw/2,o.y+bw/2,o.w-bw,o.h-bw,ra);g.fillStyle=q.backgroundColor;g.fill();g.strokeStyle=q.borderTopColor;g.lineWidth=bw;g.stroke();
+   g.save();g.clip();
+   if(o.n.x){g.font=`${q.fontWeight} ${q.fontSize} ${q.fontFamily}`;g.fillStyle=q.color;g.textAlign='center';g.textBaseline='middle';
+    const lh=parseFloat(q.fontSize)*1.25,max=o.w-2*bw-parseFloat(q.paddingLeft)-parseFloat(q.paddingRight)+2,lignes=[''];
+    for(const m of o.n.x.split(/\s+/)){const i=lignes.length-1,t=lignes[i]?lignes[i]+' '+m:m;if(lignes[i]&&g.measureText(t).width>max)lignes.push(m);else lignes[i]=t}
+    const top=M.libre?o.y+bw+parseFloat(q.paddingTop):o.y+(o.h-lignes.length*lh)/2;lignes.forEach((t,i)=>g.fillText(t,o.x+o.w/2,top+lh*(i+.5),o.w-2*bw))}
+   if(M.libre){g.translate(o.x+o.w/2,o.y+bw);for(const t of o.n.ink||[])tr(`M${t.p.map(z=>z.join(' ')).join('L')}${t.p.length<2?'h.1':''}`,t.c,t.w||3.5)}
+   g.restore()}
+  const vide=document.createElement('canvas');vide.width=vide.height=2;const th=document.createElement('canvas');th.width=360;th.height=Math.max(1,Math.round(360*H/W));th.getContext('2d').drawImage(c,0,0,th.width,th.height);
+  const blob=cn=>new Promise(res=>cn.toBlob(res,'image/png')),id=Date.now(),d=new Date(),nom='Carte mentale - '+titre(M);
+  const meta={id,img:1,date:d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),name:nom,pdf:null,page:1,f:(d.toISOString().slice(0,10)+' '+d.toLocaleTimeString('fr-FR').replace(':','h')+' '+nom).replace(/[\\/:*?"<>|]/g,'-'),thumb:th.toDataURL('image/jpeg',.8)};
+  const full=await blob(c),ink=await blob(vide);await idb('readwrite',s=>s.put({full,ink},'cap:'+id));const l=(await idb('readonly',s=>s.get(CAPI)))||[];l.unshift(meta);await idb('readwrite',s=>s.put(l,CAPI));
+  let drv=false;try{drv=!!(await capSync())}catch(e){}
+  toast('<span class=ic-camera></span> Carte enregistrée dans la galerie'+(drv?' (dossier de données)':''));$$('.win').find(x=>x._gal)?._gal()}
  /* toucher : choisir ; toucher de nouveau : écrire ; glisser : déplacer la branche (ou la vue) */
- st.addEventListener('pointerdown',e=>{if(e.target.closest('.mmi'))return;e.preventDefault();clos();
+ st.addEventListener('pointerdown',e=>{if(e.target.closest('.mmi,.mmzo'))return;e.preventDefault();clos();
   if(e.target.closest('.mmp')){setTimeout(()=>add(sel),0);return}
   const el=e.target.closest('.mmn'),id=el&&el.dataset.id;
   if(el&&e.target.closest('.mmr')){taille(e,el,id);return}
@@ -263,7 +292,7 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   const x=e.clientX,y=e.clientY,v={...V},n=id&&find(id).n,d0=n&&{x:n.dx||0,y:n.dy||0},avant=JSON.stringify(M);
   const k=st.getBoundingClientRect().width/st.offsetWidth||1;let mv=false;st.setPointerCapture(e.pointerId);
   const move=ev=>{const dx=(ev.clientX-x)/k,dy=(ev.clientY-y)/k;if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;
-   if(n&&id!=M.root.id){n.dx=d0.x+dx/V.s;n.dy=d0.y+dy/V.s;draw(true)}else{V.x=v.x+dx;V.y=v.y+dy;zz.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`}};
+   if(n&&id!=M.root.id){n.dx=d0.x+dx/V.s;n.dy=d0.y+dy/V.s;draw(true)}else{V.x=v.x+dx;V.y=v.y+dy;manuel=true;pose()}};
   const up=()=>{st.removeEventListener('pointermove',move);st.removeEventListener('pointerup',up);st.removeEventListener('pointercancel',up);
    if(mv){if(n&&id!=M.root.id){H.push(avant);save()}return}
    if(!id){sel=null;draw(true)}else if(sel==id&&(!M.libre||(y-el.getBoundingClientRect().top)<60*V.s))setTimeout(()=>edit(id),0);else{sel=id;draw(true)}};
@@ -1887,6 +1916,7 @@ T('captures',{t:'Captures',i:'<span class=ic-camera></span>',c:'cl',w:1000,h:620
    if(t.v!=null){openTool('web',{t:m.name,u:URL.createObjectURL(data.full),img:1});return}
    if(m.pdf&&!m.pdf.startsWith('fichier:')){if(!files.length)await loadDir(true);const f=files.find(x=>x.path==m.pdf);if(f){if(!document.body.classList.contains('diapo')){document.body.classList.add('diapo');$('#bDiapo').innerHTML='<i><span class=ic-presentation></span></i><span class="lb"> Tableau</span>';$('#bDiapo').dataset.ab='Tableau'}
      $('#sList').value=files.indexOf(f);await openFile(f);pg=m.page;busy=false;await show();await loadInk(data.ink);w.remove();toast('Diapo et annotations restaurées');return}}
+   if(m.img){openTool('web',{t:m.name,u:URL.createObjectURL(data.full),img:1});return}
    if(!m.pdf){if(document.body.classList.contains('diapo'))setDiapo(false);await loadInk(data.ink);w.remove();toast('Annotations restaurées');return}
    openTool('web',{t:m.name,u:URL.createObjectURL(data.full),img:1})}};
  w._gal=draw;draw()}});
