@@ -523,3 +523,14 @@
 #ios#ios#ios#ios#ios#ios.sobre #ios-one{background:#fff;box-shadow:0 0 0 1.5px #6e6e73,0 3px 12px rgba(0,0,0,.2)}
 #ios#ios#ios#ios#ios#ios.sobre #ios-one.ctD{background:#161618;box-shadow:0 0 0 1.5px #a1a1a6,0 3px 12px rgba(0,0,0,.4)}
 #ios#ios#ios#ios#ios#ios.sobre body.ios-one #rail,#ios#ios#ios#ios#ios#ios.sobre body.ios-one #rail.ctD{background:none!important}
+/* 14-12 soir (2) : outils sans libellé (icône agrandie), Capturer+Galerie en capsule, Actualiser masqué dans la barre */
+#ios#ios#ios#ios#ios#ios #rail #drawbar button.ios-t::after,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button::after{content:attr(data-lb)!important}
+#ios#ios#ios#ios#ios#ios #rail #drawbar button.ios-nolb::after,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button.ios-nolb::after{content:none!important;display:none!important}
+#ios#ios#ios#ios#ios#ios #rail button.ios-t>span[class^=ic-],#ios#ios#ios#ios#ios#ios #rail button.ios-t svg,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button>span[class^=ic-],#ios#ios#ios#ios#ios#ios #rnav .ios-cap button svg{width:calc(var(--bh) * .5)!important;height:calc(var(--bh) * .5)!important}
+#ios#ios#ios#ios#ios#ios #rail button.ios-nolb>span[class^=ic-],#ios#ios#ios#ios#ios#ios #rail button.ios-nolb svg,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button.ios-nolb>span[class^=ic-],#ios#ios#ios#ios#ios#ios #rnav .ios-cap button.ios-nolb svg{width:calc(var(--bh) * .56)!important;height:calc(var(--bh) * .56)!important}
+#ios#ios#ios#ios#ios#ios #rail button.ios-nolb,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button.ios-nolb{width:calc(var(--bh) * .92)!important}
+#ios#ios#ios#ios#ios#ios #rnav .ios-pair{display:flex;align-items:center;gap:2px;padding:2px;margin:0 3px;background:rgba(120,120,128,.14);border-radius:999px}
+#ios#ios#ios#ios#ios#ios #rnav .ios-pair button{height:calc(var(--bh) - 4px)!important}
+#ios#ios#ios#ios#ios#ios #rnav .ios-cap button[data-p=sRef]{display:none!important}
+/* 14-12 soir (3) : « Copier avec la diapo » seulement en mode Diapo */
+#ios#ios#ios#ios#ios#ios body:not(.diapo) .flt .fbar .fcpd{display:none!important}

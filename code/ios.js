@@ -179,3 +179,16 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
  const rs=$('#rsetp'),ref=$('[data-p=sFile]',rs);if(ref){const b=document.createElement('button');b.dataset.p='sRef';b.innerHTML='<b class="ios-ico bleu"><span class=ic-refresh-cw></span></b> Actualiser le diaporama';ref.after(b)}
  setTimeout(()=>window._lay&&window._lay(),500);
 })();
+
+/* 14-12 soir (2) : libellés retirés des outils évidents, Géom., Capturer+Galerie regroupés, Actualiser seulement dans les Réglages */
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+ const db=$('#drawbar'),nav=$('#rnav');
+ const NO=['[data-mo=er]','[data-x=clr]','.cur','[data-x=txt]','[data-mo=click]','[data-mo=plume]'];
+ if(db)NO.forEach(s=>{const b=$(s,db);if(b)b.classList.add('ios-nolb')});
+ const geb=db&&$('.geb',db);if(geb)geb.dataset.lb='Géom.';
+ const nolbN=()=>{if(nav)$$('button[data-kb],button[data-cap],button[data-p=bCap],button[data-edoc]',nav).forEach(b=>b.classList.add('ios-nolb'))};
+ const grp=()=>{if(!nav)return;const c=$('button[data-cap]',nav),g=$('[data-p=bCap]',nav);if(!c||!g||c.parentNode.classList.contains('ios-pair'))return;
+  const w=document.createElement('span');w.className='ios-pair';c.before(w);w.append(c,g)};
+ nolbN();grp();if(nav)new MutationObserver(()=>{nolbN()}).observe(nav,{childList:true,subtree:true});
+ setTimeout(()=>window._lay&&window._lay(),300);
+})();
