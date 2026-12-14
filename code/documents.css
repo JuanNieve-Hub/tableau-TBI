@@ -95,3 +95,6 @@
 .ed-o.ed-forme{overflow:visible}
 .ed-o.ed-cache{container-type:size}
 .ed-ctx{font-size:min(64px,28cqh,12cqw);line-height:1.1}
+
+/* 14-12 : le texte qui dépasse un peu de sa zone (jambages p, g, q) reste visible, comme dans PowerPoint ; les caches restent au premier plan */
+.ed-o.ed-texte{overflow:visible}

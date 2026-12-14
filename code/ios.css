@@ -452,3 +452,10 @@
 
 /* 14-12 : bouton Fond masqué en mode Diapo (inutile) */
 #ios#ios#ios#ios#ios#ios body.diapo button[data-m=fond]{display:none!important}
+/* 14-12 : barre principale plus lisible — icônes et libellés agrandis, largeur ajustée au libellé (les mots courts prennent moins de place) */
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2{--ic2:calc(var(--bh) * .5);--lb2:max(10px,calc(var(--bh) * .22))}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button{width:auto!important;min-width:calc(var(--bh) * .86)!important;padding:0 calc(var(--bh) * .08)!important;gap:calc(var(--bh) * .05)!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-app,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-app span[class^=ic-],#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-app svg,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button>span[class^=ic-],#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg svg{width:var(--ic2)!important;height:var(--ic2)!important;font-size:var(--ic2)!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a::after,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button small{font-size:var(--lb2)!important;letter-spacing:-.1px!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv button.ios-a,#ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv .ios-seg button{width:calc(var(--bh) * 1.2)!important}
+#ios#ios#ios#ios#ios#ios #rail .grp.rb2:not(.vv){grid-auto-columns:max-content!important}
