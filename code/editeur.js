@@ -541,7 +541,11 @@ async function fichierDoc(src,d){d=d||doc;let h=d.h;const a=src.split('/'),f=a.p
 /* ================= actions sur les objets ================= */
 function supprimer(){if(!sel.length)return;finEdition();const ids=new Set(sel.filter(id=>!(obj(id)||{}).verrou));if(!ids.size){toast('<span class=ic-lock></span> Objet verrouillé');return}
  avant();page().objets=page().objets.filter(o=>!ids.has(o.id));ids.forEach(id=>{const e=ELS.get(id);e&&e.remove();ELS.delete(id)});apres();choisir(sel.filter(id=>!ids.has(id)))}
-function copier(couper){if(!sel.length)return;finEdition();CLIP={objs:JSON.parse(JSON.stringify(sel.map(obj).filter(Boolean))),d:doc,page:page().id,n:0};toast(`<span class=ic-clipboard-copy></span> ${CLIP.objs.length>1?CLIP.objs.length+' objets copiés':'Objet copié'}`);if(couper)supprimer()}
+function copier(couper){if(!sel.length)return;finEdition();CLIP={objs:JSON.parse(JSON.stringify(sel.map(obj).filter(Boolean))),d:doc,page:page().id,n:0};toast(`<span class=ic-clipboard-copy></span> ${CLIP.objs.length>1?CLIP.objs.length+' objets copiés':'Objet copié'}`);pressePapier();if(couper)supprimer()}
+/* 14-12 : image sélectionnée (rognage compris) aussi copiée dans le presse-papiers du système → collable dans le tableau ou une autre application */
+function pressePapier(){try{if(sel.length!=1||!navigator.clipboard||!window.ClipboardItem)return;const o=obj(sel[0]);if(!o||o.type!='image')return;const e=ELS.get(o.id),m=e&&$('img,canvas',e);if(!m)return;
+ const W=m.naturalWidth||m.width,H=m.naturalHeight||m.height;if(!W||!H)return;const r=Array.isArray(o.rognage)?o.rognage:[0,0,1,1],sw=r[2]*W,sh=r[3]*H,k=Math.min(1,4000/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+ c.getContext('2d').drawImage(m,r[0]*W,r[1]*H,sw,sh,0,0,c.width,c.height);navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(ok=>c.toBlob(ok,'image/png'))})]).catch(()=>{})}catch(e){}}
 async function coller(){if(!doc)return;finEdition();
  if(!CLIP){try{for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>/^image\//.test(x));if(t){await insererImage(new File([await it.getType(t)],'image.'+(EXT[t]||'png'),{type:t}));return}}}catch(e){}toast('Rien à coller');return}
  const dec=CLIP.page==page().id?30*++CLIP.n:0,z=zMax(),L=JSON.parse(JSON.stringify(CLIP.objs));
