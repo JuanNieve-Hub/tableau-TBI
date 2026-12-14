@@ -2420,7 +2420,7 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
 /* 07-12 : horloge flottante (déplaçable, réductible, opacité réglable) */
 {const b=document.createElement('div');b.id='clkb';b.innerHTML='<span class=clkt></span><button class=clkx title="Réduire l\'horloge"><span class=ic-eye-off></span></button><span class=clki title="Afficher l\'heure"><span class=ic-clock></span></span>';document.body.appendChild(b);
  const t=$('.clkt',b),tick=()=>{const d=new Date();t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');setTimeout(tick,1000-d.getMilliseconds()+20)};tick();
- const put=()=>{const p=store.get('clkp',null),W=innerWidth,H=innerHeight,w=b.offsetWidth,h=b.offsetHeight;let x=p?p.x*W:12,y=p?p.y*H:Math.round(H*.065)+8;x=Math.max(4,Math.min(W-w-4,x));y=Math.max(4,Math.min(H-h-4,y));b.style.left=x+'px';b.style.top=y+'px'};
+ const put=()=>{const p=store.get('clkp',null),W=innerWidth,H=innerHeight,w=b.offsetWidth,h=b.offsetHeight;let x=p?p.x*W:4,y=p?p.y*H:Math.round(H*.048);x=Math.max(4,Math.min(W-w-4,x));y=Math.max(4,Math.min(H-h-4,y));b.style.left=x+'px';b.style.top=y+'px'};
  if(!store.get('clkp14',0)){store.set('clkp',null);store.set('clkp14',1)}
  b.addEventListener('dblclick',e=>{e.stopPropagation();store.set('clkp',null);put()});
  const on=()=>store.get('o_clk',true),upd=()=>{b.hidden=!on();b.classList.toggle('clkm',!!store.get('clkm',false));if(!b.hidden)put()};

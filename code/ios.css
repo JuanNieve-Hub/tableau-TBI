@@ -451,4 +451,4 @@
 }
 
 /* 14-12 : bouton Fond masqué en mode Diapo (inutile) */
-#ios#ios#ios#ios#ios#ios body.diapo #rail button[data-m=fond]{display:none!important}
+#ios#ios#ios#ios#ios#ios body.diapo button[data-m=fond]{display:none!important}
