@@ -1895,7 +1895,9 @@ async function capDel(m,d){if(d){const R=(await capRL(d)||[]).filter(x=>x.id!=m.
  const L=((await idb('readonly',s=>s.get(CAPI)))||[]).filter(x=>x.id!=m.id);await idb('readwrite',s=>s.put(L,CAPI));await idb('readwrite',s=>s.delete('cap:'+m.id))}
 async function capture(){poseF();const r=devicePixelRatio||1,W=innerWidth,H=innerHeight,c=document.createElement('canvas');c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);
  const dia=document.body.classList.contains('diapo')&&pdf,bgc={noir:'#1b1e24',vert:'#24503b'}[store.get('bg','blanc')]||'#fff';g.fillStyle=dia?'#111':bgc;g.fillRect(0,0,W,H);
- if(!dia){const f2=fdGet(store.get('bg','blanc'));if(f2){try{const im=new Image();im.src='data:image/svg+xml;utf8,'+encodeURIComponent(f2[0]);await im.decode();const k=(f2[1]=='cover'?Math.max:Math.min)(W/1600,H/900);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-1600*k)/2,(H-900*k)/2,1600*k,900*k)}catch(e){}}}
+ /* 14-12 : fond réellement affiché (#board), pas seulement la valeur mémorisée */const bdE=$('#board'),bdS=bdE&&getComputedStyle(bdE),bdV=bdE&&bdE.classList.contains('bg-img')&&bdS.display!='none'&&bdS.visibility!='hidden'&&+bdS.opacity>0&&bdS.backgroundImage!='none';
+ if(!dia&&!bdV&&bdS){const cc=bdS.backgroundColor;g.fillStyle=(cc&&cc!='rgba(0, 0, 0, 0)'&&cc!='transparent')?cc:bgc;g.fillRect(0,0,W,H)}
+ if(!dia&&bdV){const f2=fdGet(store.get('bg','blanc'));if(f2){try{const im=new Image();im.src='data:image/svg+xml;utf8,'+encodeURIComponent(f2[0]);await im.decode();const k=(f2[1]=='cover'?Math.max:Math.min)(W/1600,H/900);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-1600*k)/2,(H-900*k)/2,1600*k,900*k)}catch(e){}}}
  if(dia){const R=sc.getBoundingClientRect();g.drawImage(sc,R.left,R.top,R.width,R.height)}g.drawImage(cv,0,0,W,H);
  const t=document.createElement('canvas');t.width=360;t.height=Math.round(360*H/W);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
  const blob=cn=>new Promise(res=>cn.toBlob(res,'image/png'));const id=Date.now(),d=new Date();
@@ -2619,7 +2621,7 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
   for(const t of TL.values()){const x=Math.round((t._i*T*I.s+I.ox)*d),y=Math.round((t._j*T*I.s+I.oy)*d),x2=Math.round(((t._i+1)*T*I.s+I.ox)*d),y2=Math.round(((t._j+1)*T*I.s+I.oy)*d);if(x2<0||y2<0||x>W||y>H)continue;cx.drawImage(t,x,y,x2-x,y2-y)}
   cx.restore();curRef=anchor();I.base=fast?null:pix()}
  const hclr=()=>{try{const h=hget();h.u=[];h.r=[]}catch(e){}};
- function bgSync(){const st=bd.style;['--u','background-position','background-repeat','background-image'].forEach(p=>st.removeProperty(p));if(!act()||bd.classList.contains('bg-img'))return;
+ function bgSync(){const st=bd.style;if(bd.classList.contains('bg-img'))return;/* 14-12 : ne plus effacer l'image d'un fond illustré (photo de classe…) */['--u','background-position','background-repeat','background-image'].forEach(p=>st.removeProperty(p));if(!act()||bd.classList.contains('bg-img'))return;
   const u=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14)*I.s;if(u<4){st.setProperty('background-image','none','important');return}
   st.setProperty('--u',u+'px');const p=I.ox+'px '+I.oy+'px';if(bd.classList.contains('bg-seyes')){st.backgroundPosition=I.ox+'px 0,'+p+','+p+','+p;st.backgroundRepeat='no-repeat,repeat,repeat,repeat'}else st.backgroundPosition=p}
  const lbl=()=>{const b=$('#rnav .ipc');if(b){b.textContent=Math.round(I.s*100)+'%';b.classList.toggle('on',Math.abs(I.s-1)>.01)}$('#rnav [data-i="h"]')?.classList.toggle('on',I.hand);B.classList.toggle('ihand',I.hand)};
