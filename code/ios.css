@@ -518,3 +518,8 @@
 #ios#ios#ios#ios#ios#ios #rail #drawbar .gpp .fic svg{width:34px!important;height:26px!important}
 #ios#ios#ios#ios#ios#ios #rail #drawbar .gpp button[data-g]{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px;height:62px!important}
 #ios#ios#ios#ios#ios#ios #rail #drawbar .gpp button[data-g] small{display:block!important;position:static!important;font:600 10px/1 var(--sf);white-space:nowrap}
+/* 14-12 nuit : barre unique en diapo — fond au-dessus des diapos (#slides z 5) ; thème Sobre : fond opaque commun, pas de pastille sombre sur #rail */
+#ios#ios#ios#ios#ios#ios body.diapo #ios-one{z-index:6}
+#ios#ios#ios#ios#ios#ios.sobre #ios-one{background:#fff;box-shadow:0 0 0 1.5px #6e6e73,0 3px 12px rgba(0,0,0,.2)}
+#ios#ios#ios#ios#ios#ios.sobre #ios-one.ctD{background:#161618;box-shadow:0 0 0 1.5px #a1a1a6,0 3px 12px rgba(0,0,0,.4)}
+#ios#ios#ios#ios#ios#ios.sobre body.ios-one #rail,#ios#ios#ios#ios#ios#ios.sobre body.ios-one #rail.ctD{background:none!important}
