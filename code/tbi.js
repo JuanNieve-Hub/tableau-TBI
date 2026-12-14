@@ -1344,7 +1344,7 @@ T('nav',{t:'Navigateur',i:'<span class=ic-compass></span>',c:'cl',w:1300,h:780,i
 const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','dico'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles','roue']};
 const menu=$('#menu');let curM=null;
 function showMenu(m){if(curM==m){menu.classList.remove('open');curM=null;return}if(cv.classList.contains('on'))toggleDraw(false);curM=m;
- if(m=='fond'){const FK=Math.min(store.get('subfond',0),2),FL=[[['blanc','<span class=fsw-b></span> Blanc'],['seyes','<span class=ic-notebook></span> Seyes'],['quad','<span class=ic-grid-3x3></span> Quadrillage'],['points','<span class=ic-grip></span> Pointillés'],['vert','<span class=fsw-v></span> Tableau vert'],['noir','<span class=fsw-n></span> Noir']],FD2L.c,FD2L.p][FK];menu.innerHTML=`<div class="tabs">${['<span class=ic-notebook></span> Fonds','<span class=ic-brush></span> Coloriages','<span class=ic-image></span> Paysages'].map((t,i)=>`<button data-sub="${i}" data-sm="fond" class="${i==FK?'on':''}">${t}</button>`).join('')}</div>`+FL.map(([k,l])=>`<button data-bg="${k}">${l}</button>`).join('')+(FK==0&&window._infMB?window._infMB():'')+(FK==0?`<div class="lab">Taille des carreaux <input type="range" id="usz" min="8" max="30" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14}"></div>`:'');
+ if(m=='fond'){const FK=Math.min(store.get('subfond',0),2),FL=[[['blanc','<span class=fsw-b></span> Blanc'],['seyes','<span class=ic-notebook></span> Seyes'],['quad','<span class=ic-grid-3x3></span> Quadrillage'],['points','<span class=ic-grip></span> Pointillés'],['vert','<span class=fsw-v></span> Tableau vert'],['noir','<span class=fsw-n></span> Noir']],FD2L.c,FD2L.p][FK];menu.innerHTML=`<div class="tabs">${['<span class=ic-notebook></span> Fonds','<span class=ic-brush></span> Coloriages','<span class=ic-image></span> Paysages'].map((t,i)=>`<button data-sub="${i}" data-sm="fond" class="${i==FK?'on':''}">${t}</button>`).join('')}</div>`+FL.map(([k,l])=>`<button data-bg="${k}">${l}</button>`).join('')+(FK>0?`<div class="lab">${(FK==1?FD2L.c:FD2L.p).length?'':'Aucune image. '}Ajoutez vos images (PNG, JPG, SVG…) dans le dossier de données › Fonds › ${FK==1?'Coloriages':'Paysages'} : le nom du fichier devient le nom du fond.</div>`:'')+(FK==0&&window._infMB?window._infMB():'')+(FK==0?`<div class="lab">Taille des carreaux <input type="range" id="usz" min="8" max="30" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14}"></div>`:'');
   if($('#usz'))$('#usz').oninput=e=>{document.documentElement.style.setProperty('--u',e.target.value+'px');store.set('u',e.target.value)}}
  else if(m=='ln')menu.innerHTML='<div class="lab">Raccourcis (s\'ouvrent dans le tableau)</div>'+liens().map((l,i)=>`<button data-ln="${i}"><b>${icoH(l.i)}</b>${esc(l.t)}</button>`).join('')+'<button data-tool="liens"><b><span class=ic-plus></span></b>Ajouter / gérer</button>';
  else if(m=='cl'){const SUB=[['<span class=ic-wrench></span> Classe',['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam']],['<span class=ic-book-open></span> Français',MENU.fr],['<span class=ic-calculator></span> Maths',[...MENU.ma,'polygones','angles','solides']],['<span class=ic-earth></span> Monde et arts',['cartes','avent','musee','nav']]],k=Math.min(store.get('subcl',0),SUB.length-1);
@@ -1536,10 +1536,10 @@ T('p4x',{t:'Puissance 4 ×',i:'<span class=ic-circle-x></span>',c:'jx',w:860,h:8
  window._vkb=()=>K.classList.toggle('open')}
 
 /* 03-12 : fonds illustrés (SVG intégrés) */
-const FD2=window.__TBI.FD2,FD2L={"c": [], "p": [["desert", "<span class=ic-mountain></span> Désert"], ["cactus", "<span class=ic-tree-palm></span> Cactus"], ["champ", "<span class=ic-wheat></span> Champ"]]};
+const FD2=window.__TBI.FD2,FD2L={"c": [], "p": []};
 /* 12-12 : fonds perso (Perso.json) */
 {const P=store.get('perso',null);if(P&&P.fd)for(const k in P.fd){const v=P.fd[k];if(!v||!v.f)continue;FD2[k]=v.f;const L=FD2L[v.l||'c'];if(L&&!L.some(x=>x[0]==k))L.push([k,v.t||k])}}
-const applyBg=k=>{setTimeout(mmBtn);const bd=$('#board');bd.removeAttribute('style');const F=fdGet(k);if(F){bd.className='bg-img';bd.style.backgroundImage='url("data:image/svg+xml;utf8,'+encodeURIComponent(F[0])+'")';bd.style.backgroundSize=F[1]}else bd.className='bg-'+k};
+const applyBg=k=>{setTimeout(mmBtn);const bd=$('#board');bd.removeAttribute('style');const F=fdGet(k);if(F){bd.className='bg-img';bd.style.backgroundImage=F[2]=='u'?'url("'+F[0]+'")':'url("data:image/svg+xml;utf8,'+encodeURIComponent(F[0])+'")';bd.style.backgroundPosition='center';bd.style.backgroundRepeat='no-repeat';bd.style.backgroundSize=F[1]}else bd.className='bg-'+k};
 menu.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.classList.contains('xcl')){menu.classList.remove('open');curM=null;return}if(t.dataset.sub!=null){const sm=t.dataset.sm||'ma';store.set('sub'+sm,+t.dataset.sub);curM=null;showMenu(sm);return}if(t.dataset.ln){const l=liens()[t.dataset.ln];openTool('web',l);menu.classList.remove('open');curM=null;return}if(t.dataset.tool){openTool(t.dataset.tool);menu.classList.remove('open');curM=null}if(t.dataset.bg){const k=t.dataset.bg;if(k=='mmsol')mmSet(null);else if(/^mm\d+$/.test(k))mmSet(+k.slice(2));else{applyBg(k);store.set('bg',k);window._infBg&&window._infBg()}}});
 $('#dock').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m)showMenu(m)});
 $('#board').addEventListener('pointerdown',()=>{menu.classList.remove('open');curM=null});
@@ -1553,7 +1553,7 @@ if(window.tbiApp&&window.tbiApp.pleinEcran){const ap=window.tbiApp,BB=[];
  const maj=plein=>BB.forEach(n=>{n.title=plein?'Passer en mode fenêtre (F11)':'Passer en plein écran (F11)';const i=n.querySelector('[class^=ic-]');if(i)i.className=plein?'ic-minimize':'ic-maximize';const l=n.querySelector('.lb');if(l)l.textContent=plein?' Fenêtre':' Plein écran';if(n.dataset.ab)n.dataset.ab=plein?'Fenêtre':'Plein écran'});
  maj(true);ap.estPleinEcran().then(maj,()=>{});ap.surFenetre(maj)}
 $('#bClose').onclick=()=>$$('.win').forEach(w=>{w._clean&&w._clean();w.remove()});
-if(['sapin','bonhomme','mandala','maison','fusee','montagne','campagne','plage','hiver'].includes(store.get('bg','blanc')))store.set('bg','blanc');applyBg(store.get('bg','blanc'));document.documentElement.style.setProperty('--u',store.get('u',14)+'px');
+if(['sapin','bonhomme','mandala','maison','fusee','montagne','campagne','plage','hiver','desert','cactus','champ'].includes(store.get('bg','blanc')))store.set('bg','blanc');applyBg(store.get('bg','blanc'));document.documentElement.style.setProperty('--u',store.get('u',14)+'px');
 
 /* ---------- dessin ---------- */
 const cv=$('#ink'),cx=cv.getContext('2d',{desynchronized:true});let pen={c:'#1d2433',w:4,m:'plume'},drawing=false,last=null;
@@ -1897,7 +1897,7 @@ async function capture(){poseF();const r=devicePixelRatio||1,W=innerWidth,H=inne
  const dia=document.body.classList.contains('diapo')&&pdf,bgc={noir:'#1b1e24',vert:'#24503b'}[store.get('bg','blanc')]||'#fff';g.fillStyle=dia?'#111':bgc;g.fillRect(0,0,W,H);
  /* 14-12 : fond réellement affiché (#board), pas seulement la valeur mémorisée */const bdE=$('#board'),bdS=bdE&&getComputedStyle(bdE),bdV=bdE&&bdE.classList.contains('bg-img')&&bdS.display!='none'&&bdS.visibility!='hidden'&&+bdS.opacity>0&&bdS.backgroundImage!='none';
  if(!dia&&!bdV&&bdS){const cc=bdS.backgroundColor;g.fillStyle=(cc&&cc!='rgba(0, 0, 0, 0)'&&cc!='transparent')?cc:bgc;g.fillRect(0,0,W,H)}
- if(!dia&&bdV){const f2=fdGet(store.get('bg','blanc'));if(f2){try{const im=new Image();im.src='data:image/svg+xml;utf8,'+encodeURIComponent(f2[0]);await im.decode();const k=(f2[1]=='cover'?Math.max:Math.min)(W/1600,H/900);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-1600*k)/2,(H-900*k)/2,1600*k,900*k)}catch(e){}}}
+ if(!dia&&bdV){const f2=fdGet(store.get('bg','blanc'));if(f2){try{const im=new Image();im.src=f2[2]=='u'?f2[0]:'data:image/svg+xml;utf8,'+encodeURIComponent(f2[0]);await im.decode();const iw=f2[2]=='u'?(im.naturalWidth||1600):1600,ih=f2[2]=='u'?(im.naturalHeight||900):900,k=(f2[1]=='cover'?Math.max:Math.min)(W/iw,H/ih);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k)}catch(e){}}}
  if(dia){const R=sc.getBoundingClientRect();g.drawImage(sc,R.left,R.top,R.width,R.height)}g.drawImage(cv,0,0,W,H);
  const t=document.createElement('canvas');t.width=360;t.height=Math.round(360*H/W);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
  const blob=cn=>new Promise(res=>cn.toBlob(res,'image/png'));const id=Date.now(),d=new Date();
@@ -2424,7 +2424,7 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
     ${sw('ard','Ardoises','Toutes les équipes répondent : points pour les réponses justes',C.ard)}</div>`;
   const equipes=()=>`<div class="qzc-tools"><b>Équipes</b>${seg('n',[2,3,4,5,6].map(k=>[k,k]),C.n,'lg')}<span class="qzc-sp"></span>
     <button class="bt qrep"><span class=ic-users></span> Répartir les présents</button><button class="bt qvid"${C.mem.some(m=>m&&m.length)?'':' disabled'}><span class=ic-eraser></span> Vider</button></div>
-   ${L?`<div class="qz-pool" data-qz="-1"><b>À placer</b>${chips(presents().filter(x=>!C.mem.slice(0,C.n).some(m=>m&&m.includes(x))))||'<span class="qz-ph">Tous les élèves présents sont placés</span>'}</div>`:''}
+   ${L?`<div class="qz-pool" data-qz="-1"><b>À placer</b>${chips(presents().filter(x=>!C.mem.slice(0,C.n).some(m=>m&&m.includes(x))))||'<span class="qz-ph">Tous les élèves présents sont placés</span>'}</div><div class="qz-pool qz-abs" data-qz="-2"><b><span class=ic-user-x></span> Absents</b>${chips(absToday())||'<span class="qz-ph">Glissez ici les absents : ils ne seront pas répartis</span>'}</div>`:''}
    <div class="qz-tms n${C.n}">${Array.from({length:C.n},(_,i)=>`<div class="qz-tc" style="--c:${C.cols[i]}"><div class="qzc-th"><button class="qz-sw" data-sw="${i}" title="Changer la couleur"></button><input type="text" data-nm="${i}" value="${esc(C.noms[i]||'Équipe '+(i+1))}">${C.g=='tri'?`<button class="qz-shp" data-sh="${i}" title="Forme du pion : ${(QPW.find(x=>x[0]==(C.sh||[])[i])||QPW[0])[1]}"><svg viewBox="-22 -22 44 44">${qPawn((C.sh||[])[i],C.cols[i],16)}</svg></button>`:''}</div><div class="qz-mb" data-qz="${i}">${chips(C.mem[i]||[])||'<span class="qz-ph">Glissez des prénoms ici</span>'}</div></div>`).join('')}</div>
    <p class="qzc-hint">Touchez le rond pour changer la couleur. Sans prénoms, le porte-parole change à chaque tour.</p>`;
   const questions=()=>`${sco?`<div class="qzc-duo"><div><h2>Niveaux</h2><div class="qzc-pills">${QNIV.map(v=>ck('nv',v,v,C.niv.includes(v),'qzc-pill')).join('')}</div></div>
@@ -2461,7 +2461,8 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
    const zo=ev=>{const z=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-qz]');return z&&b.contains(z)?z:null};
    const mv=ev=>{gh.style.left=ev.clientX-dx+'px';gh.style.top=ev.clientY-dy+'px';const z=zo(ev);$$('[data-qz]',b).forEach(y=>y.classList.toggle('ov',y==z))};
    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);gh.remove();const z=zo(ev);
-    if(z){C.mem=Array.from({length:Math.max(C.n,C.mem.length)},(_,i)=>(C.mem[i]||[]).filter(x=>x!=nm));const k=+z.dataset.qz;if(k>=0)C.mem[k].push(nm);save()}cfg()};
+    if(z){C.mem=Array.from({length:Math.max(C.n,C.mem.length)},(_,i)=>(C.mem[i]||[]).filter(x=>x!=nm));const k=+z.dataset.qz;if(k>=0)C.mem[k].push(nm);
+     /* 14-12 : zone Absents = absents du jour (partagés avec les autres outils) */const A=absToday().filter(x=>x!=nm);if(k==-2)A.push(nm);store.set('abs',{d:today(),l:A});save()}cfg()};
    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
   on('.qvid',()=>{C.mem=[];save();cfg()});
   const rd=(a,k,num)=>$$(`[data-${a}]`,b).filter(x=>x.checked).map(x=>num?+x.dataset[k]:x.dataset[k]);
@@ -2784,6 +2785,13 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  $('#rImp').onclick=e=>askYes(e.currentTarget,'Remplacer les réglages actuels par ceux d\'un fichier ?',()=>inp.click());
  inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o||!o.ls)throw 0;localStorage.clear();for(const k in o.ls)localStorage.setItem(k,o.ls[k]);toast('Réglages importés');setTimeout(()=>location.reload(),700)}catch(e){toast('Fichier de réglages illisible')}}}
 
+/* 14-12 : fonds de l'utilisateur — dossier de données › Fonds › Coloriages / Paysages (nom du fichier = nom du fond) */
+(async()=>{try{const h=await avDir(false);if(!h)return;const F=await h.getDirectoryHandle('Fonds',{create:true}),EX=/\.(png|jpe?g|webp|gif|svg|bmp|avif)$/i;
+ for(const[l,sub,mode,ic]of[['c','Coloriages','contain','brush'],['p','Paysages','cover','image']]){let d;try{d=await F.getDirectoryHandle(sub,{create:true})}catch(e){continue}const L=[];
+  for await(const[nm,fh]of d.entries())if(fh.kind=='file'&&EX.test(nm))L.push([nm,fh]);L.sort((a,b)=>a[0].localeCompare(b[0],'fr',{numeric:true}));
+  for(const[nm,fh]of L){try{const k='fx:'+l+':'+nm;FD2[k]=[URL.createObjectURL(await fh.getFile()),mode,'u'];FD2L[l].push([k,`<span class=ic-${ic}></span> `+esc(nm.replace(/\.[^.]+$/,''))])}catch(e){}}}
+ const bg=store.get('bg','blanc');if(String(bg).startsWith('fx:')){if(!FD2[bg])store.set('bg','blanc');applyBg(FD2[bg]?bg:'blanc')}
+}catch(e){console.warn('Fonds',e)}})();
 /* 12-12 : données perso — Perso.json dans le dossier de données (jamais publié, gardé par les mises à jour) :
    {eleves:[…], avent:[…] (prénoms du calendrier de l'Avent), liens:[{t,i,u}], fd:{clé:{f:[SVG,'cover'|'contain'],t:'libellé',l:'c'|'p'}}} */
 (async()=>{try{const h=await avDir(false);if(!h)return;let t;try{t=await(await(await h.getFileHandle('Perso.json')).getFile()).text()}catch(e){return}
