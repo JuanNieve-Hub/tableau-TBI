@@ -1,5 +1,6 @@
 /* Test iOS (13-12) — surcharge des barres du Tableau TBI, sans toucher à code/tbi.js.
    Chargé après tbi.js : réorganise les boutons existants (gestionnaires conservés). */
+/* filet : barres réaffichées même si la suite plante */setTimeout(()=>document.documentElement.classList.add('ios-ok'),2000);
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -67,7 +68,8 @@ if(nav){
 const ori=()=>{if(db&&rail){const r=rail.getBoundingClientRect();db.classList.toggle('iosv',r.height>r.width)}};
 if(rail){new ResizeObserver(()=>{ori();}).observe(rail);ori()}
 setTimeout(ori,400);lay();
-document.documentElement.classList.add('ios-ok');
+/* 14-12 : barres cachées (ios.css) jusqu'à la fin de la réorganisation → plus d'anciennes barres visibles au chargement */
+setTimeout(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ios-ok')),450);
 })();
 
 /* ===================== Extension iOS (13-12, 18h) : menus, fenêtres, Réglages ===================== */

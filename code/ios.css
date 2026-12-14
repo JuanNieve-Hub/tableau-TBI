@@ -464,3 +464,5 @@
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg{border-radius:calc(var(--bh) * .28)!important}
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2:not(.vv){padding-right:8px!important}
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv{padding-bottom:8px!important}
+/* 14-12 : rien n'apparaît avant la fin de ios.js (évite le flash des anciennes barres au chargement) */
+#ios:not(.ios-ok) #rail,#ios:not(.ios-ok) #rnav,#ios:not(.ios-ok) #clkb,#ios:not(.ios-ok) .ios-tr{visibility:hidden!important}
