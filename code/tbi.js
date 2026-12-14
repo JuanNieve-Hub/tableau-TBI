@@ -1889,7 +1889,7 @@ $('#sInput').addEventListener('click',()=>{$('#sInput').value=''});
 $('#sFile').onclick=()=>$('#sInput').click();
 $('#sInput').onchange=async e=>{const f=e.target.files[0];if(f){warn('');openData(await f.arrayBuffer(),'fichier:'+f.name)}};
 function setDiapo(on,ask){document.body.classList.toggle('diapo',on);$('#bDiapo').innerHTML=on?'<i><span class=ic-presentation></span></i><span class="lb"> Tableau</span>':'<i><span class=ic-monitor-play></span></i><span class="lb"> Diapo</span>';$('#bDiapo').dataset.ab=on?'Tableau':'Diapo';store.set('mode',on?'d':'b');menu.classList.remove('open');curM=null;
- if(on){if(pdf)show();else loadDir(ask)}else swapInk('board')}
+ if(on){if(pdf)show();else(async()=>{/* 14-12 : 1er clic sur Diapo = document du jour s'il existe */if(!await docJour())loadDir(ask)})()}else swapInk('board');/* 14-12 : bouton Fond masqué en Diapo → recaler les barres */setTimeout(()=>{try{window._lay&&window._lay()}catch(e){}},60)}
 $('#bDiapo').onclick=()=>setDiapo(!document.body.classList.contains('diapo'),true);
 addEventListener('keydown',e=>{const t=e.target;if(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
  if(e.key=='d'||e.key=='D'){setDiapo(!document.body.classList.contains('diapo'),true);return}
@@ -1898,7 +1898,7 @@ addEventListener('keydown',e=>{const t=e.target;if(t.isContentEditable||/INPUT|T
  if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();goS(-1)}
  if(e.key=='Home'&&pdf){pg=1;show()}if(e.key=='End'&&pdf){pg=pdf.numPages;show()}});
 addEventListener('resize',()=>{if(document.body.classList.contains('diapo')&&pdf){busy=false;show()}});
-if(store.get('mode','b')=='d')setDiapo(true,false);
+/* 14-12 : l'outil s'ouvre toujours en mode Tableau */store.set('mode','b');
 const POS=['a','h','b','r','l'];const setPos=k=>{const sb=$('#sbar');if(k=='b'){$('#dock').prepend(sb);sb.classList.remove('col')}else{document.body.appendChild(sb);sb.classList.toggle('col',k!='a'&&!!store.get('col#sbar',false))}
  document.body.classList.remove('dk-r','dk-l','dk-a','dk-h');if(k=='h')document.body.classList.add('dk-a','dk-h');else if(k!='b')document.body.classList.add('dk-'+k);db.classList.remove('fly');db.style.cssText='';if(k=='a'||k=='h'){$('#rail .rdslot').appendChild(db);db.classList.remove('col')}else document.body.appendChild(db);const dp=store.get('dbpos',null);if(dp&&k!='a'&&k!='h'){db.style.left=dp.x+'px';db.style.top=dp.y+'px';db.style.transform='none'}
  store.set('dock',k);menu.classList.remove('open');curM=null;dispatchEvent(new Event('resize'))};
@@ -2425,7 +2425,7 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
  b.addEventListener('dblclick',e=>{e.stopPropagation();store.set('clkp',null);put()});
  const on=()=>store.get('o_clk',true),upd=()=>{b.hidden=!on();b.classList.toggle('clkm',!!store.get('clkm',false));if(!b.hidden)put()};
  drag(b,(dx,dy,s)=>{if(Math.abs(dx)+Math.abs(dy)>5)b._mv=1;const W=innerWidth,H=innerHeight,x=Math.max(4,Math.min(W-b.offsetWidth-4,s.x+dx)),y=Math.max(4,Math.min(H-b.offsetHeight-4,s.y+dy));b.style.left=x+'px';b.style.top=y+'px';store.set('clkp',{x:x/W,y:y/H})},()=>{b._mv=0;return{x:b.offsetLeft,y:b.offsetTop}});
- const mini=m=>{const r=b.getBoundingClientRect();store.set('clkm',m);b.classList.toggle('clkm',m);const n=b.getBoundingClientRect(),W=innerWidth,H=innerHeight;store.set('clkp',{x:(r.right-n.width)/W,y:(r.top+(r.height-n.height)/2)/H});put()};
+ const mini=m=>{const r=b.getBoundingClientRect();store.set('clkm',m);b.classList.toggle('clkm',m);const n=b.getBoundingClientRect(),W=innerWidth,H=innerHeight;store.set('clkp',{x:r.left/W,y:r.top/H});put()};
  $('.clkx',b).onclick=e=>{e.stopPropagation();mini(true)};
  b.addEventListener('click',()=>{if(b.classList.contains('clkm')&&!b._mv)mini(false)});
  const SP=$('#rsetp'),op0=$$('#rsetp .rlab').find(x=>x.querySelector('#rbopv')),h='<div class="rlab">Affichage</div><button data-o="clk" title="Bulle de l\'heure, déplaçable">Horloge</button><div class="rlab">Opacité de l\'horloge <b id="rclkopv"></b></div><input type="range" id="rclkop" min="20" max="100" step="5" title="Opacité de l\'horloge">';

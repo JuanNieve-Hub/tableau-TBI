@@ -449,3 +449,6 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg{gap:.8vh;padding-top:.8vh}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tabs button{padding:.35em .8em}
 }
+
+/* 14-12 : bouton Fond masqué en mode Diapo (inutile) */
+#ios#ios#ios#ios#ios#ios body.diapo #rail button[data-m=fond]{display:none!important}
