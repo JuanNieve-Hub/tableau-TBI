@@ -534,3 +534,13 @@
 #ios#ios#ios#ios#ios#ios #rnav .ios-cap button[data-p=sRef]{display:none!important}
 /* 14-12 soir (3) : « Copier avec la diapo » seulement en mode Diapo */
 #ios#ios#ios#ios#ios#ios body:not(.diapo) .flt .fbar .fcpd{display:none!important}
+/* 14-12 soir (4) : libellés tous alignés (même taille d'icône, même police, même écart) */
+#ios#ios#ios#ios#ios#ios{--lbu:max(10px,calc(var(--bh) * .22))}
+#ios#ios#ios#ios#ios#ios #rail button.ios-t,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button{justify-content:center!important;gap:calc(var(--bh) * .06)!important}
+#ios#ios#ios#ios#ios#ios #rail button.ios-t::after,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a::after,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button::after,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button small{font-size:var(--lbu)!important;line-height:1!important;letter-spacing:-.1px!important}
+#ios#ios#ios#ios#ios#ios #rail button.ios-t:not(.ios-nolb)>span[class^=ic-],#ios#ios#ios#ios#ios#ios #rail button.ios-t:not(.ios-nolb) svg,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button:not(.ios-nolb)>span[class^=ic-],#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-app,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-app span[class^=ic-],#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button>span[class^=ic-]{width:calc(var(--bh) * .5)!important;height:calc(var(--bh) * .5)!important}
+#ios#ios#ios#ios#ios#ios #rnav.vv .ios-cap,#ios#ios#ios#ios#ios#ios #rnav.vv .ibx,#ios#ios#ios#ios#ios#ios #rnav.vv .ios-pair{flex-direction:column!important;align-items:center!important;height:auto!important}
+#ios#ios#ios#ios#ios#ios #rnav.vv .ios-pair{margin:3px 0}
+/* 14-12 soir (5) : en mode Tableau, Fond toujours visible et Modifier masqué (xpdf / ed-docpres restent posés quand un document est ouvert en Diapo) */
+#ios#ios#ios#ios#ios#ios body:not(.diapo) #rail .grp.rb2 button[data-m=fond]{display:flex!important}
+#ios#ios#ios#ios#ios#ios body:not(.diapo) #rnav .ios-cap button.ed-modp{display:none!important}

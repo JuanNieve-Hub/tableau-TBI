@@ -2201,8 +2201,14 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
    if(mv&&e.type=='pointerup'){const s=near(e,b.ok,side(b)),v='lr'.includes(s);store.set('pos_'+b.k,v?e.clientY:e.clientX);store.set('ps_'+b.k,v==wv?(v?rr.top:rr.left):(v?e.clientY:e.clientX)-14);
     if(b.k=='r'){if(s=='b'){if(!B.classList.contains('dk-h'))setPos('h')}else{store.set('rside',s);if(B.classList.contains('dk-h'))setPos('a')}}
     else store.set(b.k=='b2'?'b2s':'nside',s)}
-   lay();setTimeout(lay,60)};
+   lay();setTimeout(lay,60);if(mv&&e.type=='pointerup'){const pb=b;setTimeout(()=>{if(fitBars(pb))toast('Pas assez de place sur le côté : barre remise en bas')},300)}};
   grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);grip.addEventListener('dblclick',()=>{store.set('pos_'+b.k,null);store.set('ps_'+b.k,null);lay()})};
+ /* 14-12 : barre sur le côté qui ne tient pas (déborde de l'écran ou de son cadre) → remise en bas */
+ const over=b=>{const el=b.el;if(getComputedStyle(el).display=='none')return false;const r=el.getBoundingClientRect();if(!r.height)return false;if(r.top<-1||r.bottom>innerHeight+1||r.right>innerWidth+1)return true;for(const c of el.querySelectorAll('button,.ios-cap,.ios-pair,.ios-seg,.ios-ur')){if(!c.offsetParent||(b.k=='r'&&c.closest('.rb2')))continue;const q=c.getBoundingClientRect();if(q.width&&(q.right>r.right+8||q.left<r.left-8||q.bottom>r.bottom+4||q.top<r.top-4||q.bottom>innerHeight+1))return true}return false};
+ function fitBars(pref){let n=0;for(let k=0;k<3;k++){const L=BARS.filter(b=>side(b)!='b'&&over(b));if(!L.length)break;const b=L.find(x=>x==pref)||L.find(x=>x.k=='n')||L.find(x=>x.k=='b2')||L[0];n++;
+  if(b.k=='r'){if(!B.classList.contains('dk-h'))setPos('h')}else store.set(b.k=='b2'?'b2s':'nside','b');store.set('pos_'+b.k,null);store.set('ps_'+b.k,null);lay()}if(n)setTimeout(lay,60);return n}
+ setTimeout(fitBars,1500);
+ {let dI=B.classList.contains('diapo');new MutationObserver(()=>{const d=B.classList.contains('diapo');if(d!=dI){dI=d;setTimeout(()=>{if(fitBars())toast('Pas assez de place sur le côté : barre remise en bas')},500)}}).observe(B,{attributes:true,attributeFilter:['class']})}
  /* 13-12 : une fois, toutes les barres en bas (nouvelle position par défaut) ; ensuite seulement bas ou droite */
  if(!store.get('bas1',0)){store.set('bas1',1);store.set('rside','r');['r','b2','n'].forEach(k=>{store.set('pos_'+k,null);store.set('ps_'+k,null)});store.set('b2s','b');store.set('nside','b');if(!B.classList.contains('dk-h'))setPos('h')}
  if(store.get('rside','r')=='l')store.set('rside','r');if(!'br'.includes(store.get('b2s','b')))store.set('b2s','b');if(!'br'.includes(store.get('nside','b')))store.set('nside','b');
