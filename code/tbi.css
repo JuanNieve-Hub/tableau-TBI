@@ -1320,3 +1320,18 @@ html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button.zpc{width:calc(var(--bh) * 1
 .xm-ei{flex:none;display:grid;place-items:center;width:1.8em;font-size:1.2em}.xm-et{flex:1 1 12em;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.xm-et small{color:#6d6d72}
 .xm-msg{margin:.4em 0;padding-left:1.2em}.xm-msg li{margin:.15em 0;overflow-wrap:anywhere}.xm-msg .ok{color:#1d7a33}.xm-msg .ko{color:#b3261e}
 .xm-pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4em 0;padding:.7em .8em;border:1px solid #d8d8dc;border-radius:.7em;background:#fff;font:.82em/1.4 ui-monospace,Consolas,monospace;-webkit-user-select:text;user-select:text}
+
+/* 15-12 lot B : liste de classe modifiable */
+.clc .cle-h{color:#888;font-weight:400}
+.clc .cle{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,12em),1fr));gap:.35em;margin:.5em 0}
+.clc .cle-r{display:flex;align-items:center;gap:.2em;min-width:0;background:#f1f3f6;border-radius:.5em;padding:.15em .2em .15em .5em}
+.clc .cle-n{flex:1;min-width:0;border:1px solid transparent;background:transparent;font:inherit;font-size:1.3em;color:#222;padding:.15em .2em;border-radius:.3em}
+.clc .cle-n:focus{border-color:#4a7fd4;background:#fff;outline:0}
+.clc .cle-x{flex:none;padding:.25em .4em;font-size:1.1em;background:transparent;color:#a33;border:0}
+.clc .cle-a{display:flex;gap:.4em;margin-top:.2em}.clc .cle-ni{flex:1;min-width:0;font:inherit;font-size:1.3em;padding:.3em .5em}
+.clc .cle-ab{flex:none;font-size:1.2em}
+/* 15-12 lot B : masquer la barre complète */
+#bhid{position:fixed;z-index:1001;width:46px;height:18px;display:none;place-items:center;border:0;padding:0;border-radius:9px 9px 0 0;background:rgba(30,33,38,.35);color:rgba(255,255,255,.92);cursor:pointer;box-shadow:none}
+#bhid:hover{background:rgba(30,33,38,.75)}#bhid [class^=ic-]{font-size:15px}
+body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhide #ios-one{visibility:hidden!important;pointer-events:none!important}
+.capw *{scrollbar-width:none!important}

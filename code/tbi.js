@@ -1900,12 +1900,22 @@ async function capSync(){const d=await capDir(false);if(!d)return null;const L=(
 async function capData(m,d){const x=await idb('readonly',s=>s.get('cap:'+m.id));if(x)return x;if(!d)return null;try{const g=async n=>await(await d.getFileHandle(n)).getFile(),n=capN(m);return{full:await g(n+'.png'),ink:await g(n+' (encre).png')}}catch(e){return null}}
 async function capDel(m,d){if(d){const R=(await capRL(d)||[]).filter(x=>x.id!=m.id);await capWF(d,CAPF,JSON.stringify(R));const n=capN(m);for(const f of[n+'.png',n+' (encre).png'])try{await d.removeEntry(f)}catch(e){}}
  const L=((await idb('readonly',s=>s.get(CAPI)))||[]).filter(x=>x.id!=m.id);await idb('readwrite',s=>s.put(L,CAPI));await idb('readwrite',s=>s.delete('cap:'+m.id))}
+let capFont=null;
+async function capWins(g,r,W,H){const H2I=window.htmlToImage;if(!H2I)return;
+ const vis=el=>{if(!el||!el.isConnected)return false;const cs=getComputedStyle(el);if(cs.display=='none'||cs.visibility=='hidden'||+cs.opacity<.05)return false;const q=el.getBoundingClientRect();return q.width>4&&q.height>4&&q.right>0&&q.bottom>0&&q.left<W&&q.top<H};
+ const zi=el=>{const z=parseInt(getComputedStyle(el).zIndex);return isNaN(z)?0:z};
+ const L=$$('#wins .win').filter(vis).map((el,i)=>({el,i,z:zi(el)})).sort((a,b)=>a.z-b.z||a.i-b.i).map(o=>o.el);const ck=$('#clkb');if(ck&&!ck.hidden&&vis(ck))L.push(ck);if(!L.length)return;
+ if(capFont==null){try{capFont=await H2I.getFontEmbedCSS(document.body)}catch(e){capFont=''}}
+ const DE=document.documentElement;DE.classList.add('capw');try{for(const el of L){const q=el.getBoundingClientRect();try{const c=await H2I.toCanvas(el,{pixelRatio:r,fontEmbedCSS:capFont||undefined,skipAutoScale:true,cacheBust:false,width:q.width,height:q.height,style:{margin:'0',left:'0',top:'0',right:'auto',bottom:'auto',transform:'none',position:'relative'},filter:n=>!(n.tagName=='IFRAME')});
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,Math.round(q.left*r),Math.round(q.top*r),Math.round(q.width*r),Math.round(q.height*r));g.restore()}catch(e){console.warn('capture fenêtre',e)}}}finally{DE.classList.remove('capw')}}
 async function capture(){poseF();const r=devicePixelRatio||1,W=innerWidth,H=innerHeight,c=document.createElement('canvas');c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);
  const dia=document.body.classList.contains('diapo')&&pdf,bgc={noir:'#1b1e24',vert:'#24503b'}[store.get('bg','blanc')]||'#fff';g.fillStyle=dia?'#111':bgc;g.fillRect(0,0,W,H);
  /* 14-12 : fond réellement affiché (#board), pas seulement la valeur mémorisée */const bdE=$('#board'),bdS=bdE&&getComputedStyle(bdE),bdV=bdE&&bdE.classList.contains('bg-img')&&bdS.display!='none'&&bdS.visibility!='hidden'&&+bdS.opacity>0&&bdS.backgroundImage!='none';
  if(!dia&&!bdV&&bdS){const cc=bdS.backgroundColor;g.fillStyle=(cc&&cc!='rgba(0, 0, 0, 0)'&&cc!='transparent')?cc:bgc;g.fillRect(0,0,W,H)}
  if(!dia&&bdV){const f2=fdGet(store.get('bg','blanc'));if(f2){try{const im=new Image();im.src=f2[2]=='u'?f2[0]:'data:image/svg+xml;utf8,'+encodeURIComponent(f2[0]);await im.decode();const iw=f2[2]=='u'?(im.naturalWidth||1600):1600,ih=f2[2]=='u'?(im.naturalHeight||900):900,k=(f2[1]=='cover'?Math.max:Math.min)(W/iw,H/ih);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-iw*k)/2,(H-ih*k)/2,iw*k,ih*k)}catch(e){}}}
  if(dia){const R=sc.getBoundingClientRect();g.drawImage(sc,R.left,R.top,R.width,R.height)}g.drawImage(cv,0,0,W,H);
+ /* 15-12 lot B : fenêtres ouvertes (quiz, outils…) et horloge par-dessus, dans l'ordre d'affichage */
+ try{await capWins(g,r,W,H)}catch(e){console.warn('capture des fenêtres',e)}
  const t=document.createElement('canvas');t.width=360;t.height=Math.round(360*H/W);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
  const blob=cn=>new Promise(res=>cn.toBlob(res,'image/png'));const id=Date.now(),d=new Date();
  const meta={id,date:d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),name:dia?`${cur.split('/').pop().replace(/\.pdf$/i,'')} – diapo ${pg}`:'Tableau',pdf:dia?cur:null,page:pg,f:(d.toISOString().slice(0,10)+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).replace(':','h')+' '+(dia?`${cur.split('/').pop().replace(/\.pdf$/i,'')} diapo ${pg}`:'Tableau')).replace(/[\\/:*?"<>|]/g,'-'),thumb:t.toDataURL('image/jpeg',.8)};
@@ -2170,7 +2180,7 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
   const vis=b=>b.el.offsetParent!==null||getComputedStyle(b.el).position=='fixed'&&getComputedStyle(b.el).display!='none';
   /* 09-12 : barres du bas trop larges → boutons resserrés par paliers ; en dernier recours la barre de droite passe à droite */
   /* 12-12 : hauteur effective --bh = réglage × échelle de l'écran (réf. 1920×1080), puis réduite par paliers si les barres débordent */
-  const one=!lay._r&&BARS.every(b=>side(b)=='b')&&BARS.every(vis);if(!lay._r){B.classList.toggle('ios-one',one);U1.style.display=one?'block':'none'}
+  const one=!lay._r&&BARS.every(b=>side(b)=='b')&&BARS.every(vis);if(!lay._r){B.classList.toggle('ios-one',one);U1.style.display=one?'block':'none';if(one&&window._unmin&&window._unmin())return}
   if(one){B.classList.remove('hcmp','hsm');const R=document.documentElement.style;for(let h=window._bhU||52;h>=28;h--){R.setProperty('--bh',h+'px');if(BARS.reduce((t,b)=>t+b.el.offsetWidth,0)<=innerWidth-16)break}}
   if(!lay._r&&!one){const ov=()=>{for(const x of ['b','t']){const a=(S[x]||[]).filter(vis);if(a.length<2)continue;const tot=a.reduce((t,b)=>t+b.el.offsetWidth,0)+GAP*(a.length-1);if(tot>innerWidth-8)return a}return null};
    B.classList.remove('hcmp','hsm');const U=window._bhU||52,E=Math.min(1,Math.max(.7,Math.min(innerWidth/1920,innerHeight/1080))),R=document.documentElement.style;
@@ -2207,7 +2217,7 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
   grip.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();grip.setPointerCapture(e.pointerId);const r=b.el.getBoundingClientRect();o={dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY};b.el.classList.add('bdrag')});
   grip.addEventListener('pointermove',e=>{if(!o)return;const el=b.el;sp(el,'right','auto');sp(el,'bottom','auto');sp(el,'left',(e.clientX-o.dx)+'px');sp(el,'top',(e.clientY-o.dy)+'px');dz.className=Math.hypot(e.clientX-o.x,e.clientY-o.y)>20?near(e,b.ok,side(b)):''});
   const end=e=>{if(!o)return;const mv=Math.hypot(e.clientX-o.x,e.clientY-o.y)>20;const rr=b.el.getBoundingClientRect(),wv=b.el.classList.contains('vv');o=null;b.el.classList.remove('bdrag');dz.className='';
-   if(mv&&e.type=='pointerup'){const s=near(e,b.ok,side(b)),v='lr'.includes(s);store.set('pos_'+b.k,v?e.clientY:e.clientX);store.set('ps_'+b.k,v==wv?(v?rr.top:rr.left):(v?e.clientY:e.clientX)-14);
+   if(mv&&e.type=='pointerup'){window._unmin&&window._unmin();const s=near(e,b.ok,side(b)),v='lr'.includes(s);store.set('pos_'+b.k,v?e.clientY:e.clientX);store.set('ps_'+b.k,v==wv?(v?rr.top:rr.left):(v?e.clientY:e.clientX)-14);
     if(b.k=='r'){if(s=='b'){if(!B.classList.contains('dk-h'))setPos('h')}else{store.set('rside',s);if(B.classList.contains('dk-h'))setPos('a')}}
     else store.set(b.k=='b2'?'b2s':'nside',s)}
    lay();setTimeout(lay,60);if(mv&&e.type=='pointerup'){const pb=b;setTimeout(()=>{if(fitBars(pb))toast('Pas assez de place sur le côté : barre remise en bas')},300)}};
@@ -2215,7 +2225,7 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
  /* 14-12 : barre sur le côté qui ne tient pas (déborde de l'écran ou de son cadre) → remise en bas */
  const over=b=>{const el=b.el;if(getComputedStyle(el).display=='none')return false;const r=el.getBoundingClientRect();if(!r.height)return false;if(r.top<-1||r.bottom>innerHeight+1||r.right>innerWidth+1)return true;for(const c of el.querySelectorAll('button,.ios-cap,.ios-pair,.ios-seg,.ios-ur')){if(!c.offsetParent||(b.k=='r'&&c.closest('.rb2')))continue;const q=c.getBoundingClientRect();if(q.width&&(q.right>r.right+8||q.left<r.left-8||q.bottom>r.bottom+4||q.top<r.top-4||q.bottom>innerHeight+1))return true}return false};
  function fitBars(pref){let n=0;for(let k=0;k<3;k++){const L=BARS.filter(b=>side(b)!='b'&&over(b));if(!L.length)break;const b=L.find(x=>x==pref)||L.find(x=>x.k=='n')||L.find(x=>x.k=='b2')||L[0];n++;
-  if(b.k=='r'){if(!B.classList.contains('dk-h'))setPos('h')}else store.set(b.k=='b2'?'b2s':'nside','b');store.set('pos_'+b.k,null);store.set('ps_'+b.k,null);lay()}if(n)setTimeout(lay,60);return n}
+  window._unmin&&window._unmin();if(b.k=='r'){if(!B.classList.contains('dk-h'))setPos('h')}else store.set(b.k=='b2'?'b2s':'nside','b');store.set('pos_'+b.k,null);store.set('ps_'+b.k,null);lay()}if(n)setTimeout(lay,60);return n}
  setTimeout(fitBars,1500);
  {let dI=B.classList.contains('diapo');new MutationObserver(()=>{const d=B.classList.contains('diapo');if(d!=dI){dI=d;setTimeout(()=>{if(fitBars())toast('Pas assez de place sur le côté : barre remise en bas')},500)}}).observe(B,{attributes:true,attributeFilter:['class']})}
  /* 13-12 : une fois, toutes les barres en bas (nouvelle position par défaut) ; ensuite seulement bas ou droite */
@@ -2250,11 +2260,20 @@ if(store.get('b2s',null)==null)store.set('b2s',rS());mkDrag(g,BARS[0]);mkDrag(g3
 
 
 /* 02-12 (nuit 6) : réduire les barres navigation et droite */
-{const mk=(el,k,after)=>{if(!el)return;const b=document.createElement('button');b.className='bmin';b.title='Réduire / déplier la barre';
+{const UM=[];window._unmin=()=>{let n=0;UM.forEach(([k,ap])=>{if(store.get(k,0)){store.set(k,0);ap();n++}});return n};/* 15-12 lot B : changement de position → barres dépliées */
+ const mk=(el,k,after)=>{if(!el)return;const b=document.createElement('button');b.className='bmin';b.title='Réduire / déplier la barre';
   const ap=()=>{const on=!!store.get(k,0);el.classList.toggle('xmin',on);b.innerHTML=on?'<span class=ic-plus></span>':'<span class=ic-minus></span>';dispatchEvent(new Event('resize'))};
   b.addEventListener('click',e=>{e.stopPropagation();store.set(k,store.get(k,0)?0:1);ap()});
-  const g=el.querySelector(after);g?g.after(b):el.prepend(b);ap()};
+  const g=el.querySelector(after);g?g.after(b):el.prepend(b);UM.push([k,ap]);ap()};
  mk($('#rnav'),'rnmin','.ngrip');mk($('#rail .rb2'),'rb2min','.rgrip')}
+/* 15-12 lot B : petite flèche au-dessus de Réglages (barre complète en bas) = masquer / réafficher la barre */
+{const B=document.body,f=document.createElement('button');f.id='bhid';f.type='button';B.appendChild(f);let lh=null;
+ const up=()=>{const one=B.classList.contains('ios-one');if(!one&&B.classList.contains('bhide'))B.classList.remove('bhide');const h=B.classList.contains('bhide');
+  f.style.display=one?'grid':'none';if(lh!==h){lh=h;f.innerHTML=h?'<span class=ic-chevron-up></span>':'<span class=ic-chevron-down></span>';f.title=h?"Afficher la barre d'outils":"Masquer la barre d'outils"}
+  if(!one)return;const rs=$('#rail .rb2 .rset'),u=$('#ios-one');if(!rs||!u)return;const r=rs.getBoundingClientRect(),q=u.getBoundingClientRect();if(!r.width||!q.height)return;
+  f.style.left=Math.round(Math.max(2,Math.min(innerWidth-f.offsetWidth-2,r.left+r.width/2-f.offsetWidth/2)))+'px';f.style.bottom=(h?0:Math.round(innerHeight-q.top))+'px'};
+ f.addEventListener('pointerdown',e=>e.stopPropagation());f.addEventListener('click',e=>{e.stopPropagation();B.classList.toggle('bhide');up()});
+ new MutationObserver(up).observe(B,{attributes:true,attributeFilter:['class']});addEventListener('resize',()=>setTimeout(up,80));setInterval(up,600);up()}
 /* 05-12 : toucher une poignée (sans glisser) = réduire / déplier la barre */
 {const tap=(gs,bs)=>{const g=$(gs);if(!g)return;let o=null,tm=null;g.title='Glisser : déplacer · Toucher : réduire / déplier';
   g.addEventListener('pointerdown',e=>{o={x:e.clientX,y:e.clientY,t:Date.now()}});
@@ -2769,7 +2788,16 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
 {T('classe',{t:'Ma classe',i:'<span class=ic-users></span>',c:'cl',w:640,h:600,init(b){
  b.innerHTML=`<div class="clh">Dans votre tableur, sélectionnez la colonne des prénoms (ou tout le tableau avec sa ligne d'en-tête « Prénom »), copiez, puis collez ici. La liste reste enregistrée dans ce navigateur.</div><textarea class="ta clt" rows="9" placeholder="Collez ici (Ctrl + V)"></textarea><div class="clp"></div><div class="row"><button class="pri ok"><span class=ic-check></span> Importer</button><button class="pst"><span class=ic-clipboard-paste></span> Coller</button><button class="clr"><span class=ic-trash-2></span> Vider la liste</button></div><div class="clc"></div>`;
  const ta=$('.clt',b),pv=$('.clp',b),cu=$('.clc',b);
- const upd=()=>{const E=eleves();cu.innerHTML=E.length?`<b>Liste actuelle : ${E.length} élève${E.length>1?'s':''}</b><br>${E.map(esc).join(' · ')}`:'<b>Aucune liste enregistrée.</b>';const t=$('#clnb');t&&(t.textContent=E.length?'('+E.length+')':'')};
+ /* 15-12 lot B : liste modifiable à l'unité (renommer, retirer, ajouter) */
+ const sv=(L,msg)=>{store.set('eleves',L.length?L.join('\n'):' ');store.set('elt',Date.now());elSync(true);upd();msg&&toast(msg)};
+ const absMap=f=>{const a=store.get('abs',null);if(a&&a.d==today()){a.l=f(a.l||[]);store.set('abs',a)}};
+ const upd=()=>{const E=eleves();cu.innerHTML=`<b>${E.length?`Liste actuelle : ${E.length} élève${E.length>1?'s':''}`:'Aucune liste enregistrée.'}</b>${E.length?' <span class="cle-h">Touchez un prénom pour le corriger.</span>':''}<div class="cle">${E.map((n,i)=>`<div class="cle-r"><input class="cle-n" data-i="${i}" value="${esc(n)}" aria-label="Prénom" autocomplete="off" spellcheck="false"><button class="cle-x" data-i="${i}" title="Retirer ${esc(n)}"><span class=ic-x></span></button></div>`).join('')}</div><div class="cle-a"><input class="cle-ni" placeholder="Prénom à ajouter" autocomplete="off" spellcheck="false"><button class="cle-ab"><span class=ic-plus></span> Ajouter</button></div>`;const t=$('#clnb');t&&(t.textContent=E.length?'('+E.length+')':'')};
+ const add=()=>{const ni=$('.cle-ni',cu),v=ni.value.replace(/\s+/g,' ').trim();if(!v)return ni.focus();const L=eleves();if(L.some(n=>n.toLowerCase()==v.toLowerCase()))return toast(v+' est déjà dans la liste');L.push(v);sv(L,'<span class=ic-check></span> '+esc(v)+' ajouté(e)');$('.cle-ni',cu).focus()};
+ cu.addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('cle-n'))return;const L=eleves(),i=+t.dataset.i,o=L[i],v=t.value.replace(/\s+/g,' ').trim();if(o==null)return upd();
+  if(!v||v==o){t.value=o;return}if(L.some((n,j)=>j!=i&&n.toLowerCase()==v.toLowerCase())){t.value=o;return toast(v+' est déjà dans la liste')}
+  L[i]=v;absMap(l=>l.map(n=>n==o?v:n));sv(L,'<span class=ic-check></span> '+esc(o)+' → '+esc(v))});
+ cu.addEventListener('keydown',e=>{if(e.key!='Enter')return;if(e.target.classList.contains('cle-ni')){e.preventDefault();add()}else if(e.target.classList.contains('cle-n')){e.preventDefault();e.target.blur()}});
+ cu.addEventListener('click',e=>{const x=e.target.closest('.cle-x');if(x){const L=eleves(),i=+x.dataset.i,o=L[i];if(o==null)return;askYes(x,'Retirer '+esc(o)+' ?',()=>{const L2=eleves(),j=L2.indexOf(o);if(j<0)return;L2.splice(j,1);absMap(l=>l.filter(n=>n!=o));sv(L2,esc(o)+' retiré(e)')});return}if(e.target.closest('.cle-ab'))add()});
  const prev=()=>{const P=elParse(ta.value);pv.innerHTML=ta.value.trim()?(P.length?`${P.length} prénom${P.length>1?'s':''} reconnu${P.length>1?'s':''} : ${P.map(esc).join(' · ')}`:'Aucun prénom reconnu'):''};
  ta.oninput=prev;
  $('.pst',b).onclick=async()=>{try{ta.value=await navigator.clipboard.readText();prev()}catch(e){ta.focus();toast('Faites Ctrl + V dans la zone')}};
