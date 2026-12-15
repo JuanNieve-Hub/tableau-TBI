@@ -220,10 +220,10 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   const walk=(n,col,d)=>{let e=document.createElement('div');e.className='mmn'+(d==0?' r':d==1?' a':'')+(n.id==sel?' sel':'');e.dataset.id=n.id;e.style.setProperty('--c',col);
    if(!n.x)e.classList.add('vide');
    if(M.libre){e.classList.add('libre');e.style.width=(n.w||(d?230:300))+'px';e.style.height=(n.h||(d?150:180))+'px';
-    e.innerHTML=`<div class="mmtx">${esc(n.x)}</div><svg class="mmk">${(n.ink||[]).map(trait).join('')}</svg>`+(encre()?'<div class="mmg" title="Glisser pour déplacer la case"><span class=ic-grip></span></div>':'')}
+    e.innerHTML=`<div class="mmtx">${esc(n.x)}</div><svg class="mmk">${(n.ink||[]).map(trait).join('')}</svg>`}
    else e.textContent=n.x;
    zz.appendChild(e);els[n.id]={e,col,d,n};n.k.forEach(c=>walk(c,d?col:c.c,d+1))};
-  $$('.mmn,.mmp',zz).forEach(e=>e.remove());walk(M.root,'#1d2433',0);
+  $$('.mmn,.mmp,.mmg',zz).forEach(e=>e.remove());walk(M.root,'#1d2433',0);
   for(const o of Object.values(els)){o.w=o.e.offsetWidth;o.h=o.e.offsetHeight}
   const GX=56,GY=14,ht=n=>{const o=els[n.id];o.bh=Math.max(o.h+(n.bt?34:0),n.k.reduce((s,c,i)=>s+ht(c)+(i?GY:0),0));return o.bh};
   ht(M.root);const R=els[M.root.id];R.x=-R.w/2;R.y=-R.h/2;R.dir=1;
@@ -243,6 +243,8 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
     if(c.bi?.length)TX+=`<g class="mmbi" data-bi="${c.id}" transform="translate(${L.f.x} ${L.f.y}) rotate(${L.f.a*180/Math.PI})">${c.bi.map(trait).join('')}</g>`;
     link(c)}};link(M.root);svg.innerHTML=`<defs>${DF}</defs>${P}${TX}${HB}`;
   for(const o of Object.values(els)){o.e.style.left=o.x+'px';o.e.style.top=o.y+'px'}
+  /* 15-12 soir : poignée hors de la case, coin haut gauche, pour déplacer en restant en stylo */
+  if(M.libre&&encre())for(const o of Object.values(els)){const g=document.createElement('div');g.className='mmg';g.dataset.id=o.n.id;g.title='Glisser pour déplacer la case';g.innerHTML='<span class=ic-grip-vertical></span>';g.style.setProperty('--c',o.d?o.col:'#1d2433');g.style.left=(o.x+10)+'px';g.style.top=(o.y-22)+'px';zz.appendChild(g)}
   const s=els[sel];if(s&&M.libre&&!encre()){const r=document.createElement('span');r.className='mmr'+(s.dir<0&&s.d?' g':'');s.e.appendChild(r)}
   if(s&&!(M.libre&&encre())){const p=document.createElement('button');p.type='button';p.className='mmp';p.title='Ajouter une branche';p.innerHTML='<span class=ic-plus></span>';
    p.style.left=(s.dir<0?s.x-42:s.x+s.w+8)+'px';p.style.top=(s.y+s.h/2-17)+'px';zz.appendChild(p)}
@@ -338,7 +340,7 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
  /* toucher : choisir ; toucher de nouveau : écrire ; glisser : déplacer la branche (ou la vue) */
  st.addEventListener('pointerdown',e=>{if(e.target.closest('.mmi,.mmzo,.mmbb'))return;e.preventDefault();clos();
   if(e.target.closest('.mmp')){setTimeout(()=>add(sel),0);return}
-  const el=e.target.closest('.mmn'),id=el&&el.dataset.id;
+  const gg=e.target.closest('.mmg'),el=gg?zz.querySelector(`.mmn[data-id="${gg.dataset.id}"]`):e.target.closest('.mmn'),id=el&&el.dataset.id;
   if(el&&e.target.closest('.mmr')){taille(e,el,id);return}
   const gr=!!e.target.closest('.mmg');/* 15-12 soir : poignée = déplacer la case sans quitter le stylo */
   if(el&&M.libre&&encre()&&!gr){ecrire(e,el,id);return}
