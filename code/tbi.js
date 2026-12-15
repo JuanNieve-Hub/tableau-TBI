@@ -33,10 +33,14 @@ function decompo(x){const s=String(R6(x));const[i,d='']=s.split('.');const a=[],
 
 /* ---------- fenêtres ---------- */
 const TOOLS={};let zTop=20,nOpen=0;
+/* 15-12 lot H : zone libre de l'écran (hors barres collées aux bords) */
+function freeR(){const f={l:0,t:0,r:innerWidth,b:innerHeight};document.querySelectorAll('#rail,#rnav,#rail .grp.rb2').forEach(e=>{if(!e.offsetWidth)return;const q=e.getBoundingClientRect();if(q.width>=q.height){if(q.top>innerHeight/2)f.b=Math.min(f.b,q.top-4);else f.t=Math.max(f.t,q.bottom+4)}else{if(q.left>innerWidth/2)f.r=Math.min(f.r,q.left-4);else f.l=Math.max(f.l,q.right+4)}});return f}
+window._freeR=freeR;
+const FIT_NO=new Set(['quiz','cartes','musee','nav','web','webcam','liens','avent','captures','dico','texte','classe','roue']);
 function openTool(id,arg){if(typeof cv!='undefined'&&cv.classList.contains('on'))toggleDraw(false);const T=TOOLS[id];const w=document.createElement('div');w.className='win c-'+T.c+(id=='web'||id=='nav'||id=='liens'||id=='webcam'?' wnav':'');w._id=id;w._arg=!!arg;
- const S=store.get('win_'+id,{}),W=Math.min(S.w||T.w||560,innerWidth-30),H=Math.min(S.h||T.h||460,innerHeight-60),off=(nOpen++%6)*32;
+ const FR=freeR(),S=store.get('win_'+id,{}),W=Math.min(S.w||T.w||560,FR.r-FR.l-12),H=Math.min(S.h||T.h||460,FR.b-FR.t-12),off=(nOpen++%6)*32;
  const L0=S.l!=null?Math.max(0,Math.min(innerWidth-160,S.l)):Math.max(6,(innerWidth-W)/2-80+off),T0=S.t!=null?Math.max(0,Math.min(innerHeight-80,S.t)):Math.max(6,(innerHeight-70-H)/2-40+off);
- w.style.cssText=`left:${L0}px;top:${T0}px;width:${W}px;height:${H}px;z-index:${++zTop}`;
+ w.style.cssText=`left:${Math.max(FR.l,Math.min(L0,FR.r-W-6))}px;top:${Math.max(FR.t,Math.min(T0,FR.b-H-6))}px;width:${W}px;height:${H}px;z-index:${++zTop}`;
  w.innerHTML=`<div class="wh"><span class="wt">${T.i} ${arg&&arg.t?esc(arg.t):T.t}</span><button data-a="m" title="Réduire le texte"><span class=ic-a-arrow-down></span></button><button data-a="p" title="Agrandir le texte"><span class=ic-a-arrow-up></span></button><button data-a="n" title="Réduire (la fenêtre reste ouverte)">▁</button><button data-a="x" title="Plein cadre"><span class=ic-maximize></span></button><button data-a="c" title="Fermer"><span class=ic-x></span></button></div><div class="wb"></div><div class="rz"></div>`;
  $('#wins').appendChild(w);let z=S.uf||1;w._uf=z;const az=()=>w.style.setProperty('--z',(w._fa||1)*z);if(z!=1)az();
  const sv=()=>{if(!w.isConnected||!w.offsetWidth)return;const o=store.get('win_'+id,{});if(w.classList.contains('max'))store.set('win_'+id,{...o,uf:z,mx:1});else store.set('win_'+id,{l:w.offsetLeft,t:w.offsetTop,w:w.offsetWidth,h:w.offsetHeight,uf:z,mx:0})};
@@ -62,15 +66,17 @@ function openTool(id,arg){if(typeof cv!='undefined'&&cv.classList.contains('on')
  $('.wh',w).addEventListener('pointerup',()=>setTimeout(sv,0));$('.rz',w).addEventListener('pointerup',()=>setTimeout(sv,0));
  try{T.init($('.wb',w),w,arg)}catch(e){$('.wb',w).textContent='Erreur : '+e.message}
  if(S.mx&&!w.classList.contains('max'))w.classList.add('max');
+ /* 15-12 lot H : tout outil sans fit se réduit (jamais s'agrandit) si son contenu déborde */
+ if(!T.fit&&!FIT_NO.has(id)){T.fit=1;T._fitAuto=1}if(T._fitAuto)w._fitMax=1;
  if(T.fit){const b=$('.wb',w);let ft;const rf=()=>{clearTimeout(ft);ft=setTimeout(()=>fitWin(w),120)};new ResizeObserver(rf).observe(b,{box:'border-box'});new MutationObserver(rf).observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});rf()}
  return w}
 function drag(hd,move,start){hd.addEventListener('pointerdown',e=>{if(e.target.tagName=='BUTTON')return;e.preventDefault();const s=start(),x=e.clientX,y=e.clientY;hd.setPointerCapture(e.pointerId);
  const mv=ev=>move(ev.clientX-x,ev.clientY-y,s),up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up)};hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up)})}
 const T=(id,o)=>TOOLS[id]=o;
 /* ajustement automatique du contenu à la taille de la fenêtre (outils de manipulation) */
-function fitWin(w){const b=$('.wb',w);if(!b||!w.isConnected||!b.clientWidth||w.classList.contains('mn'))return;let lo=.6,hi=2.4;
+function fitWin(w){const b=$('.wb',w);if(!b||!w.isConnected||!b.clientWidth||w.classList.contains('mn'))return;let lo=.45,hi=w._fitMax||2.4;
  for(let i=0;i<9;i++){const m=(lo+hi)/2;w.style.setProperty('--z',m);(b.scrollHeight<=b.clientHeight+1&&b.scrollWidth<=b.clientWidth+1)?lo=m:hi=m}
- w._fa=Math.max(1,lo);w.style.setProperty('--z',w._fa*(w._uf||1))}
+ w._fa=w._fitMax==1?Math.min(1,lo):lo;w.style.setProperty('--z',w._fa*(w._uf||1))}
 const chk=(k,l,on)=>`<label><input type="checkbox" data-k="${k}" ${on?'checked':''}> ${l}</label>`;
 const getChk=(b,keys)=>keys.filter(k=>$(`[data-k="${k}"]`,b)?.checked);
 
@@ -2488,14 +2494,14 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
  const turn=t=>`<div class="qz-turn" style="--c:${t.c}">Au tour de <b>${esc(t.n)}</b>${spk(t)?'<br><small>Porte-parole : '+esc(spk(t))+'</small>':''}</div>`;
  const triXY=(pos,j,N)=>{const am=((pos+.5)/N)*2*Math.PI-Math.PI/2,rr=j%2?303:257,da=(Math.floor(j/2)-1)*(j%2?.075:.093);return[+(350+rr*Math.cos(am+da)).toFixed(1),+(350+rr*Math.sin(am+da)).toFixed(1)]};
  const board=()=>{stopT();if(!G)return cfg();const t=G.t[G.cur];let h='';
-  if(G.g=='jeo'){const k=G.cols.length;h=`<div class="qz-side" style="flex:none;width:15vw">${turn(t)}<div style="opacity:.8;font-size:.85em;text-align:center">Choisissez une case</div></div><div class="qz-jg" style="grid-template-columns:repeat(${k},1fr);grid-template-rows:auto repeat(5,minmax(0,1fr))">${G.cols.map(d=>`<div class="h" style="--d:${QDc(d)[2]}">${esc(QDc(d)[1])}</div>`).join('')}${[0,1,2,3,4].map(r=>G.cols.map((d,c)=>`<button data-c="${c}" data-r="${r}" class="${G.cells[c][r]?'pl':''}">${(r+1)*100}</button>`).join('')).join('')}</div>`}
+  if(G.g=='jeo'){const k=G.cols.length;h=`<div class="qz-side" style="flex:none;width:15cqw">${turn(t)}<div style="opacity:.8;font-size:.85em;text-align:center">Choisissez une case</div></div><div class="qz-jg" style="grid-template-columns:repeat(${k},minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr))">${G.cols.map(d=>`<div class="h" style="--d:${QDc(d)[2]}">${esc(QDc(d)[1])}</div>`).join('')}${[0,1,2,3,4].map(r=>G.cols.map((d,c)=>`<button data-c="${c}" data-r="${r}" class="${G.cells[c][r]?'pl':''}">${(r+1)*100}</button>`).join('')).join('')}</div>`}
   if(G.g=='tri'){const N=G.tr.length,R1=332,R0=228,cx=350;const arc=(i)=>{const a0=(i/N)*2*Math.PI-Math.PI/2,a1=((i+1)/N)*2*Math.PI-Math.PI/2,p=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)} ${(cx+r*Math.sin(a)).toFixed(1)}`;return`M${p(R0,a0)}L${p(R1,a0)}A${R1} ${R1} 0 0 1 ${p(R1,a1)}L${p(R0,a1)}A${R0} ${R0} 0 0 0 ${p(R0,a0)}Z`};
    const cel=G.tr.map((c,i)=>{const col=QDc(c.d)[2],am=((i+.5)/N)*2*Math.PI-Math.PI/2,x=cx+280*Math.cos(am),y=cx+280*Math.sin(am);return`<path data-ci="${i}" d="${arc(i)}" fill="${col}" fill-opacity="${c.c?1:.62}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>${c.c?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="21" fill="#fff"/><text x="${x.toFixed(1)}" y="${(y+8).toFixed(1)}" text-anchor="middle" font-size="23" font-weight="700" fill="${col}">★</text>`:''}`}).join('');
    const ly=[...Array(9)].map((_,k)=>`<div class="qz-ly" style="transform:translateZ(${-(k+1)*3}px);background:${k<8?`hsl(220 8% ${74-k*3}%)`:'#6f7480'}"></div>`).join('');
    const pw=G.t.map((tt,j)=>{const[x,y]=triXY(tt.pos,j,N);return`<div class="qz-pw${j==G.cur?' cur':''}" data-j="${j}" style="left:${x/7}%;top:${y/7}%"><i class="qz-shd"></i><div class="qz-pwi" title="${esc(tt.n)}">${qPiece(tt.sh||QPW[j%QPW.length][0],tt.c,'p'+j)}</div></div>`}).join('');
    h=`<div class="qz-3d"><div class="qz-gnd"></div><div class="qz-plane">${ly}<svg viewBox="0 0 700 700"><defs><radialGradient id="qzc" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e6eb"/></radialGradient><linearGradient id="qzr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe2e8"/></linearGradient></defs><circle cx="350" cy="350" r="346" fill="url(#qzr)" stroke="#c7cad1" stroke-width="2"/>${cel}<circle cx="350" cy="350" r="224" fill="url(#qzc)"/><circle cx="350" cy="350" r="224" fill="none" stroke="#fff" stroke-width="4"/></svg>
     <i class="qz-dsh"></i><div class="qz-dz"><div class="qz-cube" style="transform:${qCubeT(G.dl)}">${[1,2,3,4,5,6].map(v=>`<div class="f f${v}">${qDieIn(v)}</div>`).join('')}</div></div>${pw}</div></div>
-   <div class="qz-side">${turn(t)}<div class="qz-dres">${G.die?`Dé : <b>${G.die}</b>`:'&nbsp;'}</div><button class="bt pri qroll" style="font-size:1.2em"><span class=ic-dices></span> Lancer le dé</button><div class="qz-leg">${G.doms.map(d=>`<i style="--d:${QDc(d)[2]}"></i><span>${esc(QDc(d)[1])}</span>`).join('')}</div><div style="font-size:.8em;color:#6e6e73;max-width:22vw">Case ★ : question difficile, la bonne réponse donne la part de la catégorie. Bonne réponse : l'équipe rejoue.</div></div>`}
+   <div class="qz-side">${turn(t)}<div class="qz-dres">${G.die?`Dé : <b>${G.die}</b>`:'&nbsp;'}</div><button class="bt pri qroll" style="font-size:1.2em"><span class=ic-dices></span> Lancer le dé</button><div class="qz-leg">${G.doms.map(d=>`<i style="--d:${QDc(d)[2]}"></i><span>${esc(QDc(d)[1])}</span>`).join('')}</div><div style="font-size:.8em;color:#6e6e73;max-width:22cqw">Case ★ : question difficile, la bonne réponse donne la part de la catégorie. Bonne réponse : l'équipe rejoue.</div></div>`}
   if(G.g=='qvg'){const L=G.lad.length;h=`<div class="qz-side">${turn(t)}<div style="opacity:.85">Palier ${t.lv+1} : ${G.lad[Math.min(t.lv,L-1)]} points</div><button class="bt pri qnext" style="font-size:1.3em"><span class=ic-circle-help></span> Question suivante</button><button class="bt qend"><span class=ic-flag></span> Terminer la partie</button></div>
    <div class="qz-lad">${G.lad.map((v,i)=>`<div class="d${i<L/3?1:i<2*L/3?2:3}"><span class="v">${v}</span><span class="tk">${G.t.filter(x=>x.lv==i&&!x.fin).map(x=>`<span class="qz-tk" style="--c:${x.c}" title="${esc(x.n)}"></span>`).join('')}</span></div>`).join('')}<div class="top"><span class=ic-trophy></span> Sommet <span class="tk">${G.t.filter(x=>x.fin).map(x=>`<span class="qz-tk" style="--c:${x.c}"></span>`).join('')}</span></div></div>`}
   b.innerHTML=bar()+`<div class="qz-main">${h}</div>`;wireBar();
@@ -2562,7 +2568,7 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
   R();runT()};
  /* ---------- fin ---------- */
  const fin=W=>{stopT();const S=G.t.map((t,i)=>({t,i})).sort((a,c)=>G.g=='tri'?(c.t.pa.length-a.t.pa.length)||(c.t.s-a.t.s):(c.t.s-a.t.s));const top=W||S[0].t;
-  const pod=[S[1],S[0],S[2]].filter(Boolean),hh={0:'34vh',1:'24vh',2:'16vh'};
+  const pod=[S[1],S[0],S[2]].filter(Boolean),hh={0:'34cqh',1:'24cqh',2:'16cqh'};
   b.innerHTML=bar()+`<div class="qz-main" style="flex-direction:column"><div style="font-size:2.4em;font-weight:700;color:#ffd54f"><span class=ic-trophy></span> ${!W&&S[1]&&S[1].t.s==S[0].t.s&&(G.g!='tri'||S[1].t.pa.length==S[0].t.pa.length)?'Égalité !':esc(top.n)+' gagne !'}</div>
    <div class="qz-pod">${pod.map(x=>{const r=S.indexOf(x);return`<div style="--c:${x.t.c}"><b>${esc(x.t.n)}</b><span>${G.g=='tri'?x.t.pa.length+' part(s) · ':''}${x.t.s} pts</span><div class="blk" style="height:${hh[r]}">${r+1}</div></div>`}).join('')}</div>
    ${S.length>3?`<div style="opacity:.85">${S.slice(3).map((x,k)=>`${k+4}. ${esc(x.t.n)} (${x.t.s})`).join(' · ')}</div>`:''}
@@ -2804,4 +2810,17 @@ window.__tbi={toast,askYes,store,idb,esc,drag,outils:()=>({TOOLS,MENU}),ouvrirOu
  ouvrirSrc(o,key){pdf=o;cur=key;busy=false;document.body.classList.add('xpdf');warn('');smsg('');pg=Math.max(1,Math.min(o.numPages,(store.get('pos',{})[key])||1));if(document.body.classList.contains('diapo'))show();else setDiapo(true)},
  page(n){if(!pdf)return;pg=Math.max(1,Math.min(pdf.numPages,n));show()},
  etat:()=>({pdf,cur,pg}),redessiner(){if(pdf){busy=false;show()}}};
+
+/* 15-12 lot H : changement de résolution → fenêtres ramenées dans l'écran */
+addEventListener('resize',()=>{clearTimeout(window._rzw);window._rzw=setTimeout(()=>{const FR=freeR();$$('#wins .win').forEach(w=>{if(w.classList.contains('max')||w.classList.contains('mn'))return;
+ const W=Math.min(w.offsetWidth,FR.r-FR.l-12),H=Math.min(w.offsetHeight,FR.b-FR.t-12);w.style.width=W+'px';w.style.height=H+'px';
+ w.style.left=Math.max(FR.l,Math.min(w.offsetLeft,FR.r-W-6))+'px';w.style.top=Math.max(FR.t,Math.min(w.offsetTop,FR.b-H-6))+'px'})},200)});
+
+/* 15-12 lot H : avertissement si l'affichage sort des cibles (1920×1080 ou 1280×800, mise à l'échelle Windows 100 %) */
+{const chk=()=>{if(store.get('resok',0))return;const d=window.devicePixelRatio||1,w=Math.round(screen.width*d),h=Math.round(screen.height*d),ok=Math.abs(d-1)<.01&&((w==1920&&h==1080)||(w==1280&&h==800));
+ let e=document.getElementById('resw');if(ok){e&&e.remove();return}if(e)return;
+ e=document.createElement('div');e.id='resw';
+ e.innerHTML=`<span class=ic-triangle-alert></span><div><b>Affichage non prévu : ${w} × ${h}, mise à l'échelle ${Math.round(d*100)} %</b><br><small>L'outil est réglé pour 1920 × 1080 (PC) et 1280 × 800 (VPI de l'école), mise à l'échelle 100 %. Windows : clic droit sur le bureau › Paramètres d'affichage › choisir l'écran du TBI › Échelle : 100 % › Résolution : 1280 × 800 (ou 1920 × 1080).</small></div><button data-r="1" title="Ne plus afficher">Ne plus afficher</button><button data-r="0" title="Fermer"><span class=ic-x></span></button>`;
+ e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.r=='1')store.set('resok',1);e.remove()};document.body.appendChild(e)};
+ setTimeout(chk,1500);matchMedia('(resolution: 1dppx)').addEventListener?.('change',chk);addEventListener('resize',()=>{clearTimeout(window._rsw);window._rsw=setTimeout(chk,800)})}
 }

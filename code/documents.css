@@ -98,3 +98,9 @@
 
 /* 14-12 : le texte qui dépasse un peu de sa zone (jambages p, g, q) reste visible, comme dans PowerPoint ; les caches restent au premier plan */
 .ed-o.ed-texte{overflow:visible}
+
+/* 15-12 lot H : barre fluide, libellés jamais superposés */
+.ed-bar{flex-wrap:wrap;row-gap:2px;padding:clamp(4px,.6vh,8px) clamp(6px,.8vw,12px)}
+.ed-bar>button{flex:none;min-width:max(clamp(44px,4.2vw,64px),max-content);padding:clamp(3px,.5vh,6px) clamp(4px,.5vw,8px);font-size:clamp(11px,1.05vw,14px)}
+.ed-bar>button [class^=ic-]{font-size:clamp(18px,1.75vw,24px)}
+#ed-edit .ed-bar{flex-wrap:nowrap}

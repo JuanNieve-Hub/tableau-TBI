@@ -340,10 +340,10 @@
 #ios#ios#ios#ios#ios#ios #wins .win.max .wh{padding-right:calc(var(--trw,0px) + 22px)!important}
 
 /* ===== 13-12 soir : réglages du Quiz par équipes (onglets Jeu / Équipes / Questions) ===== */
-#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:1.4vh 2vw 0;font-family:var(--sf);color:#1c1c1e;background:radial-gradient(60% 45% at 12% 0%,rgba(0,122,255,.13),transparent),radial-gradient(55% 45% at 92% 8%,rgba(175,82,222,.11),transparent),#f2f2f7}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:1.4cqh;padding:1.4cqh 2cqw 0;font-family:var(--sf);color:#1c1c1e;background:radial-gradient(60% 45% at 12% 0%,rgba(0,122,255,.13),transparent),radial-gradient(55% 45% at 92% 8%,rgba(175,82,222,.11),transparent),#f2f2f7}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg button{font-family:var(--sf);cursor:pointer;color:#1c1c1e;transition:background .15s,transform .1s,box-shadow .15s}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg button:active{transform:scale(.97)}
-#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg h2{font-size:.82em;font-weight:700;color:#6c6c70;margin:1.2vh 0 .7vh 14px;text-transform:none;letter-spacing:0}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg h2{font-size:.82em;font-weight:700;color:#6c6c70;margin:1.2cqh 0 .7cqh 14px;text-transform:none;letter-spacing:0}
 /* onglets */
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(960px,100%);padding:5px;border-radius:999px;background:rgba(118,118,128,.14);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tabs button{display:flex;align-items:center;justify-content:center;gap:.7em;padding:.55em .8em;border:0;border-radius:999px;background:transparent;min-width:0}
@@ -355,10 +355,10 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tabs button.on>[class^=ic-]{color:#007aff}
 /* contenu */
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-body{flex:1;min-height:0;width:100%;overflow:auto}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-in{width:min(1240px,100%);margin:0 auto;padding:0 6px 2vh}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-in{width:min(1240px,100%);margin:0 auto;padding:0 6px 2cqh}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-card{background:rgba(255,255,255,.78);border-radius:24px;box-shadow:0 2px 14px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.08),inset 0 1px 0 #fff;overflow:hidden}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-games+.qzc-card{margin-top:1.4vh}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-li{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:1em;padding:.7vh 20px;margin:0;font-size:1em}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-games+.qzc-card{margin-top:1.4cqh}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-li{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:1em;padding:.7cqh 20px;margin:0;font-size:1em}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-li+.qzc-li{border-top:.5px solid rgba(60,60,67,.18)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-li>span{display:flex;flex-direction:column;line-height:1.3}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-li b{font-size:.95em;font-weight:600}
@@ -375,7 +375,7 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-seg button.on{background:#fff;color:#007aff;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 /* mode */
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes button{display:flex;align-items:center;gap:.8em;text-align:left;padding:1.3vh 22px;border:2.5px solid transparent;border-radius:24px;background:rgba(255,255,255,.78);box-shadow:0 2px 14px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.08)}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes button{display:flex;align-items:center;gap:.8em;text-align:left;padding:1.3cqh 22px;border:2.5px solid transparent;border-radius:24px;background:rgba(255,255,255,.78);box-shadow:0 2px 14px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.08)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes button>[class^=ic-]{font-size:2em;color:#8e8e93;flex:none}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes button span:not([class]){display:flex;flex-direction:column}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes small{font-size:.75em;color:#6c6c70}
@@ -383,7 +383,7 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes button.on>[class^=ic-]{color:#007aff}
 /* jeux */
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-games button{--g:#007aff;display:flex;flex-direction:column;align-items:center;gap:.3vh;text-align:center;padding:1.2vh 16px;border:2.5px solid transparent;border-radius:28px;background:rgba(255,255,255,.78);box-shadow:0 2px 14px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.08)}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-games button{--g:#007aff;display:flex;flex-direction:column;align-items:center;gap:.3cqh;text-align:center;padding:1.2cqh 16px;border:2.5px solid transparent;border-radius:28px;background:rgba(255,255,255,.78);box-shadow:0 2px 14px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.08)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-games button:nth-child(2){--g:#af52de}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-games button:nth-child(3){--g:#ff9500}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-games i{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:.65em;font-style:normal;font-size:1.3em;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--g) 65%,#fff),var(--g));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 4px 12px color-mix(in srgb,var(--g) 35%,transparent)}
@@ -397,8 +397,8 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .bt:disabled{opacity:.4;cursor:default}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-sp{flex:1}
 /* équipes */
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:.6vh 0 1.4vh 6px}
-#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-pool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 1.4vh;padding:1.2vh 18px;border:0;border-radius:24px;background:rgba(118,118,128,.12)}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:.6cqh 0 1.4cqh 6px}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-pool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 1.4cqh;padding:1.2cqh 18px;border:0;border-radius:24px;background:rgba(118,118,128,.12)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-pool>b{font-size:.82em;color:#6c6c70;margin-right:4px}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-tms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-tms.n2,#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-tms.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -407,19 +407,19 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qzc-th .qz-sw{width:2em;height:2em;min-height:0;border:3px solid #fff!important;border-radius:50%;background:var(--c)!important;box-shadow:0 1px 5px rgba(0,0,0,.25)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qzc-th input{flex:1 1 0;width:0!important;min-width:0!important;font:700 1em var(--sf)!important;border:0!important;border-radius:999px!important;padding:.3em .9em;background:rgba(255,255,255,.85)!important}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-shp{width:2.3em;height:2.3em;border:0;border-radius:50%;background:#fff}
-#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-mb{flex:1;min-height:9vh;align-content:flex-start;border:1.5px dashed rgba(60,60,67,.2);border-radius:16px;background:rgba(255,255,255,.55);padding:8px}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-mb{flex:1;min-height:9cqh;align-content:flex-start;border:1.5px dashed rgba(60,60,67,.2);border-radius:16px;background:rgba(255,255,255,.55);padding:8px}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-mb.ov,#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-pool.ov{outline:3px solid #007aff;background:rgba(0,122,255,.1)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-chip{border:0;border-radius:999px;padding:.3em .9em;box-shadow:0 1px 4px rgba(0,0,0,.16)}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-hint{font-size:.74em;color:#8e8e93;margin:1.2vh 14px 0}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-hint{font-size:.74em;color:#8e8e93;margin:1.2cqh 14px 0}
 /* questions */
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-duo h2,#ios#ios#ios#ios#ios#ios .wb.qz .qzc-hd h2{margin-top:.8vh}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-duo h2,#ios#ios#ios#ios#ios#ios .wb.qz .qzc-hd h2{margin-top:.8cqh}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-pills{display:flex;gap:8px}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-pill,#ios#ios#ios#ios#ios#ios .wb.qz .qzc-tile{position:relative;cursor:pointer;margin:0;background:rgba(255,255,255,.78);box-shadow:0 1px 8px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.1);user-select:none}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-pill input,#ios#ios#ios#ios#ios#ios .wb.qz .qzc-tile input{position:absolute;opacity:0;pointer-events:none}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-pill{flex:1;display:flex;justify-content:center;align-items:center;min-height:2.5em;border-radius:999px;font-weight:700;font-size:.95em}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-pill:has(input:checked){background:#007aff;color:#fff;box-shadow:0 3px 10px rgba(0,122,255,.35)}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-hd{display:flex;align-items:center;gap:8px;margin-top:1.2vh}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-hd{display:flex;align-items:center;gap:8px;margin-top:1.2cqh}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-hd h2{flex:1}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tiles.cg{grid-template-columns:repeat(4,1fr);gap:8px}
@@ -428,9 +428,9 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tile:has(input:checked){color:#1c1c1e;background:color-mix(in srgb,var(--d,#007aff) 0%,#fff);box-shadow:0 2px 10px rgba(0,0,0,.1),inset 0 0 0 2px #007aff}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tile input:checked+i{background:var(--d)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tile input:checked+i::after{content:"✓";font-size:.72em;font-weight:800;line-height:1}
-#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-btb{margin-top:1.4vh;padding:12px 18px;border:0;border-radius:24px;background:rgba(255,255,255,.78)}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-btb{margin-top:1.4cqh;padding:12px 18px;border:0;border-radius:24px;background:rgba(255,255,255,.78)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qz-btb small{display:block;color:#6c6c70;font-size:.8em}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-bank{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2vh 0 0 14px;font-size:.85em;color:#8e8e93}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-bank{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2cqh 0 0 14px;font-size:.85em;color:#8e8e93}
 /* barre du bas */
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-foot{flex:none;display:flex;align-items:center;gap:12px;width:min(960px,100%);margin-bottom:calc(var(--bh,38px) + 24px);padding:8px 8px 8px 26px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 8px 30px rgba(0,0,0,.14),inset 0 0 0 .5px rgba(0,0,0,.1),inset 0 1px 0 #fff}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-sum{flex:1;display:flex;flex-direction:column;line-height:1.25;min-width:0}
@@ -441,12 +441,12 @@
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qzc-foot .bt.pri{background:#007aff;color:#fff;font-size:1.15em;padding:.5em 2em;box-shadow:0 4px 14px rgba(0,122,255,.4),inset 0 1px 1px rgba(255,255,255,.35)}
 #ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg .qzc-foot .bt.pri:hover{background:#0a84ff}
 @media (max-height:900px){
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-games button{padding:.8vh 12px}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-games button{padding:.8cqh 12px}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-games i{width:1.8em;height:1.8em;font-size:1.15em}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes button{padding:.7vh 20px}
-#ios#ios#ios#ios#ios#ios .wb.qz .qzc-li{padding:.45vh 20px}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-modes button{padding:.7cqh 20px}
+#ios#ios#ios#ios#ios#ios .wb.qz .qzc-li{padding:.45cqh 20px}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-seg button{min-height:1.8em;padding:.25em .9em}
-#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg{gap:.8vh;padding-top:.8vh}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-cfg{gap:.8cqh;padding-top:.8cqh}
 #ios#ios#ios#ios#ios#ios .wb.qz .qzc-tabs button{padding:.35em .8em}
 }
 
@@ -546,3 +546,28 @@
 #ios#ios#ios#ios#ios#ios body:not(.diapo) #rnav .ios-cap button.ed-modp{display:none!important}
 /* 14-12 20h : fond de la barre unique au-dessus des annotations (#ink z 8), juste sous les barres (z 1000) */
 #ios#ios#ios#ios#ios#ios #ios-one,#ios#ios#ios#ios#ios#ios body.diapo #ios-one{z-index:999}
+
+/* ===== 15-12 lot H : affichage fluide (règles communes : voir mode d'emploi) ===== */
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-main{container-type:size;min-width:0}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-side{min-width:0;max-width:22cqw}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-turn{overflow-wrap:anywhere}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-jg{min-width:0;min-height:0}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-jg .h{min-width:0;overflow-wrap:anywhere;hyphens:auto;font-size:clamp(.6em,1.35cqw,1.05em);line-height:1.15}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-jg button{min-height:0;min-width:0;padding:0;font-size:clamp(.9em,min(9cqh,3.1cqw),2.4em)}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-plane{width:min(118cqh,62cqw);margin-top:0}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-gnd{width:min(98cqh,52cqw);height:min(36cqh,19cqw)}
+@container (max-height:560px){#ios .wb.qz .qz-pwi{scale:.72}#ios .wb.qz .qz-cube,#ios .wb.qz .qz-dsh{scale:.75}}
+@container (max-height:420px){#ios .wb.qz .qz-pwi{scale:.55}#ios .wb.qz .qz-cube,#ios .wb.qz .qz-dsh{scale:.6}}
+#ios#ios#ios#ios#ios#ios #wins .win .wb.qz{font-size:clamp(14px,2.75cqh,26px)!important}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-q{gap:1.1cqh;padding:1.6cqh 2.2cqw}
+#ios#ios#ios#ios#ios#ios .wb.qz .qz-txt{font-size:clamp(1.3em,6.5cqh,2.3em)}
+.vpad{gap:min(6px,.8cqh)}
+.vpad.num{grid-template-columns:repeat(4,clamp(44px,9cqh,64px))}
+.vpad.txt{grid-template-columns:repeat(10,clamp(32px,4.2cqw,50px))}
+#ios .vpad button{height:clamp(32px,6.6cqh,54px)}
+/* 15-12 lot H : les libellés ne se chevauchent jamais — le bouton s'élargit à la taille de son libellé (les barres se réduisent ensuite par paliers via lay()) */
+#ios#ios#ios#ios#ios#ios #rail button.ios-t,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button{width:auto!important;min-width:var(--tw)!important;padding-inline:max(2px,calc(var(--bh) * .08))!important;flex:none!important}
+.pxg{width:min(100%,21.8em)!important;gap:.27em!important}
+#resw{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:4000;display:flex;align-items:center;gap:12px;max-width:min(860px,94vw);padding:10px 12px 10px 16px;border-radius:18px;background:rgba(255,248,230,.97);color:#3a2a00;box-shadow:0 10px 30px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.15);font:500 clamp(13px,1.1vw,16px)/1.3 var(--sf)}
+#resw>span{font-size:1.6em;color:#c77700;flex:none}#resw small{opacity:.85}
+#resw button{flex:none;border:0;border-radius:999px;background:rgba(0,0,0,.07);padding:.4em .9em;font:inherit;cursor:pointer;color:inherit}
