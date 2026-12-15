@@ -186,7 +186,7 @@ T('score',{t:'Score',i:'<span class=ic-trophy></span>',c:'cl',w:640,h:340,init(b
 /* ----- Carte mentale (14-12) : arbre rangé automatiquement, branches à droite et à gauche, cartes mémorisées (tbi_mental) ----- */
 T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h:660,init(b,w){
  const CO=['#1565c0','#c62828','#2e7d32','#ef6c00','#8e24aa','#00838f','#6d4c41','#455a64'];
- let D=store.get('mental',null),M,sel=null,H=[],V={s:1,x:0,y:0};
+ let D=store.get('mental',null),M,sel=null,selB=null,H=[],V={s:1,x:0,y:0},G={};const PF='mmb'+Math.random().toString(36).slice(2,7)+'-';
  /* mode d'écriture = celui de la barre du bas (clic, stylo, surligneur, formes, gomme, couleur, épaisseur) */
  const encre=()=>cv.classList.contains('on')&&pen.m!='lasso';
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -202,6 +202,19 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
  const titre=m=>m.root.x.trim()||'Carte sans titre';
  const liste=()=>ml.innerHTML=Object.entries(D.maps).map(([id,m])=>`<option value="${id}"${id==D.cur?' selected':''}>${esc(titre(m))}</option>`).join('');
  const trait=k=>`<path d="M${k.p.map(q=>q.join(' ')).join('L')}${k.p.length<2?'h.1':''}" stroke="${k.c}" stroke-width="${k.w||3.5}"/>`;
+ /* 15-12 lot D : branches interactives (style, flèches, texte qui suit la courbe, écriture à main levée, insertion d'une case) */
+ const bz=q=>`M${q[0]} ${q[1]}C${q.slice(2).join(' ')}`;
+ const bp=(q,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return[a*q[0]+b*q[2]+c*q[4]+d*q[6],a*q[1]+b*q[3]+c*q[5]+d*q[7]]};
+ /* repère au milieu de la branche : origine = milieu, axe = tangente (toujours lisible de gauche à droite) */
+ const rep=q=>{const m=bp(q,.5),dx=q[6]+q[4]-q[2]-q[0],dy=q[7]+q[5]-q[3]-q[1];let a=Math.atan2(dy,dx);if(dx<-1e-6)a+=Math.PI;return{x:m[0],y:m[1],a}};
+ const fleche=(q,fin,sw)=>{const T=fin?[q[6],q[7]]:[q[0],q[1]];let B=fin?[q[4],q[5]]:[q[2],q[3]];if(Math.hypot(T[0]-B[0],T[1]-B[1])<1)B=fin?[q[0],q[1]]:[q[6],q[7]];
+  const l=Math.hypot(T[0]-B[0],T[1]-B[1])||1,ux=(T[0]-B[0])/l,uy=(T[1]-B[1])/l,L=sw*2.6+9,W=sw*1.7+6;return[T,[T[0]-ux*L-uy*W,T[1]-uy*L+ux*W],[T[0]-ux*L+uy*W,T[1]-uy*L-ux*W]]};
+ const lien=(c,o,q)=>{const bs=c.bs||{},sw=bs.e||Math.max(2.5,7-o.d*1.5),fl=[];if(bs.a&1)fl.push(fleche(q,0,sw));if(bs.a&2)fl.push(fleche(q,1,sw));
+  return{q,c,col:bs.c||o.col,sw,da:bs.t=='t'?[sw*3,sw*2]:bs.t=='d'?[.01,sw*2.2]:null,fl,f:rep(q),rq:q[6]<q[0]-1e-6?[q[6],q[7],q[4],q[5],q[2],q[3],q[0],q[1]]:q}};
+ /* une branche annotée s'allonge pour que le texte ou l'écriture y tienne */
+ const mes=document.createElement('canvas').getContext('2d');
+ const ecart=c=>{let g=56;if(c.bt){mes.font=`700 18px ${getComputedStyle(svg).fontFamily}`;g=Math.max(g,mes.measureText(c.bt).width+56)}
+  if(c.bi?.length){const x=c.bi.flatMap(t=>t.p.map(q=>Math.abs(q[0])));g=Math.max(g,2*Math.max(...x)+40)}const a=c.bs?.a||0;if(a&&(c.bt||c.bi?.length)){const w=c.bs.e||5;g+=((a&1)+(a>>1&1))*(w*2.6+9)}return Math.min(g,700)};
  /* disposition : chaque sous-arbre occupe sa propre bande verticale, aucune boîte ne se chevauche */
  function lay(){const els={};
   const walk=(n,col,d)=>{let e=document.createElement('div');e.className='mmn'+(d==0?' r':d==1?' a':'')+(n.id==sel?' sel':'');e.dataset.id=n.id;e.style.setProperty('--c',col);
@@ -212,24 +225,30 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
    zz.appendChild(e);els[n.id]={e,col,d,n};n.k.forEach(c=>walk(c,d?col:c.c,d+1))};
   $$('.mmn,.mmp',zz).forEach(e=>e.remove());walk(M.root,'#1d2433',0);
   for(const o of Object.values(els)){o.w=o.e.offsetWidth;o.h=o.e.offsetHeight}
-  const GX=56,GY=14,ht=n=>{const o=els[n.id];o.bh=Math.max(o.h,n.k.reduce((s,c,i)=>s+ht(c)+(i?GY:0),0));return o.bh};
+  const GX=56,GY=14,ht=n=>{const o=els[n.id];o.bh=Math.max(o.h+(n.bt?34:0),n.k.reduce((s,c,i)=>s+ht(c)+(i?GY:0),0));return o.bh};
   ht(M.root);const R=els[M.root.id];R.x=-R.w/2;R.y=-R.h/2;R.dir=1;
   const put=(L,p,dir)=>{let y=p.y+p.h/2-L.reduce((s,c,i)=>s+els[c.id].bh+(i?GY:0),0)/2;
-   for(const c of L){const o=els[c.id];o.dir=dir;o.x=dir>0?p.x+p.w+GX:p.x-GX-o.w;o.y=y+(o.bh-o.h)/2;y+=o.bh+GY;put(c.k,o,dir)}};
+   for(const c of L){const o=els[c.id],gx=ecart(c);o.dir=dir;o.x=dir>0?p.x+p.w+gx:p.x-gx-o.w;o.y=y+(o.bh-o.h)/2;y+=o.bh+GY;put(c.k,o,dir)}};
   put(M.root.k.filter(c=>c.s>0),R,1);put(M.root.k.filter(c=>c.s<0),R,-1);
   /* décalages faits à la main (glisser) : hérités par les sous-branches */
   const move=(n,dx,dy)=>{const o=els[n.id];dx+=n.dx||0;dy+=n.dy||0;o.x+=dx;o.y+=dy;n.k.forEach(c=>move(c,dx,dy))};move(M.root,0,0);
-  let P='';const link=n=>{const p=els[n.id];for(const c of n.k){const o=els[c.id],px=p.x+p.w/2,py=p.y+p.h/2,ox=o.x+o.w/2,oy=o.y+o.h/2;let t;
-    if(Math.max(o.x-p.x-p.w,p.x-o.x-o.w)>=8){const r=ox>px,x1=r?p.x+p.w:p.x,x2=r?o.x:o.x+o.w,mx=(x1+x2)/2;t=`M${x1} ${py}C${mx} ${py} ${mx} ${oy} ${x2} ${oy}`}
-    else{const bas=oy>py,y1=bas?p.y+p.h:p.y,y2=bas?o.y:o.y+o.h,my=(y1+y2)/2;t=`M${px} ${y1}C${px} ${my} ${ox} ${my} ${ox} ${y2}`}
-    P+=`<path d="${t}" stroke="${o.col}" stroke-width="${Math.max(2.5,7-o.d*1.5)}"/>`;link(c)}};link(M.root);svg.innerHTML=P;
+  let P='',HB='',TX='',DF='';G={};const link=n=>{const p=els[n.id];for(const c of n.k){const o=els[c.id],px=p.x+p.w/2,py=p.y+p.h/2,ox=o.x+o.w/2,oy=o.y+o.h/2;let q;
+    if(Math.max(o.x-p.x-p.w,p.x-o.x-o.w)>=8){const r=ox>px,x1=r?p.x+p.w:p.x,x2=r?o.x:o.x+o.w,mx=(x1+x2)/2;q=[x1,py,mx,py,mx,oy,x2,oy]}
+    else{const bas=oy>py,y1=bas?p.y+p.h:p.y,y2=bas?o.y:o.y+o.h,my=(y1+y2)/2;q=[px,y1,px,my,ox,my,ox,y2]}
+    const L=lien(c,o,q),t=bz(q);G[c.id]=L;
+    P+=`<path d="${t}" stroke="${L.col}" stroke-width="${L.sw}"${L.da?` stroke-dasharray="${L.da.join(' ')}"`:''}/>`;
+    for(const f of L.fl)P+=`<path d="M${f.map(z=>z.join(' ')).join('L')}Z" fill="${L.col}" stroke="${L.col}" stroke-width="${L.sw}" stroke-linejoin="round"/>`;
+    HB+=`<path class="mmhb${c.id==selB?' on':''}" data-b="${c.id}" d="${t}"/>`;
+    if(c.bt){DF+=`<path id="${PF}${c.id}" d="${bz(L.rq)}"/>`;TX+=`<text class="mmbt" fill="${L.col}" dy="${-(L.sw/2+7)}"><textPath href="#${PF}${c.id}" startOffset="50%" text-anchor="middle">${esc(c.bt)}</textPath></text>`}
+    if(c.bi?.length)TX+=`<g class="mmbi" data-bi="${c.id}" transform="translate(${L.f.x} ${L.f.y}) rotate(${L.f.a*180/Math.PI})">${c.bi.map(trait).join('')}</g>`;
+    link(c)}};link(M.root);svg.innerHTML=`<defs>${DF}</defs>${P}${TX}${HB}`;
   for(const o of Object.values(els)){o.e.style.left=o.x+'px';o.e.style.top=o.y+'px'}
   const s=els[sel];if(s&&M.libre&&!encre()){const r=document.createElement('span');r.className='mmr'+(s.dir<0&&s.d?' g':'');s.e.appendChild(r)}
   if(s&&!(M.libre&&encre())){const p=document.createElement('button');p.type='button';p.className='mmp';p.title='Ajouter une branche';p.innerHTML='<span class=ic-plus></span>';
    p.style.left=(s.dir<0?s.x-42:s.x+s.w+8)+'px';p.style.top=(s.y+s.h/2-17)+'px';zz.appendChild(p)}
   return els}
  let E={},manuel=false;
- const pose=()=>{zz.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`;$('.mmzo span',b).textContent=Math.round(V.s*100)+' %'};
+ const pose=()=>{zz.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`;$('.mmzo span',b).textContent=Math.round(V.s*100)+' %';placeB()};
  function zoom(f,cx=st.clientWidth/2,cy=st.clientHeight/2){const n=Math.max(.1,Math.min(4,V.s*f)),r=n/V.s;V={s:n,x:cx-(cx-V.x)*r,y:cy-(cy-V.y)*r};manuel=true;clos();pose()}
  function fit(){const L=Object.values(E);if(!L.length||!st.clientWidth)return;if(manuel){pose();return}
   const x0=Math.min(...L.map(o=>o.x))-55,x1=Math.max(...L.map(o=>o.x+o.w))+55,y0=Math.min(...L.map(o=>o.y))-20,y1=Math.max(...L.map(o=>o.y+o.h))+20;
@@ -240,7 +259,25 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   V.x+=dx(V.x+o.x*V.s,V.x+(o.x+o.w)*V.s,st.clientWidth);V.y+=dx(V.y+o.y*V.s,V.y+(o.y+o.h)*V.s,st.clientHeight);pose()}
  function draw(keep){M=D.maps[D.cur];E=lay();if(!keep)fit();
   const o=sel&&find(sel);$('[data-a=sib]',b).disabled=!o||!o.p;$('[data-a=del]',b).disabled=!o||!o.p;$('.mmt:not(.mmd) .mmc',b).classList.toggle('off',!o||!o.p);
-  $('[data-a=libre]',b).classList.toggle('on',!!M.libre);const w_=$('[data-a=wipe]',b);w_.style.display=M.libre?'':'none';w_.disabled=!o||!o.n.ink?.length}
+  $('[data-a=libre]',b).classList.toggle('on',!!M.libre);const w_=$('[data-a=wipe]',b);w_.style.display=M.libre?'':'none';w_.disabled=!o||!o.n.ink?.length;barre()}
+ /* barre de la branche choisie (au-dessus de son milieu, à l'échelle de l'écran) */
+ const sv=d=>`<svg class=mmsv viewBox="0 0 28 10"><path d="M2 5H26" stroke="currentColor" stroke-width="3" stroke-linecap="round"${d?` stroke-dasharray="${d}"`:''}/></svg>`;
+ function barre(){$('.mmbb',st)?.remove();const L=selB&&G[selB];if(!L||encre()||$('.mmi',zz))return;const bs=L.c.bs||{},on=(k,v)=>(bs[k]||(k=='t'?'p':0))==v?' on':'';
+  const B=(d,l,h,ti)=>`<button type="button" ${d}${ti?` title="${ti}"`:''}>${h}${l?' '+l:''}</button>`;
+  const e=document.createElement('div');e.className='mmbb';
+  e.innerHTML=`<div class=mmbr><span class=mmbl>Trait</span>${B(`data-bt=p class="${on('t','p')}"`,'',sv(''),'Trait plein')}${B(`data-bt=t class="${on('t','t')}"`,'',sv('7 5'),'Tirets')}${B(`data-bt=d class="${on('t','d')}"`,'',sv('0.01 6'),'Pointillés')}<span class=mmbl>Flèche</span>${B(`data-ba=0 class="${on('a',0)}"`,'','<span class=ic-minus></span>','Sans flèche')}${B(`data-ba=1 class="${on('a',1)}"`,'','<span class=ic-arrow-left></span>','Flèche au début')}${B(`data-ba=2 class="${on('a',2)}"`,'','<span class=ic-arrow-right></span>','Flèche à la fin')}${B(`data-ba=3 class="${on('a',3)}"`,'','<span class=ic-move-horizontal></span>','Flèches aux deux bouts')}<span class=mmbl>Épaisseur</span>${B('data-be=-1','','−','Plus fin')}<span class=mmbv>${Math.round(L.sw)}</span>${B('data-be=1','','+','Plus épais')}</div>`+
+   `<div class=mmbr><span class=mmc>${CO.map(c=>`<button type="button" data-c="${c}" style="background:${c}" title="Couleur de ce trait"${bs.c==c?' class=on':''}></button>`).join('')}</span>${B(`data-bc=1 class="${bs.c?'':'on'}"`,'Auto','','Couleur de la branche principale')}${B('data-bk=txt','Texte','<span class=ic-type></span>','Écrire sur la branche au clavier')}${B('data-bk=pen','Main levée','<span class=ic-pencil></span>','Écrire sur la branche au stylo')}${B('data-bk=ins','Case','<span class=ic-plus></span>','Insérer une case sur la branche')}${(L.c.bt||L.c.bi?.length)?B('data-bk=clr','','<span class=ic-eraser></span>','Effacer l\'annotation'):''}${B('data-bk=x','','<span class=ic-x></span>','Fermer')}</div>`;
+  st.appendChild(e);placeB()}
+ function placeB(){const e=$('.mmbb',st),L=selB&&G[selB];if(!e||!L)return;const m=bp(L.q,.5),W=e.offsetWidth,Hh=e.offsetHeight,cw=st.clientWidth,ch=st.clientHeight;
+  let x=V.x+m[0]*V.s-W/2,y=V.y+m[1]*V.s-Hh-22;if(y<8)y=V.y+m[1]*V.s+22;e.style.left=Math.max(8,Math.min(cw-W-8,x))+'px';e.style.top=Math.max(8,Math.min(ch-Hh-8,y))+'px'}
+ function editB(id){const L=G[id];if(!L)return;const n=L.c,i=document.createElement('input');i.className='mmi mmib';i.value=n.bt||'';i.maxLength=60;i.placeholder='Texte sur la branche';
+  i.style.cssText=`left:${L.f.x}px;top:${L.f.y}px;width:260px;--c:${L.col}`;$('.mmbb',st)?.remove();zz.appendChild(i);let done=false,avant=JSON.stringify(M);
+  const fin=()=>{if(done||!i.isConnected)return;done=true;const v=i.value.trim();if(v!=(n.bt||'')){H.push(avant);if(v)n.bt=v;else delete n.bt;save()}i.remove();draw(true)};
+  i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')fin();if(e.key=='Escape'){i.value=n.bt||'';fin()}});
+  i.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==i&&!document.activeElement?.closest?.('#vkb'))fin()},150));i._fin=fin;i.focus();i.select()}
+ /* insérer une case au milieu d'une branche : parent → nouvelle case → enfant */
+ function inserer(id){const o=find(id);if(!o||!o.p)return;snap();const n={id:uid(),x:'',k:[o.n]};if(o.p===M.root){n.s=o.n.s;n.c=o.n.c}
+  o.p.k[o.p.k.indexOf(o.n)]=n;sel=n.id;selB=null;save();draw();montre(n.id);if(!M.libre)edit(n.id)}
  function edit(id){const o=E[id];if(!o)return;const n=o.n,i=document.createElement('input');i.className='mmi';i.value=n.x;i.maxLength=80;
   i.style.cssText=`left:${o.x+o.w/2}px;top:${M.libre?o.y+28:o.y+o.h/2}px;width:${Math.max(240,o.w)}px;--c:${o.col}`;o.e.classList.add('edit');$('.mmp',zz)?.remove();zz.appendChild(i);let done=false,avant=JSON.stringify(M);
   const fin=()=>{if(done||!i.isConnected)return;done=true;const v=i.value.trim();if(v!=n.x){if(n.x||n===M.root)H.push(avant);n.x=v;save();liste()}i.remove();draw()};
@@ -269,11 +306,20 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
  $('.mmzo',b).addEventListener('click',e=>{const z=e.target.closest('[data-zo]')?.dataset.zo;if(!z)return;if(z=='0'){clos();manuel=false;fit()}else zoom(z=='+'?1.25:.8)});
  st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect(),k=r.width/st.offsetWidth||1;zoom(e.deltaY<0?1.12:1/1.12,(e.clientX-r.left)/k,(e.clientY-r.top)/k)},{passive:false});
  /* la carte entière, quel que soit le zoom, ajoutée à la galerie des captures */
+ /* traits, flèches, textes et écritures des branches pour l'image enregistrée */
+ function liens(g,tr){const L=Object.values(G),q0=getComputedStyle(svg),ff=q0.fontFamily;
+  for(const l of L){g.setLineDash(l.da||[]);tr(bz(l.q),l.col,l.sw);g.setLineDash([]);for(const f of l.fl){g.beginPath();f.forEach((z,i)=>i?g.lineTo(...z):g.moveTo(...z));g.closePath();g.fillStyle=l.col;g.fill();g.strokeStyle=l.col;g.lineWidth=l.sw;g.stroke()}}
+  for(const l of L){const n=l.c;
+   if(n.bt){g.save();g.font=`700 18px ${ff}`;const S=[];let tot=0,pr=bp(l.rq,0);for(let i=0;i<=200;i++){const p=bp(l.rq,i/200);tot+=Math.hypot(p[0]-pr[0],p[1]-pr[1]);S.push([tot,p]);pr=p}
+    const at=s=>{let i=S.findIndex(z=>z[0]>=s);if(i<1)i=s<=0?1:S.length-1;const A=S[i-1],B=S[i],u=(s-A[0])/((B[0]-A[0])||1);return[A[1][0]+u*(B[1][0]-A[1][0]),A[1][1]+u*(B[1][1]-A[1][1]),Math.atan2(B[1][1]-A[1][1],B[1][0]-A[1][0])]};
+    let s=tot/2-g.measureText(n.bt).width/2;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
+    for(const ch of n.bt){const w=g.measureText(ch).width,[x,y,a]=at(s+w/2);g.save();g.translate(x,y);g.rotate(a);g.translate(0,-(l.sw/2+7));g.strokeStyle='#fff';g.lineWidth=5;g.strokeText(ch,0,0);g.fillStyle=l.col;g.fillText(ch,0,0);g.restore();s+=w}g.restore()}
+   if(n.bi?.length){g.save();g.translate(l.f.x,l.f.y);g.rotate(l.f.a);for(const t of n.bi)tr(`M${t.p.map(z=>z.join(' ')).join('L')}${t.p.length<2?'h.1':''}`,t.c,t.w||3.5);g.restore()}}}
  async function sauver(){clos();const L=Object.values(E),x0=Math.min(...L.map(o=>o.x))-40,x1=Math.max(...L.map(o=>o.x+o.w))+40,y0=Math.min(...L.map(o=>o.y))-40,y1=Math.max(...L.map(o=>o.y+o.h))+40,
    W=x1-x0,H=y1-y0,k=Math.min(2,4096/W,4096/H),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');
   g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.translate(-x0,-y0);g.lineCap=g.lineJoin='round';
   const tr=(d,col,l)=>{g.strokeStyle=col;g.lineWidth=l;g.stroke(new Path2D(d))};
-  $$('path',svg).forEach(q=>tr(q.getAttribute('d'),q.getAttribute('stroke'),+q.getAttribute('stroke-width')));
+  liens(g,tr);
   for(const o of L){const q=getComputedStyle(o.e),bw=parseFloat(q.borderTopWidth),ra=Math.max(0,Math.min(parseFloat(q.borderTopLeftRadius)||0,o.h/2,o.w/2)-bw/2);
    g.beginPath();g.roundRect(o.x+bw/2,o.y+bw/2,o.w-bw,o.h-bw,ra);g.fillStyle=q.backgroundColor;g.fill();g.strokeStyle=q.borderTopColor;g.lineWidth=bw;g.stroke();
    g.save();g.clip();
@@ -290,18 +336,21 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   let drv=false;try{drv=!!(await capSync())}catch(e){}
   toast('<span class=ic-camera></span> Carte enregistrée dans la galerie'+(drv?' (dossier de données)':''));$$('.win').find(x=>x._gal)?._gal()}
  /* toucher : choisir ; toucher de nouveau : écrire ; glisser : déplacer la branche (ou la vue) */
- st.addEventListener('pointerdown',e=>{if(e.target.closest('.mmi,.mmzo'))return;e.preventDefault();clos();
+ st.addEventListener('pointerdown',e=>{if(e.target.closest('.mmi,.mmzo,.mmbb'))return;e.preventDefault();clos();
   if(e.target.closest('.mmp')){setTimeout(()=>add(sel),0);return}
   const el=e.target.closest('.mmn'),id=el&&el.dataset.id;
   if(el&&e.target.closest('.mmr')){taille(e,el,id);return}
   if(el&&M.libre&&encre()){ecrire(e,el,id);return}
+  if(!el&&encre()){const c=cible(e);if(c){ecrireB(e,c);return}}
+  const hb=!el&&e.target.closest('[data-b]')?.dataset.b;
   const x=e.clientX,y=e.clientY,v={...V},n=id&&find(id).n,d0=n&&{x:n.dx||0,y:n.dy||0},avant=JSON.stringify(M);
   const k=st.getBoundingClientRect().width/st.offsetWidth||1;let mv=false;st.setPointerCapture(e.pointerId);
   const move=ev=>{const dx=(ev.clientX-x)/k,dy=(ev.clientY-y)/k;if(!mv&&Math.hypot(dx,dy)<8)return;mv=true;
    if(n&&id!=M.root.id){n.dx=d0.x+dx/V.s;n.dy=d0.y+dy/V.s;draw(true)}else{V.x=v.x+dx;V.y=v.y+dy;manuel=true;pose()}};
   const up=()=>{st.removeEventListener('pointermove',move);st.removeEventListener('pointerup',up);st.removeEventListener('pointercancel',up);
    if(mv){if(n&&id!=M.root.id){H.push(avant);save()}return}
-   if(!id){sel=null;draw(true)}else if(sel==id&&(!M.libre||(y-el.getBoundingClientRect().top)<60*V.s))setTimeout(()=>edit(id),0);else{sel=id;draw(true)}};
+   if(hb){if(selB==hb)setTimeout(()=>editB(hb),0);else{selB=hb;sel=null;draw(true)}return}
+   selB=null;if(!id){sel=null;draw(true)}else if(sel==id&&(!M.libre||(y-el.getBoundingClientRect().top)<60*V.s))setTimeout(()=>edit(id),0);else{sel=id;draw(true)}};
   st.addEventListener('pointermove',move);st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)});
  function suivi(e,move,up){st.setPointerCapture(e.pointerId);const fin=()=>{st.removeEventListener('pointermove',move);st.removeEventListener('pointerup',fin);st.removeEventListener('pointercancel',fin);up()};
   st.addEventListener('pointermove',move);st.addEventListener('pointerup',fin);st.addEventListener('pointercancel',fin)}
@@ -316,8 +365,35 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   const pts=q=>m=='line'?[a,q]:m=='rect'?[a,[q[0],a[1]],q,[a[0],q[1]],a]:m=='tri'?[[(a[0]+q[0])/2,a[1]],q,[a[0],q[1]],[(a[0]+q[0])/2,a[1]]]:Array.from({length:41},(_,i)=>{const R=Math.hypot(q[0]-a[0],q[1]-a[1]),f=i*Math.PI/20;return[Math.round(a[0]+R*Math.cos(f)),Math.round(a[1]+R*Math.sin(f))]});
   if(er)gomme(a);else{t={c:hl?pen.h||HL[0]:pen.c,w:+((hl?pen.w*4:pen.w)/k).toFixed(1),p:[a]};(n.ink=n.ink||[]).push(t);change=true;g.insertAdjacentHTML('beforeend',trait(t))}
   suivi(e,ev=>{const q=pt(ev);if(er){gomme(q);return}if(forme)t.p=pts(q);else{const d=t.p[t.p.length-1];if(Math.hypot(q[0]-d[0],q[1]-d[1])<2)return;t.p.push(q)}g.lastElementChild.setAttribute('d','M'+t.p.map(z=>z.join(' ')).join('L'))},()=>{if(change){H.push(avant);save();draw(true)}})}
+ /* stylet près d'une branche : l'écriture est rangée dans le repère du milieu de la branche (elle la suit) */
+ const carte=e=>{const r=st.getBoundingClientRect(),k=r.width/st.offsetWidth||1;return[((e.clientX-r.left)/k-V.x)/V.s,((e.clientY-r.top)/k-V.y)/V.s]};
+ const loc=(f,P)=>{const dx=P[0]-f.x,dy=P[1]-f.y,c=Math.cos(f.a),s=Math.sin(f.a);return[Math.round(dx*c+dy*s),Math.round(-dx*s+dy*c)]};
+ function cible(e){const P=carte(e),z=(L,p)=>{const B=(L.c.bi||[]).flatMap(t=>t.p);if(!B.length)return false;const x=B.map(q=>q[0]),y=B.map(q=>q[1]);return p[0]>Math.min(...x)-30&&p[0]<Math.max(...x)+30&&p[1]>Math.min(...y)-30&&p[1]<Math.max(...y)+30};
+  if(selB&&G[selB]){const L=G[selB];if(Math.hypot(P[0]-L.f.x,P[1]-L.f.y)<170||z(L,loc(L.f,P)))return selB}
+  let best=null,dm=45/V.s;for(const [id,L] of Object.entries(G)){if(z(L,loc(L.f,P)))return id;for(let i=0;i<=24;i++){const q=bp(L.q,i/24),d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<dm){dm=d;best=id}}}return best}
+ function ecrireB(e,id){const L=G[id],n=L.c,f=L.f,avant=JSON.stringify(M),r=st.getBoundingClientRect(),k=(r.width/st.offsetWidth||1)*V.s;
+  if(selB!=id){selB=id;sel=null}const m=pen.m,er=m=='er',hl=m=='hl',forme=['line','rect','circ','tri'].includes(m),pt=ev=>loc(f,carte(ev)),a=pt(e);let t=null,change=false;
+  const grp=()=>$(`g[data-bi="${id}"]`,svg);
+  const gomme=q=>{const T=n.bi||[],R=T.filter(s=>!s.p.some((p,i)=>{const z=s.p[i+1]||p,vx=z[0]-p[0],vy=z[1]-p[1],u=Math.max(0,Math.min(1,((q[0]-p[0])*vx+(q[1]-p[1])*vy)/(vx*vx+vy*vy||1)));return Math.hypot(p[0]+u*vx-q[0],p[1]+u*vy-q[1])<Math.max(10,pen.w*3/k)}));if(R.length!=T.length){n.bi=R;if(!R.length)delete n.bi;change=true;draw(true)}};
+  const pts=q=>m=='line'?[a,q]:m=='rect'?[a,[q[0],a[1]],q,[a[0],q[1]],a]:m=='tri'?[[(a[0]+q[0])/2,a[1]],q,[a[0],q[1]],[(a[0]+q[0])/2,a[1]]]:Array.from({length:41},(_,i)=>{const R=Math.hypot(q[0]-a[0],q[1]-a[1]),g=i*Math.PI/20;return[Math.round(a[0]+R*Math.cos(g)),Math.round(a[1]+R*Math.sin(g))]});
+  if(er)gomme(a);else{t={c:hl?pen.h||HL[0]:pen.c,w:+((hl?pen.w*4:pen.w)/k).toFixed(1),p:[a]};(n.bi=n.bi||[]).push(t);change=true;draw(true)}
+  suivi(e,ev=>{const q=pt(ev);if(er){gomme(q);return}if(forme)t.p=pts(q);else{const d=t.p[t.p.length-1];if(Math.hypot(q[0]-d[0],q[1]-d[1])<2)return;t.p.push(q)}grp()?.lastElementChild?.setAttribute('d','M'+t.p.map(z=>z.join(' ')).join('L'))},()=>{if(change){H.push(avant);save();draw(true)}})}
+ /* clics dans la barre de la branche */
+ st.addEventListener('click',e=>{const t=e.target.closest('.mmbb button');if(!t||!selB)return;const o=find(selB);if(!o)return;const n=o.n,bs=n.bs||{},L=G[selB],k=t.dataset.bk;
+  const mod=f=>{snap();f();n.bs=bs;if(!bs.t&&!bs.a&&!bs.c&&!bs.e)delete n.bs;save();draw(true)};
+  if(t.dataset.bt)mod(()=>{if(t.dataset.bt=='p')delete bs.t;else bs.t=t.dataset.bt});
+  if(t.dataset.ba)mod(()=>{const a=+t.dataset.ba;if(a)bs.a=a;else delete bs.a});
+  if(t.dataset.be)mod(()=>{bs.e=Math.max(1.5,Math.min(16,Math.round((L?L.sw:4)+ +t.dataset.be)))});
+  if(t.dataset.c)mod(()=>{bs.c=t.dataset.c});
+  if(t.dataset.bc)mod(()=>{delete bs.c});
+  if(k=='txt')editB(selB);
+  if(k=='pen'){if(!encre()){if(pen.m=='lasso'||pen.m=='er')$('#drawbar [data-mo=pen]')?.click();$('#bDraw').click()}toast('<span class=ic-pencil></span> Écrivez près de la branche');}
+  if(k=='ins')inserer(selB);
+  if(k=='clr'){snap();delete n.bt;delete n.bi;save();draw(true)}
+  if(k=='x'){selB=null;draw(true)}});
+ $('.mmh',b).addEventListener('click',()=>{if(selB){selB=null;draw(true)}},true);
  const ro=new ResizeObserver(()=>{if(!$('.mmi',zz))fit()});ro.observe(st);
- let etat=encre();const mo=new MutationObserver(()=>{if(encre()!=etat){etat=encre();if(M.libre){clos();draw(true)}}});mo.observe(cv,{attributes:true,attributeFilter:['class']});
+ let etat=encre();const mo=new MutationObserver(()=>{if(encre()!=etat){etat=encre();clos();draw(true)}});mo.observe(cv,{attributes:true,attributeFilter:['class']});
  w._clean=()=>{clos();ro.disconnect();mo.disconnect()};
  liste();M=D.maps[D.cur];sel=M.root.id;draw()}});
 

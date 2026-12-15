@@ -1335,3 +1335,18 @@ html body.dk-h #rnav#rnav#rnav#rnav:not(.vv) button.zpc{width:calc(var(--bh) * 1
 #bhid:hover{background:rgba(30,33,38,.75)}#bhid [class^=ic-]{font-size:15px}
 body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhide #ios-one{visibility:hidden!important;pointer-events:none!important}
 .capw *{scrollbar-width:none!important}
+/* 15-12 lot D : branches de la carte mentale */
+.mmz svg .mmhb{stroke:transparent;stroke-width:28px;pointer-events:stroke;cursor:pointer}
+.mmz svg .mmhb.on{stroke:color-mix(in srgb,var(--t-ac,#0a84ff) 28%,transparent);stroke-width:20px}
+.mmz svg .mmbt{font-family:inherit;font-size:18px;font-weight:700;paint-order:stroke;stroke:var(--t-sf,#fff);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.mmz svg .mmbi{pointer-events:none;stroke-linejoin:round}
+.mmbb{position:absolute;z-index:4;display:flex;flex-direction:column;gap:.35em;max-width:calc(100% - 16px);box-sizing:border-box;padding:.45em .6em;border-radius:14px;background:var(--t-sf,#fff);color:var(--t-tx,#1d2433);box-shadow:0 4px 18px rgba(var(--t-k,0,0,0),.22),0 0 0 1px rgba(var(--t-k,0,0,0),.08);font-size:clamp(12px,2.2cqh,15px)}
+.mmbr{display:flex;flex-wrap:wrap;align-items:center;gap:.3em}
+.mmbl{font-weight:700;color:var(--t-mu,#6e6e73);margin-left:.35em}
+.mmbv{min-width:1.6em;text-align:center;font-weight:700}
+#wins .win .wb .mmbb button{min-height:0;height:2.3em;min-width:2.3em;padding:0 .55em;border-radius:999px;font-size:1em;display:inline-flex;align-items:center;justify-content:center;gap:.3em}
+#wins .win .wb .mmbb button.on{background:var(--t-ac,#1d2433);color:var(--t-on,#fff)}
+#wins .win .wb .mmbb .mmc button{width:1.9em;height:1.9em;min-width:0;padding:0}
+#wins .win .wb .mmbb .mmc button.on{box-shadow:0 0 0 3px var(--t-tx,#1d2433)}
+.mmbb .mmsv{width:2em;height:.8em;overflow:visible}
+.mmz .mmi.mmib{font-size:18px}
