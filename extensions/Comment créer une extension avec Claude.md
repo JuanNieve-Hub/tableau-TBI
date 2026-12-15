@@ -23,7 +23,7 @@ Champs communs :
 | `version` | oui | `1` |
 | `id` | oui | 2 à 40 caractères : minuscules, chiffres, tirets (ex. `quiz-capitales`). Unique. |
 | `nom` | oui | nom affiché dans « Mes extensions » |
-| `type` | oui | `"quiz"`, `"outil"` ou `"jeu"` |
+| `type` | oui | `"quiz"`, `"outil"`, `"jeu"` ou `"couleurs"` |
 | `auteur`, `description` | non | texte |
 
 ### Thème de quiz (`"type": "quiz"`)
@@ -46,6 +46,17 @@ Champs communs :
   - `tbi.message("texte")` → petite bulle d'information dans le tableau.
 - Interdit / impossible : Internet (images en ligne, bibliothèques externes), `localStorage`, fenêtres pop-up.
 
+### Thème de couleurs (`"type": "couleurs"`)
+Change les couleurs de toute l'appli (fenêtres, outils, quiz, menus, Réglages, fond uni du tableau). Il apparaît dans **Réglages › Thème**, à côté des thèmes intégrés (Couleurs, Sobre, Océan, Forêt, Lavande, Sable, Nuit, Contraste élevé). Exemple : `exemple-theme-ardoise.json`.
+- `couleurs` : `{ "accent": "#rrggbb", "fenetre": "#rrggbb", "texte": "#rrggbb", "tableau": "#rrggbb" }`
+  - `accent` : boutons principaux, sélections, liens ;
+  - `fenetre` : fond des fenêtres, menus et Réglages (les nuances secondaires, lignes et textes gris en sont déduites) ;
+  - `texte` : texte principal (contraste d'au moins **7** avec `fenetre`, sinon l'extension est refusée) ;
+  - `tableau` (facultatif, blanc par défaut) : fond uni du tableau, **toujours clair** (on y écrit en foncé).
+- `sombre` : `true` pour un thème sombre (déduit de `fenetre` s'il manque).
+- La couleur du texte sur l'accent (blanc ou noir) et une version plus lisible de l'accent pour les textes sont calculées automatiquement.
+- Le mode daltonien (Réglages) se cumule avec tout thème.
+
 ## Règles d'affichage (obligatoires)
 Le tableau sert sur des écrans **1920 × 1080** et **1280 × 800** (vidéoprojecteurs interactifs). La fenêtre de l'outil peut faire de 500 × 350 px à plein écran. Donc :
 - tailles en unités relatives à la fenêtre : `vw`, `vh`, `vmin`, `%`, `em` (dans le cadre, `vw`/`vh` = la fenêtre de l'outil) ; `px` seulement pour bordures, rayons, ombres ;
@@ -60,7 +71,7 @@ Copiez ce texte (aussi disponible par le bouton « Copier le prompt » dans Mes 
 ```
 Tu crées une extension pour le « Tableau TBI » (outil de classe plein écran, cycle 3). Réponds uniquement par le contenu d'un fichier JSON valide, sans texte autour.
 
-Format : {"format":"tbi-extension","version":1,"id":"mots-en-minuscules-et-tirets","nom":"…","auteur":"…","description":"…","type":"quiz" | "outil" | "jeu", …}
+Format : {"format":"tbi-extension","version":1,"id":"mots-en-minuscules-et-tirets","nom":"…","auteur":"…","description":"…","type":"quiz" | "outil" | "jeu" | "couleurs", …}
 
 Si type = "quiz" : ajoute "theme":{"nom":"…","couleur":"#rrggbb","mode":"sco" (scolaire) ou "cg" (culture générale)} et "questions":[{"type":"QCM","question":"…","reponses":["…","…","…","…"],"bonne":"…","difficulte":1-3,"periode":1-5,"niveau":"CM2"} ou {"type":"court","question":"…","bonne":"…",…}]. 4 réponses différentes par QCM, la bonne en fait partie, distracteurs plausibles. Image facultative : "image":"<svg …>…</svg>" (SVG simple, pas de lien Internet). Vérifie chaque réponse (orthographe, exactitude, niveau des programmes).
 
@@ -68,7 +79,9 @@ Si type = "outil" ou "jeu" : ajoute "titre", "icone" (SVG 24×24 en traits, styl
 Le code tourne dans un iframe isolé sans réseau : aucune bibliothèque ni image en ligne, pas de localStorage, pas de pop-up. Pour garder des données : tbi.lire() (objet, {} au départ), tbi.enregistrer(objet) (200 Ko max), tbi.message("texte") pour une bulle d'information.
 Règles d'affichage obligatoires : l'outil s'affiche sur des écrans 1920×1080 et 1280×800, dans une fenêtre de 500×350 px à plein écran. Mise en page uniquement en vw, vh, vmin, %, em (dans l'iframe, vw/vh = la fenêtre) ; px seulement pour bordures, rayons, ombres. Textes et boutons en clamp() (ex. font-size: clamp(14px, 3vmin, 32px)) ; boutons d'au moins clamp(44px, 8vmin, 90px) de haut, utilisables au doigt et au stylet (événements pointer, pas de survol indispensable). Grilles en repeat(n, minmax(0,1fr)) avec min-width:0 ; aucun élément hors de la fenêtre ni superposé ; pas de barre de défilement à 600×400. Fond clair, contraste fort, police sans empattement, jamais une information donnée par la couleur seule. Textes en français, adaptés à des élèves de 9-11 ans.
 
-Mon extension : [décrivez ici ce que vous voulez : thème et nombre de questions, ou fonctionnement de l'outil / du jeu]
+Si type = "couleurs" (thème de couleurs de toute l'appli, choisi dans Réglages › Thème) : ajoute "sombre": true ou false et "couleurs":{"accent":"#rrggbb","fenetre":"#rrggbb","texte":"#rrggbb","tableau":"#rrggbb"} (accent = boutons et sélections ; fenetre = fond des fenêtres et menus ; texte = texte principal, contraste d'au moins 7 avec fenetre ; tableau = fond uni du tableau, toujours clair car on y écrit en foncé). Lisible de loin au TBI : pas de couleurs fluo ni pastel pour l'accent.
+
+Mon extension : [décrivez ici ce que vous voulez : thème et nombre de questions, fonctionnement de l'outil / du jeu, ou ambiance du thème de couleurs]
 ```
 
 ## Exemples

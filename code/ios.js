@@ -149,16 +149,92 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
  [...wins.children].forEach(suivre);
 })();
 
-/* 14-12 : thème au choix dans les Réglages (Couleurs / Sobre), mémorisé dans tbi_theme */
-(()=>{const H=document.documentElement,rs=document.querySelector('#rsetp');
- const get=()=>{try{return JSON.parse(localStorage.getItem('tbi_theme'))||''}catch(e){return''}};
- const d=document.createDocumentFragment(),l=document.createElement('div'),g=document.createElement('div');
- l.className='rlab';l.textContent='Thème';g.className='ios-th';
- g.innerHTML='<button type="button" data-th="">Couleurs</button><button type="button" data-th="sobre">Sobre</button>';d.append(l,g);
- const up=()=>{const t=get();H.classList.toggle('sobre',t==='sobre');g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.th===t))};
- g.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;localStorage.setItem('tbi_theme',JSON.stringify(b.dataset.th));up()});
+/* 15-12 lot C : thèmes « à la Windows » (toute l'appli : fenêtres, outils, quiz, menus, Réglages, barres, fond uni du tableau) + mode daltonien.
+   Un thème = 4 couleurs de base {accent, fenetre, texte, tableau} (+ sombre) → variables --t-* (repli = couleurs d'origine dans les CSS : ac, ack, on, acl, sf, sf2, tx, mu, ln, fd).
+   Thèmes intégrés : TH ci-dessous ; thèmes d'extension (type "theme", lot A) : window._thL, rafraîchis par window._thx(). Choix : tbi_theme (id, 'x:<id>' pour une extension).
+   Mode daltonien : tbi_dalto = '' | 'd' (deutéranopie) | 'p' (protanopie) | 't' (tritanopie) → html.dalto ; les nuanciers sont recolorés (palette sûre) et chaque pastille porte un sigle + nom complet (infobulle, appui long). */
+(()=>{const H=document.documentElement,rs=document.querySelector('#rsetp'),LS=k=>{try{return JSON.parse(localStorage.getItem('tbi_'+k))}catch(e){return null}},SS=(k,v)=>localStorage.setItem('tbi_'+k,JSON.stringify(v));
+ const TH=[{id:'',nom:'Couleurs'},{id:'sobre',nom:'Sobre'},
+  {id:'ocean',nom:'Océan',c:{accent:'#0b5cad',fenetre:'#ffffff',texte:'#10243a',tableau:'#f3f8fc'}},
+  {id:'foret',nom:'Forêt',c:{accent:'#1e7a46',fenetre:'#ffffff',texte:'#14261b',tableau:'#f4f8f1'}},
+  {id:'lavande',nom:'Lavande',c:{accent:'#6b3fb5',fenetre:'#ffffff',texte:'#221a33',tableau:'#f8f5fc'}},
+  {id:'sable',nom:'Sable',c:{accent:'#b0441b',fenetre:'#fffdf8',texte:'#2e1d12',tableau:'#fbf6ee'}},
+  {id:'nuit',nom:'Nuit',sombre:1,c:{accent:'#5aa9ff',fenetre:'#1e222a',texte:'#f2f4f7',tableau:'#f4f5f7'}},
+  {id:'contraste',nom:'Contraste élevé',sombre:1,c:{accent:'#ffd60a',fenetre:'#000000',texte:'#ffffff',tableau:'#ffffff'}}];
+ /* couleurs */
+ const rgb=h=>{h=String(h).replace('#','');if(h.length==3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))},hex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+ const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return hex(A.map((v,i)=>v+(B[i]-v)*t))};
+ const lum=h=>{const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+ const ctr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ const vers=(c,cible,fond,min)=>{let t=0,r=c;while(ctr(r,fond)<min&&t<1){t+=.05;r=mix(c,cible,t)}return r};
+ const rgba=(h,a)=>'rgba('+rgb(h).join(',')+','+a+')';
+ window._thCtr=ctr;
+ function vars(c,sombre){const{accent:ac,fenetre:sf,texte:tx,tableau:fd}=c,on=ctr(ac,'#ffffff')>=4.5?'#ffffff':ctr(ac,'#000000')>=ctr(ac,tx)?'#000000':tx;
+  const sf2=mix(sf,tx,sombre?.1:.055),mu=vers(mix(tx,sf,.4),tx,sf,4.6),V={ac,on,ack:vers(ac,tx,sf,4.6),acl:mix(sf,ac,sombre?.28:.14),sf,sf2,tx,mu,ln:mix(sf,tx,sombre?.32:.2),fd};
+  const o={};for(const k in V)o['--t-'+k]=V[k];
+  Object.assign(o,{'--blue':ac,'--acc':ac,'--lg':rgba(sf,.84),'--glass':rgba(sf2,.92),'--fill':rgba(tx,.1),'--t-gl':rgba(sf2,.96),'--t-bt':rgba(tx,sombre?.14:.08)});return o}
+ const tous=()=>TH.concat((window._thL||[]).map(x=>({id:'x:'+x.id,nom:x.nom,sombre:x.sombre?1:0,c:x.couleurs,x:1})));
+ const st=document.createElement('style');st.id='th-vars';document.head.appendChild(st);
+ const get=()=>{const t=LS('theme')||'';return tous().some(x=>x.id===t)?t:(String(t).startsWith('x:')&&!window._thR?t:'')};
+ function applique(){const id=get(),t=tous().find(x=>x.id===id)||TH[0];
+  H.classList.toggle('sobre',id==='sobre');H.classList.toggle('thv',!!t.c);H.classList.toggle('thd',!!(t.c&&t.sombre));
+  st.textContent=t.c?'#ios#ios#ios#ios#ios#ios.thv{'+Object.entries(vars(t.c,t.sombre)).map(([k,v])=>k+':'+v).join(';')+'}':'';
+  if(G)[...G.children].forEach(b=>b.classList.toggle('on',b.dataset.th===id))}
+ /* Réglages : grille de thèmes + mode daltonien */
+ let G=null;const d=document.createDocumentFragment(),l=document.createElement('div');l.className='rlab';l.textContent='Thème';G=document.createElement('div');G.className='th-gr';
+ const tuile=t=>{const c=t.c||(t.id==='sobre'?{accent:'#1c1c1e',fenetre:'#ffffff',texte:'#1c1c1e',tableau:'#ffffff'}:{accent:'#0a84ff',fenetre:'#ffffff',texte:'#1c1c1e',tableau:'#ffffff'});
+  return`<button type="button" data-th="${t.id.replace(/"/g,'')}" title="Thème ${t.nom.replace(/"/g,'')}"><i style="background:${c.tableau}"><b style="background:${c.fenetre};color:${c.texte}">Aa<u style="background:${c.accent}"></u></b></i><span></span></button>`};
+ const grille=()=>{G.innerHTML=tous().map(tuile).join('');[...G.children].forEach((b,i)=>b.lastChild.textContent=tous()[i].nom);applique()};
+ G.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;SS('theme',b.dataset.th);applique()});
+ const l2=document.createElement('div');l2.className='rlab';l2.textContent='Mode daltonien';const D=document.createElement('div');D.className='th-dl';
+ D.innerHTML=[['','Désactivé'],['d','Deutéranopie'],['p','Protanopie'],['t','Tritanopie']].map(([k,n])=>`<button type="button" data-dl="${k}">${n}</button>`).join('');
+ const l3=document.createElement('div');l3.className='th-in';l3.textContent='Couleurs des stylos, surligneurs, formes, cartes mentales et étiquettes adaptées, avec un sigle sur chaque pastille (nom complet au survol ou par appui long).';
+ d.append(l,G,l2,D,l3);
  if(rs){const ref=[...rs.querySelectorAll(':scope>.rlab')].find(x=>x.textContent.startsWith('Réglages'));rs.insertBefore(d,ref||null)}
- up();
+ window._thx=()=>{window._thR=1;grille()};grille();
+
+ /* ===== mode daltonien ===== */
+ const NOMS={N:'Noir',Bl:'Blanc',G:'Gris',R:'Rouge',O:'Orange',J:'Jaune',V:'Vert',T:'Turquoise',B:'Bleu',Vi:'Violet',Ro:'Rose',M:'Marron'};
+ const PAL={d:{N:'#000000',G:'#8d8d8d',R:'#c9231f',O:'#ea7913',J:'#eec60b',V:'#1caa5f',T:'#6adbe6',B:'#3781ef',Vi:'#4c16a6',Ro:'#eb40cc',M:'#6d3919',Bl:'#ffffff'},
+  p:{N:'#000000',G:'#919191',R:'#f14f49',O:'#efa347',J:'#f4dd39',V:'#40e1b8',T:'#42b2ff',B:'#2d77f9',Vi:'#9311c8',Ro:'#ff1993',M:'#4f3120',Bl:'#ffffff'},
+  t:{N:'#000000',G:'#969696',R:'#e71f16',O:'#f0964d',J:'#ecda59',V:'#29a862',T:'#37d0fe',B:'#385ff4',Vi:'#8000e7',Ro:'#c727a2',M:'#75462d',Bl:'#ffffff'}};
+ const parse=v=>{v=String(v||'').trim();let m=v.match(/^rgba?\(([^)]+)\)$/i);if(m){const p=m[1].split(',').map(x=>parseFloat(x));return{h:hex(p.slice(0,3)),a:p.length>3?p[3]:1}}
+  if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v))return{h:hex(rgb(v)),a:1};return null};
+ const famille=h=>{const[r,g,b]=rgb(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),L=(mx+mn)/2,S=mx==mn?0:(mx-mn)/(1-Math.abs(2*L-1));let u=0;
+  if(mx!=mn){u=mx==r?((g-b)/(mx-mn))%6:mx==g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;u*=60;if(u<0)u+=360}
+  if(L>.95)return['Bl',''];if(L<.18&&S<.6||L<.1)return['N',''];if(S<.2)return['G',L>.8?'c':L<.35?'f':''];
+  let f=u<12||u>=345?'R':u<45?(L<.42&&S<.75?'M':'O'):u<68?'J':u<165?'V':u<195?'T':u<255?'B':u<290?'Vi':'Ro';
+  return[f,L>.8?'c':L<.24?'f':'']};
+ const ATTR=['data-c','data-h','data-v','data-fc'],SEL='#drawbar .pal .sw,.mmc [data-c],.txc[data-c],.ftc[data-c],.ed-sw[data-v],[data-fc]';
+ const mode=()=>{const m=LS('dalto')||'';return PAL[m]?m:''};
+ function deco(el,m){const at=ATTR.find(a=>el.hasAttribute(a));if(!at)return;
+  if(!m){if(el.dataset.dc0!=null){el.setAttribute(at,el.dataset.dc0);fixe(el,el.dataset.dc0);delete el.dataset.dc0;el.title=el.dataset.dt0||'';delete el.dataset.dt0}el.querySelector(':scope>.dl-s')?.remove();return}
+  const o=el.dataset.dc0!=null?el.dataset.dc0:el.getAttribute(at),p=parse(o);if(!p)return;
+  const[f,q]=famille(p.h),nom=NOMS[f]+(q=='c'?' clair':q=='f'?' foncé':''),sig=f+(q=='c'?'c':q=='f'?'f':'');
+  let n=PAL[m][f];if(q=='c')n=mix(n,'#ffffff',f=='G'?.5:.68);else if(q=='f'&&f!='N')n=mix(n,'#000000',.35);
+  const v=p.a<1?rgba(n,p.a):n;
+  if(el.dataset.dc0==null){el.dataset.dc0=o;el.dataset.dt0=el.title||''}
+  if(el.getAttribute(at)!==v){el.setAttribute(at,v);fixe(el,v)}
+  const t=(el.dataset.dt0&&!/^(Couleur|Stylo|Surligneur|#)/.test(el.dataset.dt0)?el.dataset.dt0+' : ':at=='data-h'?'Surligneur ':'')+nom;if(el.title!==t)el.title=t;el.dataset.dn=nom;
+  let s=el.querySelector(':scope>.dl-s');if(!s){s=document.createElement('span');s.className='dl-s';el.appendChild(s)}
+  if(s.textContent!==sig)s.textContent=sig;const cl=lum(n)>.36?'#000':'#fff';if(s.style.color!==cl)s.style.color=cl}
+ function fixe(el,v){const p=parse(v),aff=p&&p.a<1?rgba(p.h,Math.min(1,.85)):v;
+  if(el.style.getPropertyValue('--c'))el.style.setProperty('--c',aff);if(el.style.background||el.style.backgroundColor)el.style.background=aff}
+ let raf=0;const passe=()=>{raf=0;const m=mode();document.querySelectorAll(SEL).forEach(el=>deco(el,m))};
+ new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(passe)}).observe(document.body,{childList:true,subtree:true});
+ /* infobulle à l'appui long (le survol utilise le title) */
+ const tip=document.createElement('div');tip.id='dl-tip';document.body.appendChild(tip);let tt=0;
+ const cache=()=>{clearTimeout(tt);tip.classList.remove('on')};
+ document.addEventListener('pointerdown',e=>{cache();if(!H.classList.contains('dalto'))return;const el=e.target.closest&&e.target.closest(SEL);if(!el||!el.dataset.dn)return;
+  tt=setTimeout(()=>{const r=el.getBoundingClientRect();tip.textContent=el.dataset.dn;tip.classList.add('on');const w=tip.offsetWidth,h=tip.offsetHeight;
+   tip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-h-8<6?r.bottom+8:r.top-h-8)+'px';setTimeout(cache,1800)},450)},true);
+ ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(tt)},true));
+ const upD=()=>{const m=mode();H.classList.toggle('dalto',!!m);H.dataset.dalto=m;[...D.children].forEach(b=>b.classList.toggle('on',b.dataset.dl===m));passe()};
+ D.addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;SS('dalto',b.dataset.dl);upD()});
+ /* vue(c) : {c:couleur affichée, s:sigle, n:nom, t:couleur du sigle} si le mode est actif (roue clic droit) */
+ const vue=c=>{const m=mode(),p=parse(c);if(!m||!p)return null;const[f,q]=famille(p.h);let n=PAL[m][f];if(q=='c')n=mix(n,'#ffffff',f=='G'?.5:.68);else if(q=='f'&&f!='N')n=mix(n,'#000000',.35);
+  return{c:p.a<1?rgba(n,p.a):n,s:f+(q||''),n:NOMS[f]+(q=='c'?' clair':q=='f'?' foncé':''),t:lum(n)>.36?'#000':'#fff'}};
+ window._dalto={famille,PAL,passe,vue};upD();
 })();
 
 /* 14-12 soir : surligneur via la couleur du trait, formes dans Géométrie, Actualiser déplacé dans les Réglages */

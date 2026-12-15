@@ -1,0 +1,16 @@
+{
+ "format": "tbi-extension",
+ "version": 1,
+ "id": "theme-ardoise",
+ "nom": "Ardoise",
+ "auteur": "Théo",
+ "description": "Thème sombre gris ardoise, accent vert craie.",
+ "type": "couleurs",
+ "sombre": true,
+ "couleurs": {
+  "accent": "#2fa36b",
+  "fenetre": "#263238",
+  "texte": "#f5f7f8",
+  "tableau": "#f6f7f2"
+ }
+}
