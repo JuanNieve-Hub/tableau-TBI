@@ -376,12 +376,15 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   if(selB&&G[selB]){const L=G[selB];if(Math.hypot(P[0]-L.f.x,P[1]-L.f.y)<170||z(L,loc(L.f,P)))return selB}
   let best=null,dm=45/V.s;for(const [id,L] of Object.entries(G)){if(z(L,loc(L.f,P)))return id;for(let i=0;i<=24;i++){const q=bp(L.q,i/24),d=Math.hypot(q[0]-P[0],q[1]-P[1]);if(d<dm){dm=d;best=id}}}return best}
  function ecrireB(e,id){const L=G[id],n=L.c,f=L.f,avant=JSON.stringify(M),r=st.getBoundingClientRect(),k=(r.width/st.offsetWidth||1)*V.s;
-  if(selB!=id){selB=id;sel=null}const m=pen.m,er=m=='er',hl=m=='hl',forme=['line','rect','circ','tri'].includes(m),pt=ev=>loc(f,carte(ev)),a=pt(e);let t=null,change=false;
+  if(selB!=id){selB=id;sel=null}const m=pen.m,er=m=='er',hl=m=='hl',forme=['line','rect','circ','tri'].includes(m),pt=ev=>loc((G[id]||L).f,carte(ev));let a=pt(e),t=null,change=false;/* 15-12 soir : repère relu à chaque point (le 1er trait peut déplacer la branche) */
   const grp=()=>$(`g[data-bi="${id}"]`,svg);
   const gomme=q=>{const T=n.bi||[],R=T.filter(s=>!s.p.some((p,i)=>{const z=s.p[i+1]||p,vx=z[0]-p[0],vy=z[1]-p[1],u=Math.max(0,Math.min(1,((q[0]-p[0])*vx+(q[1]-p[1])*vy)/(vx*vx+vy*vy||1)));return Math.hypot(p[0]+u*vx-q[0],p[1]+u*vy-q[1])<Math.max(10,pen.w*3/k)}));if(R.length!=T.length){n.bi=R;if(!R.length)delete n.bi;change=true;draw(true)}};
   const pts=q=>m=='line'?[a,q]:m=='rect'?[a,[q[0],a[1]],q,[a[0],q[1]],a]:m=='tri'?[[(a[0]+q[0])/2,a[1]],q,[a[0],q[1]],[(a[0]+q[0])/2,a[1]]]:Array.from({length:41},(_,i)=>{const R=Math.hypot(q[0]-a[0],q[1]-a[1]),g=i*Math.PI/20;return[Math.round(a[0]+R*Math.cos(g)),Math.round(a[1]+R*Math.sin(g))]});
-  if(er)gomme(a);else{t={c:hl?pen.h||HL[0]:pen.c,w:+((hl?pen.w*4:pen.w)/k).toFixed(1),p:[a]};(n.bi=n.bi||[]).push(t);change=true;draw(true)}
-  suivi(e,ev=>{const q=pt(ev);if(er){gomme(q);return}if(forme)t.p=pts(q);else{const d=t.p[t.p.length-1];if(Math.hypot(q[0]-d[0],q[1]-d[1])<2)return;t.p.push(q)}grp()?.lastElementChild?.setAttribute('d','M'+t.p.map(z=>z.join(' ')).join('L'))},()=>{if(change){H.push(avant);save();draw(true)}})}
+  if(er)gomme(a);else{t={c:hl?pen.h||HL[0]:pen.c,w:+((hl?pen.w*4:pen.w)/k).toFixed(1),p:[a]};(n.bi=n.bi||[]).push(t);change=true;draw(true);a=pt(e);t.p[0]=a;grp()?.lastElementChild?.setAttribute('d','M'+a.join(' '))}
+  suivi(e,ev=>{const q=pt(ev);if(er){gomme(q);return}if(forme)t.p=pts(q);else{const d=t.p[t.p.length-1];if(Math.hypot(q[0]-d[0],q[1]-d[1])<2)return;t.p.push(q)}grp()?.lastElementChild?.setAttribute('d','M'+t.p.map(z=>z.join(' ')).join('L'))},()=>{if(change){H.push(avant);
+   /* 15-12 soir : la branche s'allonge pour loger le trait → le trait reste sous le stylo (quelques passes jusqu'à stabilité) */
+   if(t)for(let i=0;i<12;i++){const f0=G[id].f,c=Math.cos(f0.a),sn=Math.sin(f0.a),W=t.p.map(([u,v])=>[f0.x+u*c-v*sn,f0.y+u*sn+v*c]);draw(true);const f1=G[id].f;if(Math.hypot(f1.x-f0.x,f1.y-f0.y)<1&&Math.abs(f1.a-f0.a)<.002)break;t.p=W.map(w=>loc(f1,w))}
+   save();draw(true)}})}
  /* clics dans la barre de la branche */
  st.addEventListener('click',e=>{const t=e.target.closest('.mmbb button');if(!t||!selB)return;const o=find(selB);if(!o)return;const n=o.n,bs=n.bs||{},L=G[selB],k=t.dataset.bk;
   const mod=f=>{snap();f();n.bs=bs;if(!bs.t&&!bs.a&&!bs.c&&!bs.e)delete n.bs;save();draw(true)};
