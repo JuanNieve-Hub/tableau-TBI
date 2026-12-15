@@ -89,7 +89,7 @@ const wins=$('#wins');
 const wFix=()=>$$('.win .wh button[data-a=n]',wins).forEach(b=>{if(!b.querySelector('span'))b.innerHTML='<span class=ic-minus></span>'});
 if(wins){new MutationObserver(wFix).observe(wins,{childList:true});wFix()}
 /* Réglages : pastilles d'icônes colorées */
-const rs=$('#rsetp'),RC={sDir:'bleu',sFile:'rouge',bClose:'gris',rExp:'indigo',rImp:'indigo',clImp:'orange',anclr:'rouge'};
+const rs=$('#rsetp'),RC={sDir:'bleu',sFile:'rouge',bClose:'gris',rExp:'indigo',rImp:'indigo',rExt:'vert',clImp:'orange',anclr:'rouge'};
 const rWrap=()=>{if(!rs)return;$$(':scope>button:not(.xcl)>span[class^=ic-]',rs).forEach(s=>{const b=s.parentNode,k=b.dataset.p||b.id;const i=document.createElement('b');i.className='ios-ico '+(RC[k]||'gris');b.insertBefore(i,s);i.append(s)})};
 if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWrap()}
 })();

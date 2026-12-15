@@ -1,0 +1,17 @@
+{
+ "format": "tbi-extension",
+ "version": 1,
+ "id": "exemple-pile-ou-face",
+ "nom": "Exemple : pile ou face",
+ "auteur": "Tableau TBI",
+ "description": "Petit outil pour tester les extensions (garde le nombre de pile et de face).",
+ "type": "outil",
+ "titre": "Pile ou face",
+ "icone": "circle-dot",
+ "menu": "classe",
+ "largeur": 620,
+ "hauteur": 560,
+ "html": "<main><button id=\"piece\" aria-label=\"Lancer la pièce\"><span id=\"face\">?</span></button><p id=\"res\">Touchez la pièce</p><p id=\"cpt\"></p><button id=\"raz\">Remettre à zéro</button></main>",
+ "css": "main{height:100%;display:grid;grid-template-rows:1fr auto auto auto;place-items:center;gap:2vmin;padding:3vmin;text-align:center}\n#piece{width:min(45vmin,60vw);aspect-ratio:1;border-radius:50%;border:.6vmin solid #9a7b12;background:radial-gradient(circle at 35% 30%,#fff3b0,#e0b21c 60%,#b98c10);font-size:clamp(28px,14vmin,140px);font-weight:700;color:#5a4300;touch-action:manipulation}\n#piece.tourne{animation:t .6s ease-out}\n@keyframes t{from{transform:rotateY(0)}to{transform:rotateY(1080deg)}}\n#res{margin:0;font-size:clamp(18px,6vmin,56px);font-weight:700}\n#cpt{margin:0;font-size:clamp(14px,3.5vmin,30px);color:#3c3c43}\n#raz{min-height:clamp(44px,8vmin,80px);padding:0 1em;border-radius:1em;border:2px solid #c7c7cc;background:#f2f2f7;font-size:clamp(14px,3vmin,28px)}",
+ "js": "const D=Object.assign({pile:0,face:0},tbi.lire());\nconst $=s=>document.querySelector(s),aff=()=>{$('#cpt').textContent='Pile : '+D.pile+' · Face : '+D.face};aff();\n$('#piece').onclick=()=>{const p=$('#piece'),r=Math.random()<.5?'pile':'face';p.classList.remove('tourne');void p.offsetWidth;p.classList.add('tourne');\n setTimeout(()=>{$('#face').textContent=r=='pile'?'P':'F';$('#res').textContent=r=='pile'?'Pile !':'Face !';D[r]++;aff();tbi.enregistrer(D)},600)};\n$('#raz').onclick=()=>{D.pile=D.face=0;aff();tbi.enregistrer(D);tbi.message('Compteurs remis à zéro')};"
+}

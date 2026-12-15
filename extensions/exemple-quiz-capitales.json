@@ -1,0 +1,94 @@
+{
+ "format": "tbi-extension",
+ "version": 1,
+ "id": "exemple-quiz-capitales",
+ "nom": "Exemple : capitales d'Europe",
+ "auteur": "Tableau TBI",
+ "description": "Petit thème de quiz pour tester les extensions.",
+ "type": "quiz",
+ "theme": {
+  "nom": "Capitales d'Europe",
+  "couleur": "#3949ab",
+  "mode": "cg"
+ },
+ "questions": [
+  {
+   "type": "QCM",
+   "question": "Quelle est la capitale de l'Italie ?",
+   "reponses": [
+    "Rome",
+    "Milan",
+    "Naples",
+    "Venise"
+   ],
+   "bonne": "Rome",
+   "difficulte": 1,
+   "periode": 1,
+   "niveau": "CM2"
+  },
+  {
+   "type": "QCM",
+   "question": "Quelle est la capitale de l'Espagne ?",
+   "reponses": [
+    "Barcelone",
+    "Madrid",
+    "Séville",
+    "Valence"
+   ],
+   "bonne": "Madrid",
+   "difficulte": 1,
+   "periode": 1,
+   "niveau": "CM2"
+  },
+  {
+   "type": "QCM",
+   "question": "Quelle est la capitale de la Pologne ?",
+   "reponses": [
+    "Cracovie",
+    "Varsovie",
+    "Gdansk",
+    "Prague"
+   ],
+   "bonne": "Varsovie",
+   "difficulte": 2,
+   "periode": 1,
+   "niveau": "CM2"
+  },
+  {
+   "type": "court",
+   "question": "Quelle est la capitale de l'Allemagne ?",
+   "bonne": "Berlin",
+   "difficulte": 1,
+   "periode": 1,
+   "niveau": "CM2"
+  },
+  {
+   "type": "QCM",
+   "question": "Quelle est la capitale du Portugal ?",
+   "reponses": [
+    "Porto",
+    "Lisbonne",
+    "Madrid",
+    "Faro"
+   ],
+   "bonne": "Lisbonne",
+   "difficulte": 2,
+   "periode": 1,
+   "niveau": "CM2"
+  },
+  {
+   "type": "QCM",
+   "question": "Quelle est la capitale de la Norvège ?",
+   "reponses": [
+    "Oslo",
+    "Stockholm",
+    "Helsinki",
+    "Copenhague"
+   ],
+   "bonne": "Oslo",
+   "difficulte": 3,
+   "periode": 1,
+   "niveau": "CM2"
+  }
+ ]
+}
