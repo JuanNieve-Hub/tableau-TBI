@@ -1,5 +1,5 @@
 {
-"v": "15/12/2026 23h00",
+"v": "15/12/2026 23h10",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -305,7 +305,7 @@
 "code/donnees/fonds.js": "465a8f172c3392b4f082b8b1b94868cac6d67c079e9e02d2cae8b2c706ccac46",
 "code/donnees/louvre-data.js": "4a4f0c1d937ab6c4185ccc20ea3eceb66ffb23eb40697d75e2fc0014692e95af",
 "code/donnees/musee-data.js": "b1840aa54d39a67673d1e42aad0c7341a722465fae9ea07c852a370cb12b4a4c",
-"code/donnees/quiz-data.js": "4b81d1100ec14617b866d6b94b441e26dc608b1d665bce529cee18877ba46d15",
+"code/donnees/quiz-data.js": "609568a1cf75c727501ec034af6776003e9b53641ba89fdd1bc7bd92f895769a",
 "code/echanges.js": "f1d4b63a37b4e04712ebe0084a7f1aebd5c07979924c21f7be01843514c064f0",
 "code/editeur.css": "d3d0c16158174e353f510d929ae7877ad20e95bb459016cdb064dba715e2d250",
 "code/editeur.js": "78e8a7dd3ee74f265af8872837988e88a61af47deb38e01fa835eda6ff38dd77",
