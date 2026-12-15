@@ -220,7 +220,7 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   const walk=(n,col,d)=>{let e=document.createElement('div');e.className='mmn'+(d==0?' r':d==1?' a':'')+(n.id==sel?' sel':'');e.dataset.id=n.id;e.style.setProperty('--c',col);
    if(!n.x)e.classList.add('vide');
    if(M.libre){e.classList.add('libre');e.style.width=(n.w||(d?230:300))+'px';e.style.height=(n.h||(d?150:180))+'px';
-    e.innerHTML=`<div class="mmtx">${esc(n.x)}</div><svg class="mmk">${(n.ink||[]).map(trait).join('')}</svg>`}
+    e.innerHTML=`<div class="mmtx">${esc(n.x)}</div><svg class="mmk">${(n.ink||[]).map(trait).join('')}</svg>`+(encre()?'<div class="mmg" title="Glisser pour déplacer la case"><span class=ic-grip></span></div>':'')}
    else e.textContent=n.x;
    zz.appendChild(e);els[n.id]={e,col,d,n};n.k.forEach(c=>walk(c,d?col:c.c,d+1))};
   $$('.mmn,.mmp',zz).forEach(e=>e.remove());walk(M.root,'#1d2433',0);
@@ -340,7 +340,8 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
   if(e.target.closest('.mmp')){setTimeout(()=>add(sel),0);return}
   const el=e.target.closest('.mmn'),id=el&&el.dataset.id;
   if(el&&e.target.closest('.mmr')){taille(e,el,id);return}
-  if(el&&M.libre&&encre()){ecrire(e,el,id);return}
+  const gr=!!e.target.closest('.mmg');/* 15-12 soir : poignée = déplacer la case sans quitter le stylo */
+  if(el&&M.libre&&encre()&&!gr){ecrire(e,el,id);return}
   if(!el&&encre()){const c=cible(e);if(c){ecrireB(e,c);return}}
   const hb=!el&&e.target.closest('[data-b]')?.dataset.b;
   const x=e.clientX,y=e.clientY,v={...V},n=id&&find(id).n,d0=n&&{x:n.dx||0,y:n.dy||0},avant=JSON.stringify(M);
@@ -349,6 +350,7 @@ T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h
    if(n&&id!=M.root.id){n.dx=d0.x+dx/V.s;n.dy=d0.y+dy/V.s;draw(true)}else{V.x=v.x+dx;V.y=v.y+dy;manuel=true;pose()}};
   const up=()=>{st.removeEventListener('pointermove',move);st.removeEventListener('pointerup',up);st.removeEventListener('pointercancel',up);
    if(mv){if(n&&id!=M.root.id){H.push(avant);save()}return}
+   if(gr)return;
    if(hb){if(selB==hb)setTimeout(()=>editB(hb),0);else{selB=hb;sel=null;draw(true)}return}
    selB=null;if(!id){sel=null;draw(true)}else if(sel==id&&(!M.libre||(y-el.getBoundingClientRect().top)<60*V.s))setTimeout(()=>edit(id),0);else{sel=id;draw(true)}};
   st.addEventListener('pointermove',move);st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)});
@@ -2137,7 +2139,7 @@ addEventListener('resize',()=>{if(document.body.classList.contains('diapo')&&pdf
 const POS=['a','h','b','r','l'];const setPos=k=>{const sb=$('#sbar');if(k=='b'){$('#dock').prepend(sb);sb.classList.remove('col')}else{document.body.appendChild(sb);sb.classList.toggle('col',k!='a'&&!!store.get('col#sbar',false))}
  document.body.classList.remove('dk-r','dk-l','dk-a','dk-h');if(k=='h')document.body.classList.add('dk-a','dk-h');else if(k!='b')document.body.classList.add('dk-'+k);db.classList.remove('fly');db.style.cssText='';if(k=='a'||k=='h'){$('#rail .rdslot').appendChild(db);db.classList.remove('col')}else document.body.appendChild(db);const dp=store.get('dbpos',null);if(dp&&k!='a'&&k!='h'){db.style.left=dp.x+'px';db.style.top=dp.y+'px';db.style.transform='none'}
  store.set('dock',k);menu.classList.remove('open');curM=null;dispatchEvent(new Event('resize'))};
-$('#bPos').onclick=()=>setPos(POS[(POS.indexOf(store.get('dock','a'))+1)%5]);if(!store.get('railv',0)){store.set('railv',1);store.set('dock','h')}setPos(store.get('dock','h'));
+/* 15-12 soir : barres toujours en bas (plus de déplacement) */$('#bPos').onclick=()=>setPos('h');store.set('railv',1);store.set('dock','h');setPos('h');
 const ecur=$('#ecur');const curE=e=>{const on=pen.m=='er'&&cv.classList.contains('on');ecur.style.display=on?'block':'none';if(!on)return;const d=pen.w*6;ecur.style.width=ecur.style.height=d+'px';ecur.style.left=e.clientX+'px';ecur.style.top=e.clientY+'px'};
 cv.addEventListener('pointermove',curE);cv.addEventListener('pointerdown',curE);cv.addEventListener('pointerleave',()=>ecur.style.display='none');db.addEventListener('click',()=>{if(pen.m!='er'||!cv.classList.contains('on'))ecur.style.display='none'});
 $('#bCap').onclick=()=>{const g=$$('.win').find(w=>w._gal);if(g){g._clean&&g._clean();g.remove()}else openTool('captures')};
@@ -2305,9 +2307,9 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
  setTimeout(fitBars,1500);
  {let dI=B.classList.contains('diapo');new MutationObserver(()=>{const d=B.classList.contains('diapo');if(d!=dI){dI=d;setTimeout(()=>{if(fitBars())toast('Pas assez de place sur le côté : barre remise en bas')},500)}}).observe(B,{attributes:true,attributeFilter:['class']})}
  /* 13-12 : une fois, toutes les barres en bas (nouvelle position par défaut) ; ensuite seulement bas ou droite */
- if(!store.get('bas1',0)){store.set('bas1',1);store.set('rside','r');['r','b2','n'].forEach(k=>{store.set('pos_'+k,null);store.set('ps_'+k,null)});store.set('b2s','b');store.set('nside','b');if(!B.classList.contains('dk-h'))setPos('h')}
+ /* 15-12 soir : barres forcées en bas à chaque démarrage, poignées retirées */{store.set('bas1',1);store.set('rside','r');['r','b2','n'].forEach(k=>{store.set('pos_'+k,null);store.set('ps_'+k,null)});store.set('b2s','b');store.set('nside','b');if(!B.classList.contains('dk-h'))setPos('h')}
  if(store.get('rside','r')=='l')store.set('rside','r');if(!'br'.includes(store.get('b2s','b')))store.set('b2s','b');if(!'br'.includes(store.get('nside','b')))store.set('nside','b');
-if(store.get('b2s',null)==null)store.set('b2s',rS());mkDrag(g,BARS[0]);mkDrag(g3,BARS[1]);mkDrag(ng,BARS[2]);
+if(store.get('b2s',null)==null)store.set('b2s',rS());[g,g3,ng].forEach(x=>x.remove());
  lastSig=sig();lay()}
 /* opacité commune des barres (Réglages) */
 {const r=$('#rbop'),v=$('#rbopv'),ap=x=>{x=Math.min(100,Math.max(20,+x||100));document.documentElement.style.setProperty('--bop',x/100);r.value=x;v.textContent=x+' %'};
