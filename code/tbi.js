@@ -1670,6 +1670,13 @@ db.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  const x=t.dataset.x;if(x=='clr'){askYes(t,'Tout effacer ?',()=>{poseF();if(!(window._zFull&&window._zFull()))pushH();cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.restore();window._infClr&&window._infClr()})}if(x=='paste'){toggleDraw(true);paste()}if(x=='txt')txNew('');if(x=='cap')capture();if(x=='undo')undo();if(x=='redo')redo();curC();selB()});
 
 pen.w=6;
+/* 16-12 : chaque outil retient sa propre épaisseur (trait / surligneur / gomme) */
+{const G=m=>m=='er'?'er':m=='hl'?'hl':(m=='lasso'||m=='click')?null:'tr';
+ const W=Object.assign({tr:6,hl:6,er:12},store.get('pw',{}));let m0=pen.m,g0=G(m0)||'tr';pen.w=W[g0];
+ const sel=()=>$$('.dg3 button',db).forEach(x=>x.classList.toggle('wsel',+x.dataset.w==pen.w));
+ Object.defineProperty(pen,'m',{configurable:true,enumerable:true,get:()=>m0,set:v=>{const g=G(v);m0=v;if(g&&g!=g0){W[g0]=pen.w;g0=g;pen.w=W[g];store.set('pw',W);sel()}}});
+ db.addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t&&t.closest('.dg3')){W[g0]=pen.w;store.set('pw',W)}});
+ sel()}
 function toggleDraw(on){if(!on)poseF();cv.classList.toggle('on',on);$('#bDraw').classList.toggle('on',on);menu.classList.remove('open');curM=null;if(!on){$('.pal',db).classList.remove('open');$$('.shp',db).forEach(q=>q.classList.remove('open'))}selB();curC()}
 $('#bDraw').onclick=()=>toggleDraw(!cv.classList.contains('on'));
 let snap=null,pts=[],st0=null;const PREV=['hl','line','circ','tri','rect','lasso'];
