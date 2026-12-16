@@ -665,3 +665,6 @@
 /* 16-12 : l'opacité des barres s'applique aussi au fond commun de la barre unique (#ios-one) */
 #ios#ios#ios#ios#ios#ios #ios-one{opacity:var(--bop,1)!important;transition:opacity .2s!important}
 #ios#ios#ios#ios#ios#ios body:has(#rail:hover,#rail:active,#rnav:hover,#rnav:active) #ios-one{opacity:1!important}
+/* 16-12 : liste des diaporamas séparée des boutons ; flèche « masquer la barre » cachée quand les Réglages sont ouverts */
+#ios#ios#ios#ios#ios#ios #rsetp #rList{margin-bottom:12px!important}
+body:has(#rsetp.open) #bhid{display:none!important}
