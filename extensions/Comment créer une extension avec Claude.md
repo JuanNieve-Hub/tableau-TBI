@@ -25,6 +25,7 @@ Champs communs :
 | `nom` | oui | nom affiché dans « Mes extensions » |
 | `type` | oui | `"quiz"`, `"outil"`, `"jeu"` ou `"couleurs"` |
 | `auteur`, `description` | non | texte |
+| `visite` | non | 1 à 6 étapes `[{"titre":"…","texte":"…"}]` (titre ≤ 60, texte ≤ 300 caractères) ajoutées à la visite guidée (Réglages › Visite guidée › Extensions) |
 
 ### Thème de quiz (`"type": "quiz"`)
 - `theme` : `{ "nom": "…", "couleur": "#rrggbb", "mode": "sco" | "cg" }` (`sco` = Scolaire, `cg` = Culture générale). Si `nom` est celui d'un thème existant (ex. `"Conjugaison et grammaire"`), les questions s'y ajoutent.
@@ -80,6 +81,8 @@ Le code tourne dans un iframe isolé sans réseau : aucune bibliothèque ni imag
 Règles d'affichage obligatoires : l'outil s'affiche sur des écrans 1920×1080 et 1280×800, dans une fenêtre de 500×350 px à plein écran. Mise en page uniquement en vw, vh, vmin, %, em (dans l'iframe, vw/vh = la fenêtre) ; px seulement pour bordures, rayons, ombres. Textes et boutons en clamp() (ex. font-size: clamp(14px, 3vmin, 32px)) ; boutons d'au moins clamp(44px, 8vmin, 90px) de haut, utilisables au doigt et au stylet (événements pointer, pas de survol indispensable). Grilles en repeat(n, minmax(0,1fr)) avec min-width:0 ; aucun élément hors de la fenêtre ni superposé ; pas de barre de défilement à 600×400. Fond clair, contraste fort, police sans empattement, jamais une information donnée par la couleur seule. Textes en français, adaptés à des élèves de 9-11 ans.
 
 Si type = "couleurs" (thème de couleurs de toute l'appli, choisi dans Réglages › Thème) : ajoute "sombre": true ou false et "couleurs":{"accent":"#rrggbb","fenetre":"#rrggbb","texte":"#rrggbb","tableau":"#rrggbb"} (accent = boutons et sélections ; fenetre = fond des fenêtres et menus ; texte = texte principal, contraste d'au moins 7 avec fenetre ; tableau = fond uni du tableau, toujours clair car on y écrit en foncé). Lisible de loin au TBI : pas de couleurs fluo ni pastel pour l'accent.
+
+Facultatif (tout type) : "visite":[{"titre":"…","texte":"…"}] (1 à 6 étapes, titre ≤ 60 caractères, texte ≤ 300) : elles s'ajoutent à la visite guidée de l'outil pour présenter l'extension.
 
 Mon extension : [décrivez ici ce que vous voulez : thème et nombre de questions, fonctionnement de l'outil / du jeu, ou ambiance du thème de couleurs]
 ```
