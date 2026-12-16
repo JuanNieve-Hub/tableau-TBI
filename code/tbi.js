@@ -2176,7 +2176,7 @@ const RICO={slide:'<span class=ic-monitor-play></span>',board:'<span class=ic-pr
  R.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('#drawbar'))return;if(t.classList.contains('mini')){const c=R.classList.toggle('col');t.innerHTML=c?'<span class=ic-plus></span>':'<span class=ic-minus></span>';dispatchEvent(new Event('resize'));return}
   if(t.classList.contains('rflip')){setPos(store.get('dock','a')=='h'?'a':'h');return}if(t.classList.contains('rset')){menu.classList.remove('open');curM=null;$('#rList').innerHTML=$('#sList').innerHTML;$('#rList').value=$('#sList').value;SP.classList.toggle('none',!$('#sList').options.length);window._opt();SP.classList.toggle('open');return}SP.classList.remove('open');route(t)});
  N.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.z!=null)return;if(t.dataset.kb){window._vkb();return}if(t.dataset.cap){capture();return}route(t)});
- SP.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.o){window._opt(t.dataset.o);return}SP.classList.remove('open');if(t.classList.contains('xcl'))return;route(t)});
+ SP.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.o){window._opt(t.dataset.o);return}if(t.closest('.th-gr,.th-dl,.enf-sg'))return;/* 16-12 : thème, mode daltonien, mode enfant → les Réglages restent ouverts (aperçu immédiat) */SP.classList.remove('open');if(t.classList.contains('xcl'))return;route(t)});
  $('#rList').onchange=e=>{$('#sList').value=e.target.value;$('#sList').dispatchEvent(new Event('change'));SP.classList.remove('open')};
  sync()}
 /* libellés sous les boutons de la barre */
