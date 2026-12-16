@@ -2071,6 +2071,9 @@ setInterval(async()=>{if(!document.body.classList.contains('diapo')||!dirH||!cur
 /* 13-12 : document du jour (Mes documents) ouvert à la place du PDF du jour, une fois par jour et par session */
 let docJourVu='';
 async function docJour(){const t=todayStr();if(docJourVu==t)return false;docJourVu=t;try{const D=window._docs,pp=D&&D.duJour&&await D.duJour(t);if(pp&&document.body.classList.contains('diapo')){await D.ouvrir(pp);toast('<span class=ic-calendar-days></span> Document du jour ouvert');return true}}catch(e){}return false}
+/* 16-12 : liste des diaporamas remplie sans rien ouvrir (Réglages ouverts en mode Tableau) */
+async function listDir(){if(files.length)return;try{if(!dirH&&window.__tbiApp)dirH=await window.__tbiApp.dossier('slides');if(!dirH)dirH=await idb('readonly',s=>s.get('dir'));if(!dirH)return;let p='denied';try{p=await dirH.queryPermission({mode:'read'})}catch(e){}if(p!='granted')return;files=await scan(dirH);buildList()}catch(e){}}
+window._listDir=listDir;
 async function loadDir(ask){
  if(!dirH&&window.__tbiApp)dirH=await window.__tbiApp.dossier('slides');
  if(!dirH)dirH=await idb('readonly',s=>s.get('dir'));
@@ -2174,10 +2177,10 @@ const RICO={slide:'<span class=ic-monitor-play></span>',board:'<span class=ic-pr
  new MutationObserver(sync).observe($('#spg'),{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  const route=t=>{const d=t.dataset;if(d.p){$('#'+d.p).click();return}if(d.m){showMenu(d.m);return}};
  R.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('#drawbar'))return;if(t.classList.contains('mini')){const c=R.classList.toggle('col');t.innerHTML=c?'<span class=ic-plus></span>':'<span class=ic-minus></span>';dispatchEvent(new Event('resize'));return}
-  if(t.classList.contains('rflip')){setPos(store.get('dock','a')=='h'?'a':'h');return}if(t.classList.contains('rset')){menu.classList.remove('open');curM=null;$('#rList').innerHTML=$('#sList').innerHTML;$('#rList').value=$('#sList').value;SP.classList.toggle('none',!$('#sList').options.length);window._opt();SP.classList.toggle('open');return}SP.classList.remove('open');route(t)});
+  if(t.classList.contains('rflip')){setPos(store.get('dock','a')=='h'?'a':'h');return}if(t.classList.contains('rset')){menu.classList.remove('open');curM=null;const rl=()=>{$('#rList').innerHTML=$('#sList').innerHTML;$('#rList').value=$('#sList').value;SP.classList.toggle('none',!$('#sList').options.length)};rl();if(!$('#sList').options.length&&window._listDir)window._listDir().then(rl);window._opt();SP.classList.toggle('open');return}SP.classList.remove('open');route(t)});
  N.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.z!=null)return;if(t.dataset.kb){window._vkb();return}if(t.dataset.cap){capture();return}route(t)});
  SP.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.o){window._opt(t.dataset.o);return}if(t.closest('.th-gr,.th-dl,.enf-sg'))return;/* 16-12 : thème, mode daltonien, mode enfant → les Réglages restent ouverts (aperçu immédiat) */SP.classList.remove('open');if(t.classList.contains('xcl'))return;route(t)});
- $('#rList').onchange=e=>{$('#sList').value=e.target.value;$('#sList').dispatchEvent(new Event('change'));SP.classList.remove('open')};
+ $('#rList').onchange=async e=>{SP.classList.remove('open');$('#sList').value=e.target.value;await openFile(files[e.target.value]);/* 16-12 : depuis le mode Tableau, choisir une journée passe en Diapo (dernière diapo vue de ce fichier, sinon la 1re) */if(!document.body.classList.contains('diapo'))setDiapo(true)};
  sync()}
 /* libellés sous les boutons de la barre */
 {const L2={'[data-m=fond]':'Fond'};for(const k in L2){const e=$('#rail '+k);if(e)e.dataset.lb=L2[k]}}
