@@ -1388,16 +1388,19 @@ T('roue',{t:'Roue à histoires',i:'<span class=ic-ferris-wheel></span>',c:'fr',w
  /* 13-12 : minuteur d'écriture (ou chrono) affiché à droite du rappel dans la boîte à mots */
  const tw=()=>{const W=$$('#wins .win');return W.find(x=>x._id=='minuteur'&&x._mini)||W.find(x=>x._id=='chrono'&&x._mini)};let bti=null;
  const hw=m=>{$$('#wins .win.rhx-hw').forEach(x=>{if(x!==m)x.classList.remove('rhx-hw')});if(m)m.classList.add('rhx-hw')};
-const btU=()=>{if(!b.isConnected||!b.classList.contains('bx')){clearInterval(bti);bti=null;hw(null);return}const bi=$('.rhx-bi',b),m=tw();hw(m&&!m.classList.contains('mn')?m:null);let el=$('.rhx-bt',bi);bi.classList.toggle('hc',!!m);if(!m){if(el)el.remove();return}
+const btU=()=>{if(!b.isConnected||!b.classList.contains('bx')){clearInterval(bti);bti=null;hw(null);return}const bi=$('.rhx-bi',b),m=tw();hw(m&&!m.classList.contains('mn')?m:null);let el=$('.rhx-bt',bi);if(bi.classList.contains('hc')!=!!m){bi.classList.toggle('hc',!!m);bfit()}if(!m){if(el)el.remove();return}
   if(!el){el=document.createElement('button');el.className='rhx-bt';el.title='Pause / reprise';el.innerHTML=`<span class=ic-${m._id=='chrono'?'timer':'hourglass'}></span><b></b><small></small>`;bi.appendChild(el)}
   const on=m._mini.on(),al=m.classList.contains('alarm');$('b',el).textContent=m._mini.txt();el.classList.toggle('off',!on&&!al);el.classList.toggle('al',al);$('small',el).textContent=al?'Terminé':!on?'En pause':m._id=='chrono'?'Chrono':'Temps restant'};
+ /* 16-12 : la boîte à mots tient sans défilement (police réduite au besoin) */
+ const bfit=()=>{const g=$('.rhx-bg',b);if(!g||!b.classList.contains('bx'))return;let f=1;g.style.fontSize='';while(g.scrollHeight>g.clientHeight+1&&f>.5){f-=.03;g.style.fontSize=f+'em'}};
+ try{new ResizeObserver(()=>bfit()).observe($('.rhx-B',b))}catch(e){}
  const sel=$('.rhx-d',b);sel.value=S.d;sel.onchange=()=>{S.d=+sel.value;keep()};
  b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||E.contains(t))return;
   if(t.classList.contains('rhx-go'))spin();
   if(t.classList.contains('rhx-l')&&!busy){S.lk[t.dataset.k]=!S.lk[t.dataset.k];keep();grid()}
   if(t.classList.contains('rhx-c')&&!busy){S.c=S.c?0:1;keep();grid()}
   if(t.classList.contains('rhx-a'))aff(true);
-  if(t.classList.contains('rhx-bo')){$('.rhx-bi',b).innerHTML=ks().map(([k,n,i])=>`<div class=rhx-ai data-k=${k}><span class=ic-${i}></span><small>${n}</small><span>${S.cur[k]?esc(rhxT(S.cur[k])):'?'}</span></div>`).join('');b.classList.add('bx');btU();clearInterval(bti);bti=setInterval(btU,250)}
+  if(t.classList.contains('rhx-bo')){$('.rhx-bi',b).innerHTML=ks().map(([k,n,i])=>`<div class=rhx-ai data-k=${k}><span class=ic-${i}></span><small>${n}</small><span>${S.cur[k]?esc(rhxT(S.cur[k])):'?'}</span></div>`).join('');b.classList.add('bx');btU();bfit();clearInterval(bti);bti=setInterval(btU,250)}
   if(t.classList.contains('rhx-bt')){const m=tw();if(m)m._mini.tog();btU()}
   if(t.classList.contains('rhx-bf')){b.classList.remove('bx');hw(null)}
   if(t.classList.contains('rhx-x'))aff(false);

@@ -1354,3 +1354,8 @@ body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhi
 .mmz .mmi.mmib{font-size:18px}
 /* 16-12 : le minuteur/chrono affiché dans la boîte à mots masque sa fenêtre flottante */
 #wins .win.rhx-hw{visibility:hidden!important;pointer-events:none!important}
+
+/* 16-12 : boîte à mots sur toute la hauteur de la fenêtre, sans défilement */
+.rhx.bx .rhx-B{inset:0}
+.rhx-bg{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+.rhx.bx .rhx-A{visibility:hidden}
