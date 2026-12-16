@@ -1,5 +1,5 @@
 {
- "version": "1.3.3",
+ "version": "1.3.4",
  "parts": [
   "Tableau TBI.zip.001",
   "Tableau TBI.zip.002",
@@ -9,11 +9,11 @@
   "Tableau TBI.zip.006",
   "Tableau TBI.zip.007"
  ],
- "sha256": "c9f338f359aff9e3facce8735435ceecad5d8e1ca24cc2846d489f3899ed662f",
+ "sha256": "56cdd6b5f0beca859057902e5fb41ea82b4900053613038356e4e2c789709b6e",
  "electron": "45.7.0",
  "asar": {
   "fichier": "app.asar",
-  "sha256": "95318cdbd2fd6b4b720ffdd015da5999e789da04b756102dc8369448f011c513",
-  "taille": 79074
+  "sha256": "2a1f3998e8a0cff94581220f8fcec0938e61905327132fb308e76b5be2ca603c",
+  "taille": 79417
  }
 }
