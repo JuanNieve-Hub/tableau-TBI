@@ -5,7 +5,7 @@ Chacun peut seulement :
 - **masquer** un outil, un jeu ou un thème de quiz de la base (Réglages › Outils et extensions › Masquer) ;
 - **ajouter ses propres extensions** : un outil, un jeu ou un thème de quiz avec ses questions.
 
-Une extension = **un fichier `.json`**. On le range dans le dossier de données `Tableau TBI\Extensions\` (application) ou on l'importe par Réglages › Outils et extensions › Mes extensions › Importer. « Exporter tout » réunit toutes vos extensions dans un seul fichier, à réimporter ailleurs.
+Une extension = **un fichier `.json`**. On le range dans le dossier de données `Tableau TBI\Extensions\` (application) ou on l'importe par Réglages › Outils et extensions › Mes extensions › Importer (fichier) ou › Coller le code (réponse d'une IA copiée). « Exporter tout » réunit toutes vos extensions dans un seul fichier, à réimporter ailleurs.
 
 Une extension mal écrite est **ignorée** (message clair dans « Mes extensions »), l'outil continue de fonctionner.
 
@@ -66,25 +66,44 @@ Le tableau sert sur des écrans **1920 × 1080** et **1280 × 800** (vidéoproje
 - rien hors de la fenêtre, rien qui se superpose ; tout tient sans barre de défilement à 600 × 400 et reste lisible au fond de la classe ;
 - contraste fort, police sans empattement, pas d'information donnée seulement par la couleur.
 
-## Prompt à donner à Claude
-Copiez ce texte (aussi disponible par le bouton « Copier le prompt » dans Mes extensions), complétez la dernière ligne, envoyez-le à Claude. Enregistrez sa réponse dans un fichier `.json`, puis importez-le.
+## Prompt à donner à Claude (ou à une autre IA)
+Copiez ce texte (aussi disponible par le bouton « Copier le prompt » dans l'onglet « Créer avec Claude »), complétez la dernière ligne, envoyez-le.
+- Si l'IA vous donne un **fichier** : téléchargez-le, puis Mes extensions › **Importer**.
+- Si elle répond par du **texte** (cas des IA gratuites sans compte) : copiez toute sa réponse, puis Mes extensions › **Coller le code** › Ajouter l'extension. Le texte autour du code et les balises ```json sont ignorés.
 
 ```
-Tu crées une extension pour le « Tableau TBI » (outil de classe plein écran, cycle 3). Réponds uniquement par le contenu d'un fichier JSON valide, sans texte autour.
+Tu crées une extension pour le « Tableau TBI », un outil de classe plein écran utilisé au tableau interactif en école élémentaire (CP au CM2). La personne qui te parle est enseignante, pas informaticienne.
 
-Format : {"format":"tbi-extension","version":1,"id":"mots-en-minuscules-et-tirets","nom":"…","auteur":"…","description":"…","type":"quiz" | "outil" | "jeu" | "couleurs", …}
+LIVRABLE
+1. Si tu peux créer des fichiers (exécution de code, canevas, pièce jointe), crée un fichier téléchargeable nommé <id>.json contenant uniquement le JSON, et donne le lien.
+2. Sinon, donne le JSON complet dans UN SEUL bloc de code json. Ne coupe jamais le code (« … », « reste identique » interdits).
+Ensuite, écris seulement : « Pour l'installer : Tableau TBI › Réglages › Outils et extensions › Mes extensions, puis « Importer » (fichier) ou « Coller le code » (texte copié). »
+Ne pose de questions (3 au plus) que si la demande est impossible à interpréter ; sinon fais des choix raisonnables et produis directement.
 
-Si type = "quiz" : ajoute "theme":{"nom":"…","couleur":"#rrggbb","mode":"sco" (scolaire) ou "cg" (culture générale)} et "questions":[{"type":"QCM","question":"…","reponses":["…","…","…","…"],"bonne":"…","difficulte":1-3,"periode":1-5,"niveau":"CM2"} ou {"type":"court","question":"…","bonne":"…",…}]. 4 réponses différentes par QCM, la bonne en fait partie, distracteurs plausibles. Image facultative : "image":"<svg …>…</svg>" (SVG simple, pas de lien Internet). Vérifie chaque réponse (orthographe, exactitude, niveau des programmes).
+FORMAT
+{"format":"tbi-extension","version":1,"id":"mots-en-minuscules-et-tirets","nom":"…","auteur":"…","description":"…","type":"quiz" | "outil" | "jeu" | "couleurs", …}
+"auteur" = le nom donné par l'utilisateur, sinon "Enseignant" (jamais le nom d'une IA).
 
-Si type = "outil" ou "jeu" : ajoute "titre", "icone" (SVG 24×24 en traits, style lucide.dev : fill="none" stroke="#000" stroke-width="2"), "menu" ("classe", "francais" ou "maths" ; inutile pour un jeu), "largeur" et "hauteur" (px à l'ouverture, ex. 800 et 520), "html", "css", "js" (chaînes JSON correctement échappées).
-Le code tourne dans un iframe isolé sans réseau : aucune bibliothèque ni image en ligne, pas de localStorage, pas de pop-up. Pour garder des données : tbi.lire() (objet, {} au départ), tbi.enregistrer(objet) (200 Ko max), tbi.message("texte") pour une bulle d'information.
-Règles d'affichage obligatoires : l'outil s'affiche sur des écrans 1920×1080 et 1280×800, dans une fenêtre de 500×350 px à plein écran. Mise en page uniquement en vw, vh, vmin, %, em (dans l'iframe, vw/vh = la fenêtre) ; px seulement pour bordures, rayons, ombres. Textes et boutons en clamp() (ex. font-size: clamp(14px, 3vmin, 32px)) ; boutons d'au moins clamp(44px, 8vmin, 90px) de haut, utilisables au doigt et au stylet (événements pointer, pas de survol indispensable). Grilles en repeat(n, minmax(0,1fr)) avec min-width:0 ; aucun élément hors de la fenêtre ni superposé ; pas de barre de défilement à 600×400. Fond clair, contraste fort, police sans empattement, jamais une information donnée par la couleur seule. Textes en français, adaptés à des élèves de 9-11 ans.
+TYPE "quiz" : "theme":{"nom":"…","couleur":"#rrggbb","mode":"sco" (scolaire) ou "cg" (culture générale)} et "questions":[{"type":"QCM","question":"…","reponses":["…","…","…","…"],"bonne":"…","difficulte":1-3,"periode":1-5,"niveau":"CM2"} ou {"type":"court","question":"…","bonne":"…",…}]. "niveau" : CP, CE1, CE2, CM1 ou CM2. 4 réponses différentes par QCM, la bonne en fait partie (écrite exactement pareil), distracteurs plausibles. Image facultative : "image":"<svg …>…</svg>" (SVG simple, sans lien Internet). Au moins 15 questions.
 
-Si type = "couleurs" (thème de couleurs de toute l'appli, choisi dans Réglages › Thème) : ajoute "sombre": true ou false et "couleurs":{"accent":"#rrggbb","fenetre":"#rrggbb","texte":"#rrggbb","tableau":"#rrggbb"} (accent = boutons et sélections ; fenetre = fond des fenêtres et menus ; texte = texte principal, contraste d'au moins 7 avec fenetre ; tableau = fond uni du tableau, toujours clair car on y écrit en foncé). Lisible de loin au TBI : pas de couleurs fluo ni pastel pour l'accent.
+TYPE "outil" ou "jeu" : "titre", "icone" (SVG 24×24 en traits, style lucide.dev : fill="none" stroke="#000" stroke-width="2"), "menu" ("classe", "francais" ou "maths" ; inutile pour un jeu), "largeur" et "hauteur" (px à l'ouverture, ex. 800 et 520), "html", "css", "js".
+- Le code tourne dans un iframe isolé sans réseau : aucune bibliothèque ni image en ligne, pas de localStorage, pas de pop-up ni alert(). Données : tbi.lire() (objet, {} au départ), tbi.enregistrer(objet) (200 Ko max), tbi.message("texte") pour une bulle d'information.
+- JavaScript simple dans une fonction auto-appelée avec 'use strict'. Un seul objet d'état et une fonction render() qui reconstruit tout l'affichage à partir de cet état (pas d'index qui se décalent, pas de plusieurs listes à synchroniser). Rien ne doit casser si on clique vite, deux fois, ou dans un ordre inattendu.
+- Affichage : écrans 1920×1080, 1536×864 (1080p à 125 %) et 1280×800, fenêtre de 500×350 px à plein écran. Mise en page en vw, vh, vmin, %, em (dans l'iframe, vw/vh = la fenêtre) ; px seulement pour bordures, rayons, ombres. Textes et boutons en clamp() (ex. font-size: clamp(14px, 3vmin, 32px)) ; boutons d'au moins clamp(44px, 8vmin, 90px) de haut, utilisables au doigt et au stylet (événements pointer, aucun survol indispensable). Grilles en repeat(n, minmax(0,1fr)) avec min-width:0 ; aucun élément hors de la fenêtre ; pas de barre de défilement à 600×400. Une aide ou une consigne s'affiche dans la fenêtre (panneau qui remplace le contenu, avec un grand bouton Fermer).
+- Style : fond clair, contraste fort, police sans empattement (system-ui), pas d'emoji (pictogrammes SVG en traits ou mots), jamais une information donnée par la couleur seule (ajoute un symbole ou un mot).
+- Contenus (phrases, mots, consignes) en français, adaptés à l'âge, au moins 10 par niveau, vérifiés un par un (orthographe, accords, ponctuation, sens).
 
-Facultatif (tout type) : "visite":[{"titre":"…","texte":"…"}] (1 à 6 étapes, titre ≤ 60 caractères, texte ≤ 300) : elles s'ajoutent à la visite guidée de l'outil pour présenter l'extension.
+TYPE "couleurs" (thème de toute l'appli, Réglages › Thème) : "sombre": true ou false et "couleurs":{"accent":"#rrggbb","fenetre":"#rrggbb","texte":"#rrggbb","tableau":"#rrggbb"} (accent = boutons et sélections ; fenetre = fond des fenêtres et menus ; texte = contraste d'au moins 7 avec fenetre ; tableau = fond uni, toujours clair). Pas de couleur fluo ni pastel pour l'accent.
 
-Mon extension : [décrivez ici ce que vous voulez : thème et nombre de questions, fonctionnement de l'outil / du jeu, ou ambiance du thème de couleurs]
+FACULTATIF (tout type) : "visite":[{"titre":"…","texte":"…"}] (1 à 6 étapes, titre ≤ 60 caractères, texte ≤ 300), ajoutées à la visite guidée.
+
+AVANT DE LIVRER, vérifie en silence :
+- le JSON est valide : guillemets et barres obliques inverses échappés dans html/css/js, retours à la ligne écrits \n, aucune virgule en trop ;
+- chaque id utilisé dans le js existe dans le html ;
+- tu as « joué » chaque bouton dans ta tête : au départ, deux fois de suite, après Solution, après Recommencer, avec un niveau changé en cours de partie ;
+- chaque réponse et chaque contenu sont exacts et au niveau des programmes.
+
+MA DEMANDE : [décrivez ici ce que vous voulez : thème et nombre de questions, fonctionnement de l'outil ou du jeu, ou ambiance du thème de couleurs]
 ```
 
 ## Exemples
