@@ -59,52 +59,74 @@ Change les couleurs de toute l'appli (fenêtres, outils, quiz, menus, Réglages,
 - Le mode daltonien (Réglages) se cumule avec tout thème.
 
 ## Règles d'affichage (obligatoires)
-Le tableau sert sur des écrans **1920 × 1080** et **1280 × 800** (vidéoprojecteurs interactifs). La fenêtre de l'outil peut faire de 500 × 350 px à plein écran. Donc :
-- tailles en unités relatives à la fenêtre : `vw`, `vh`, `vmin`, `%`, `em` (dans le cadre, `vw`/`vh` = la fenêtre de l'outil) ; `px` seulement pour bordures, rayons, ombres ;
-- textes et boutons : `font-size: clamp(14px, 3vmin, 32px)` (adapter les valeurs) ; boutons d'au moins `clamp(44px, 8vmin, 90px)` de haut (doigt, stylet) ;
-- grilles : `grid-template-columns: repeat(n, minmax(0, 1fr))`, enfants `min-width: 0`, textes longs `overflow-wrap: anywhere` ;
-- rien hors de la fenêtre, rien qui se superpose ; tout tient sans barre de défilement à 600 × 400 et reste lisible au fond de la classe ;
-- contraste fort, police sans empattement, pas d'information donnée seulement par la couleur.
+Écrans **1920 × 1080**, **1536 × 864** (1080p à 125 %) et **1280 × 800**, lus de loin. Le cadre d'un outil fournit une structure prête (`.tbi-app` avec `.tbi-haut`, `.tbi-centre`, `.tbi-bas` : la barre de boutons du bas reste toujours visible), des tailles prêtes (`--txt`, `--big`, `--small`, `--btn`, `--gap`) et des classes `.tbi-bt`, `.tbi-zone`, `.tbi-ok`, `.tbi-ko`, `.tbi-panneau`. Le prompt ci-dessous les impose.
 
-## Prompt à donner à Claude (ou à une autre IA)
-Copiez ce texte (aussi disponible par le bouton « Copier le prompt » dans l'onglet « Créer avec Claude »), complétez la dernière ligne, envoyez-le.
-- Si l'IA vous donne un **fichier** : téléchargez-le, puis Mes extensions › **Importer**.
-- Si elle répond par du **texte** (cas des IA gratuites sans compte) : copiez toute sa réponse, puis Mes extensions › **Coller le code** › Ajouter l'extension. Le texte autour du code et les balises ```json sont ignorés.
+## Créer une extension en 3 étapes (Réglages › Outils et extensions › Créer une extension)
+1. **Décrivez votre idée**, puis « Copier la demande » et collez-la dans Claude ou ChatGPT.
+2. **Collez la réponse de l'IA** (« Coller la réponse » ou Ctrl + V). Si le code ne s'installe pas, « Copier la demande de correction » prépare le message à renvoyer à l'IA.
+3. **Essayez** l'aperçu (« Essayer en grand »), puis **Garder**, **Modifier** (décrivez ce qui ne va pas : la demande de modification est copiée pour l'IA ; « Nouvelle conversation » y joint les règles et le code actuel) ou **Jeter**.
 
+Si un outil installé a une erreur, elle s'affiche dans sa fenêtre (au lieu d'une page blanche) avec un bouton « Copier la demande de correction ».
+
+## Prompt envoyé à l'IA (votre idée est ajoutée à la fin)
 ```
-Tu crées une extension pour le « Tableau TBI », un outil de classe plein écran utilisé au tableau interactif en école élémentaire (CP au CM2). La personne qui te parle est enseignante, pas informaticienne.
+Tu crées une extension pour « Tableau TBI », une application de classe affichée en plein écran au tableau interactif (école élémentaire, CP au CM2). Les élèves lisent l'écran de loin (jusqu'à 7 m). La personne qui te parle est enseignante, pas informaticienne : elle ne corrigera pas le code elle-même.
 
-LIVRABLE
-1. Si tu peux créer des fichiers (exécution de code, canevas, pièce jointe), crée un fichier téléchargeable nommé <id>.json contenant uniquement le JSON, et donne le lien.
-2. Sinon, donne le JSON complet dans UN SEUL bloc de code json. Ne coupe jamais le code (« … », « reste identique » interdits).
-Ensuite, écris seulement : « Pour l'installer : Tableau TBI › Réglages › Outils et extensions › Mes extensions, puis « Importer » (fichier) ou « Coller le code » (texte copié). »
-Ne pose de questions (3 au plus) que si la demande est impossible à interpréter ; sinon fais des choix raisonnables et produis directement.
+RÉPONSE ATTENDUE
+- Si tu peux créer des fichiers, crée un fichier <id>.json contenant uniquement le JSON. Sinon, donne le JSON complet dans UN SEUL bloc de code json, jamais coupé (« … », « reste identique » interdits).
+- Après le code, écris seulement : « Copiez toute cette réponse, puis dans Tableau TBI : Créer une extension › étape 2 › Coller. »
+- Ne pose aucune question sauf si la demande est vraiment impossible à comprendre : fais des choix raisonnables.
+- Si on te demande une modification plus tard : redonne TOUJOURS le JSON complet, avec le même « id », en respectant toutes les règles de ce message.
 
 FORMAT
-{"format":"tbi-extension","version":1,"id":"mots-en-minuscules-et-tirets","nom":"…","auteur":"…","description":"…","type":"quiz" | "outil" | "jeu" | "couleurs", …}
-"auteur" = le nom donné par l'utilisateur, sinon "Enseignant" (jamais le nom d'une IA).
+{"format":"tbi-extension","version":1,"id":"mots-en-minuscules-et-tirets","nom":"…","auteur":"Enseignant","description":"…","type":"outil" | "jeu" | "quiz" | "couleurs", …}
+« auteur » = le nom donné par l'enseignant, sinon "Enseignant" (jamais le nom d'une IA).
 
-TYPE "quiz" : "theme":{"nom":"…","couleur":"#rrggbb","mode":"sco" (scolaire) ou "cg" (culture générale)} et "questions":[{"type":"QCM","question":"…","reponses":["…","…","…","…"],"bonne":"…","difficulte":1-3,"periode":1-5,"niveau":"CM2"} ou {"type":"court","question":"…","bonne":"…",…}]. "niveau" : CP, CE1, CE2, CM1 ou CM2. 4 réponses différentes par QCM, la bonne en fait partie (écrite exactement pareil), distracteurs plausibles. Image facultative : "image":"<svg …>…</svg>" (SVG simple, sans lien Internet). Au moins 15 questions.
+TYPE "outil" ou "jeu"
+Champs : "titre", "icone" (SVG 24×24 en traits, style lucide.dev : fill="none" stroke="#000" stroke-width="2"), "menu" ("classe", "francais" ou "maths" ; inutile pour un jeu), "largeur": 900, "hauteur": 620, "html", "css", "js".
 
-TYPE "outil" ou "jeu" : "titre", "icone" (SVG 24×24 en traits, style lucide.dev : fill="none" stroke="#000" stroke-width="2"), "menu" ("classe", "francais" ou "maths" ; inutile pour un jeu), "largeur" et "hauteur" (px à l'ouverture, ex. 800 et 520), "html", "css", "js".
-- Le code tourne dans un iframe isolé sans réseau : aucune bibliothèque ni image en ligne, pas de localStorage, pas de pop-up ni alert(). Données : tbi.lire() (objet, {} au départ), tbi.enregistrer(objet) (200 Ko max), tbi.message("texte") pour une bulle d'information.
-- JavaScript simple dans une fonction auto-appelée avec 'use strict'. Un seul objet d'état et une fonction render() qui reconstruit tout l'affichage à partir de cet état (pas d'index qui se décalent, pas de plusieurs listes à synchroniser). Rien ne doit casser si on clique vite, deux fois, ou dans un ordre inattendu.
-- Affichage : écrans 1920×1080, 1536×864 (1080p à 125 %) et 1280×800, fenêtre de 500×350 px à plein écran. Mise en page en vw, vh, vmin, %, em (dans l'iframe, vw/vh = la fenêtre) ; px seulement pour bordures, rayons, ombres. Textes et boutons en clamp() (ex. font-size: clamp(14px, 3vmin, 32px)) ; boutons d'au moins clamp(44px, 8vmin, 90px) de haut, utilisables au doigt et au stylet (événements pointer, aucun survol indispensable). Grilles en repeat(n, minmax(0,1fr)) avec min-width:0 ; aucun élément hors de la fenêtre ; pas de barre de défilement à 600×400. Une aide ou une consigne s'affiche dans la fenêtre (panneau qui remplace le contenu, avec un grand bouton Fermer).
-- Style : fond clair, contraste fort, police sans empattement (system-ui), pas d'emoji (pictogrammes SVG en traits ou mots), jamais une information donnée par la couleur seule (ajoute un symbole ou un mot).
-- Contenus (phrases, mots, consignes) en français, adaptés à l'âge, au moins 10 par niveau, vérifiés un par un (orthographe, accords, ponctuation, sens).
+1. Écriture du code (cause n° 1 des pages blanches)
+- Dans le "js", tous les textes sont entre apostrophes droites '…'. À l'intérieur d'un texte, l'apostrophe française s'écrit TOUJOURS ’ (typographique) : 'l’arbre', 'jusqu’à', 'aujourd’hui'. Une apostrophe droite dans un texte casse tout. Même règle dans "html".
+- JSON : guillemets " écrits \" et barres obliques inverses écrites \\ dans html, css et js ; retours à la ligne écrits \n ; aucune virgule en trop.
+- JavaScript simple, dans (function(){ 'use strict'; … })(); pas de bibliothèque, pas de réseau, pas d'image en ligne, pas de localStorage, pas d'alert() ni de pop-up.
+- Un seul objet d'état et UNE fonction render() qui reconstruit tout l'affichage à partir de cet état (app.innerHTML = …). Un seul écouteur 'click' sur le conteneur principal (délégation avec e.target.closest('[data-action]')). Rien ne doit casser si on clique vite, deux fois, ou dans un ordre inattendu.
+- Glisser-déposer : utilise les événements pointer (pointerdown / pointermove / pointerup avec setPointerCapture), jamais l'API draggable du HTML (elle ne marche pas au stylet du TBI). Un simple toucher doit aussi fonctionner (toucher un mot = le placer ; le toucher à nouveau = le retirer).
+- Données gardées : tbi.lire() (objet, {} au départ), tbi.enregistrer(objet) (200 Ko max). Bulle d'information : tbi.message("texte").
 
-TYPE "couleurs" (thème de toute l'appli, Réglages › Thème) : "sombre": true ou false et "couleurs":{"accent":"#rrggbb","fenetre":"#rrggbb","texte":"#rrggbb","tableau":"#rrggbb"} (accent = boutons et sélections ; fenetre = fond des fenêtres et menus ; texte = contraste d'au moins 7 avec fenetre ; tableau = fond uni, toujours clair). Pas de couleur fluo ni pastel pour l'accent.
+2. Mise en page : utilise la structure fournie (déjà stylée par l'application, ne la redéfinis pas)
+<div class="tbi-app">
+  <header class="tbi-haut"> titre (class="tbi-titre") + choix du niveau </header>
+  <main class="tbi-centre"> consigne + zones de travail (class="tbi-zone") </main>
+  <footer class="tbi-bas"> boutons d'action (class="tbi-bt", le principal en "tbi-bt pr") </footer>
+</div>
+- .tbi-app occupe exactement la fenêtre : le haut et la barre de boutons du bas restent TOUJOURS visibles ; seul le centre s'adapte. Ne mets aucun bouton en dehors de .tbi-haut et .tbi-bas, et pas plus de 5 boutons dans .tbi-bas (6 au plus).
+- Tailles déjà prévues, à utiliser au lieu de nombres : var(--txt) texte courant, var(--big) éléments manipulés (mots, nombres, étiquettes), var(--small) textes secondaires (jamais pour une consigne), var(--btn) hauteur minimale d'un bouton, var(--gap) espacements. N'écris aucune taille de police en px, em ou rem, et rien de plus petit que var(--small).
+- Classes prêtes : .tbi-bt.on (bouton choisi, ex. niveau actif), .tbi-ok (juste : fond vert + bordure), .tbi-ko (faux : fond rouge + bordure en tirets), .tbi-panneau (aide ou consigne en pleine fenêtre : <div class="tbi-panneau"><h2>…</h2><div>…</div><button class="tbi-bt pr" data-action="fermer">Fermer</button></div>).
+- Zones de travail : display:flex ou grid avec min-height:0 et min-width:0 ; grilles en repeat(n, minmax(0,1fr)) ; flex-wrap:wrap pour les étiquettes. Rien ne doit sortir de la fenêtre ni passer sous un autre élément, et pas de barre de défilement : la fenêtre va de 600×400 à 1900×1000 px (écrans 1920×1080, 1536×864 et 1280×800).
+- Une étiquette à manipuler fait au moins var(--btn) de haut, texte en var(--big).
+- Style : fond clair, contraste fort, pas d'emoji (pictogrammes SVG en traits ou mots), jamais une information donnée par la seule couleur (ajoute un mot ou un symbole : « juste », « à revoir », ✓, ✗).
 
-FACULTATIF (tout type) : "visite":[{"titre":"…","texte":"…"}] (1 à 6 étapes, titre ≤ 60 caractères, texte ≤ 300), ajoutées à la visite guidée.
+3. Contenus
+- En français, adaptés à l'âge, au moins 10 par niveau, vérifiés un par un (orthographe, accords, ponctuation, sens, niveau des programmes).
+- Bouton Aide ou consigne : ouvre un .tbi-panneau rédigé pour des élèves (phrases courtes, exemples).
 
-AVANT DE LIVRER, vérifie en silence :
-- le JSON est valide : guillemets et barres obliques inverses échappés dans html/css/js, retours à la ligne écrits \n, aucune virgule en trop ;
-- chaque id utilisé dans le js existe dans le html ;
-- tu as « joué » chaque bouton dans ta tête : au départ, deux fois de suite, après Solution, après Recommencer, avec un niveau changé en cours de partie ;
-- chaque réponse et chaque contenu sont exacts et au niveau des programmes.
+TYPE "quiz"
+"theme":{"nom":"…","couleur":"#rrggbb","mode":"sco" (scolaire) ou "cg" (culture générale)} et "questions":[{"type":"QCM","question":"…","reponses":["…","…","…","…"],"bonne":"…","difficulte":1-3,"periode":1-5,"niveau":"CM2"} ou {"type":"court","question":"…","bonne":"…",…}]. "niveau" : CP, CE1, CE2, CM1 ou CM2. 4 réponses différentes par QCM, la bonne en fait partie (écrite exactement pareil), distracteurs plausibles. Image facultative : "image":"<svg …>…</svg>" (SVG simple, sans lien Internet). Au moins 15 questions.
 
-MA DEMANDE : [décrivez ici ce que vous voulez : thème et nombre de questions, fonctionnement de l'outil ou du jeu, ou ambiance du thème de couleurs]
+TYPE "couleurs" (thème de toute l'application)
+"sombre": true ou false et "couleurs":{"accent":"#rrggbb","fenetre":"#rrggbb","texte":"#rrggbb","tableau":"#rrggbb"} (accent = boutons et sélections ; fenetre = fond des fenêtres et menus ; texte = contraste d'au moins 7 avec fenetre ; tableau = fond uni, toujours clair). Pas de couleur fluo ni pastel pour l'accent.
+
+FACULTATIF : "visite":[{"titre":"…","texte":"…"}] (1 à 6 étapes, titre ≤ 60 caractères, texte ≤ 300) pour la visite guidée.
+
+AVANT DE LIVRER, relis en silence :
+- chaque texte du js : aucune apostrophe droite à l'intérieur (cherche « l' », « d' », « qu' », « n' », « s' », « j' », « c' » : ils doivent tous être en ’) ;
+- le JSON se lit sans erreur ; chaque id ou data-action utilisé dans le js existe dans le html produit ;
+- tu as « joué » chaque bouton dans ta tête : au départ, deux fois de suite, après Solution, après Recommencer, niveau changé en cours de partie, glisser puis toucher ;
+- aucune taille de police écrite en px, em ou rem ; tous les boutons sont dans .tbi-haut ou .tbi-bas ;
+- chaque contenu est exact et au niveau.
+
+MON IDÉE :
 ```
 
 ## Exemples
-Dans ce dossier : `exemple-quiz-capitales.json` (thème de quiz) et `exemple-outil-pile-ou-face.json` (petit outil). Importez-les pour voir le résultat, puis supprimez-les si besoin.
+Dans ce dossier : `exemple-quiz-capitales.json` (thème de quiz) , `exemple-outil-pile-ou-face.json` (petit outil) et `exemple-outil-phrases-desordre.json` (outil complet écrit selon le prompt : structure `.tbi-app`, glisser au stylet). Importez-les pour voir le résultat, puis supprimez-les si besoin.

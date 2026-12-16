@@ -1,5 +1,5 @@
 {
-"v": "16/12/2026 14h15",
+"v": "16/12/2026 14h41",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -314,16 +314,20 @@
 "code/ios.css": "c070d41032ef18b6c172994059fb74225f67148187f05feb7b0ee75d63873df9",
 "code/ios.js": "c22108d1c5e331973cab2761ff80ea5033b9263e3554fb8518ab0417531132cd",
 "code/polices.css": "6302d4deb61997e4556e1b6e5d0471c4ab87f075340232754d24a73ce561feb6",
-"code/tbi.css": "f0b36719649eeb0122e3d2bcdafb00f9ec8d55e1a07721f9f87c7b4ae86add66",
-"code/tbi.js": "ac51820483c6adca519621f3c705dd3cdb9abde2c83e5cd3384334c75a289b88",
+"code/tbi.css": "a92b5ce2a0d4e97598ceba875721a619d476fb51f243dfb963a905dc6c5e034a",
+"code/tbi.js": "fe2380eeedff046b835341d46497285fa6268cf14e05445737def837cd9369be",
+"code/visite.js": "1beb94bbb8b415099d2ed1909d49f4e04ffeb2b7a1845d6884f8e9db2438c1ea",
 "code/volet.js": "2bb23f51b617fb11962a9d4b107d02b572daac7f0f252750df90ad4ea8e1801f",
 "demo/Découvrir le Tableau TBI.zip": "860624ef2cd4441e41cd485bd7f11aa8f73f3110b57de467f9322966d85d3b81",
+"extensions/Comment créer une extension avec Claude.md": "62c2cb06184636d17e368174865bdc7fe311a3d1c59a13c427337c6699df8c04",
+"extensions/exemple-outil-pile-ou-face.json": "97db5971083af7ff71e7c7e53e79d521f25164ad318a746ea5d2565732ef5cd1",
+"extensions/exemple-quiz-capitales.json": "5eaf69d72ba9909e4a1b47ab4076566c1342603540f1bed0d8bd084d4b4bd27c",
+"extensions/exemple-theme-ardoise.json": "ca6b501e66a0975feadb01d8604a466eac2cbac178a6dd2794e5302d4a96a6d3",
 "index.html": "8d89ff461867510a5776bc0ddf347895a416f7513dfcf1f98ace460aaae474ca",
 "pdfjs/pdf.min.js": "978fd1b2d134a98e98966186a97777bebf87d8e770dadab1ece3687e21a5aa6c",
 "pdfjs/pdf.sandbox.min.js": "675eeb1f02e749bd6196a6d6a55dfa524927ccb6e3e2d6e72511c91d9e6bb31d",
 "pdfjs/pdf.worker.min.js": "38cde5311957b86bc3669f93e7d2566de333a90055ed6635bef60d9bf00e96f2",
-"yt.html": "5f2a4cd45a8d36039d6565977f0bc43da536ea621a469d67eac6c67b80803532",
-"code/visite.js": "1beb94bbb8b415099d2ed1909d49f4e04ffeb2b7a1845d6884f8e9db2438c1ea"
+"yt.html": "5f2a4cd45a8d36039d6565977f0bc43da536ea621a469d67eac6c67b80803532"
 },
 "demo": {
 "v": 1,
