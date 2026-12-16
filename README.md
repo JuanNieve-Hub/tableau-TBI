@@ -4,7 +4,7 @@ Outil de classe plein écran pour tableau ou vidéoprojecteur interactif (cycle 
 
 ## Utiliser l'outil
 - **Sans rien installer** (Chrome ou Edge, tout ordinateur) : https://juannieve-hub.github.io/tableau-TBI/
-- **Application Windows** (plein écran sur le TBI, fonctionne hors ligne, mise à jour automatique) : téléchargez [Installer Tableau TBI.bat](https://juannieve-hub.github.io/tableau-TBI/app/Installer%20Tableau%20TBI.bat) puis double-cliquez dessus. Aucun droit administrateur n'est nécessaire. Si Windows affiche un avertissement : « Informations complémentaires » › « Exécuter quand même ».
+- **Application Windows** (plein écran sur le TBI, fonctionne hors ligne, mise à jour automatique) : téléchargez [Installer-Tableau-TBI.exe](https://github.com/JuanNieve-Hub/tableau-TBI/releases/latest/download/Installer-Tableau-TBI.exe) (dernière version, voir aussi les [releases](https://github.com/JuanNieve-Hub/tableau-TBI/releases)) puis ouvrez-le. Aucun droit administrateur n'est nécessaire. L'installeur n'est pas signé : si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires » › « Exécuter quand même ». Désinstallation : Paramètres Windows › Applications. Ancienne méthode, toujours possible : [Installer Tableau TBI.bat](https://juannieve-hub.github.io/tableau-TBI/app/Installer%20Tableau%20TBI.bat).
 
 ## Premiers pas
 - **Réglages › Importer la classe** : collez la liste des prénoms depuis un tableur. Elle reste sur votre ordinateur.
