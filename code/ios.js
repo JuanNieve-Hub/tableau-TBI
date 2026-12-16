@@ -281,7 +281,7 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
   S.innerHTML='<button type="button" data-enf="0"><span class=ic-user></span> Adulte</button><button type="button" data-enf="1"><span class=ic-smile></span> Enfant</button>';
   const i=document.createElement('div');i.className='th-in';i.textContent='Mode enfant : les boutons du haut des fenêtres et des jeux passent en bas, à la portée des élèves.';
   S.addEventListener('click',e=>{const b=e.target.closest('[data-enf]');if(!b)return;try{localStorage.setItem(K,JSON.stringify(+b.dataset.enf))}catch(x){}ap();dispatchEvent(new Event('resize'))});
-  const x=rs.querySelector(':scope>.xcl');rs.insertBefore(i,x?x.nextSibling:rs.firstChild);rs.insertBefore(S,i);rs.insertBefore(l,S)}
+  const g=rs.querySelector(':scope>.th-gr'),lt=g&&g.previousElementSibling&&g.previousElementSibling.classList.contains('rlab')?g.previousElementSibling:g,x=rs.querySelector(':scope>.xcl');rs.insertBefore(i,lt||(x?x.nextSibling:rs.firstChild));rs.insertBefore(S,i);rs.insertBefore(l,S)}
  /* hauteur occupée par les barres collées en bas → les fenêtres plein cadre s'arrêtent au-dessus */
  const bas=()=>{if(!document.documentElement.classList.contains('enf'))return;let t=innerHeight;['#rnav','.grp.rb2','#rail','#ios-one'].forEach(q=>document.querySelectorAll(q).forEach(e=>{if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;const r=e.getBoundingClientRect();if(r.height&&r.width&&r.top>innerHeight*.6&&r.top<t)t=r.top}));document.documentElement.style.setProperty('--enfb',Math.max(0,Math.round(innerHeight-t+6))+'px')};
  addEventListener('resize',()=>setTimeout(bas,350));setInterval(bas,2000);
