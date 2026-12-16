@@ -3074,8 +3074,21 @@ addEventListener('resize',()=>{clearTimeout(window._rzw);window._rzw=setTimeout(
    ['outil','wrench','Un outil','pour afficher, compter, mesurer au tableau','une horloge à aiguilles qu’on règle en touchant les aiguilles, l’heure écrite en dessous (à cacher ou montrer), les minutes de 5 en 5.'],
    ['quiz','circle-help','Des questions','ajoutées au quiz par équipes','20 questions sur les fractions pour des CM1-CM2, en QCM et en réponses courtes.'],
    ['couleurs','palette','Des couleurs','un nouveau thème pour l’application','un thème vert sapin, calme, pour l’hiver.']];
+  /* 16-12 17h : précisions à cocher (ajoutées à la demande) */
+  const QT=(g,a,f)=>a.map(n=>[g+n,f(n)[0],f(n)[1],g]);
+  const XOP={o:[['Contenus',[['n3','3 niveaux de difficulté','Prévois 3 niveaux de difficulté, choisis par des boutons en haut, avec des contenus vraiment différents d’un niveau à l’autre.'],...QT('qt',[10,20,40],n=>[n+' par niveau','Prévois au moins '+n+' contenus différents par niveau, tous vérifiés.']),['alea','Ordre aléatoire','Tire les contenus au hasard, dans un ordre différent à chaque partie, sans répétition avant d’avoir tout vu.'],['gen','Contenus calculés à l’infini','Génère les contenus par calcul (nombres, opérations…) pour en avoir une infinité, toujours au niveau choisi.']]],
+   ['Manipulation',[['drag','Glisser-déposer','Les élèves déplacent les éléments en les faisant glisser (avec tbi.glisser).'],['clav','Clavier à l’écran','Les réponses se tapent sur un clavier ou un pavé numérique affiché à l’écran, à gros boutons (pas le clavier de l’ordinateur).'],['stylet','Zone pour écrire au stylet','Ajoute une zone où l’on écrit ou dessine au stylet (canvas, 2 ou 3 couleurs, bouton Effacer).'],['etape','Pas à pas','Le contenu se dévoile étape par étape avec un bouton Suivant, pour une correction collective.']]],
+   ['Boutons',[['ver','Vérifier','Un bouton Vérifier montre ce qui est juste (vert, ✓) et ce qui est à revoir (rouge, ✗).'],['sol','Solution','Un bouton Solution affiche la bonne réponse.'],['aide','Aide','Un bouton Aide ouvre une consigne rédigée pour les élèves, avec un exemple.'],['reg','Réglages','Un bouton Réglages ouvre un .tbi-panneau où l’enseignant choisit les options (nombre d’exercices, affichage…) ; les choix sont gardés avec tbi.enregistrer.']]],
+   ['Jeu',[['score','Score','Affiche un score (réussites / essais), remis à zéro par Recommencer.'],['equipes','Deux équipes','Mode deux équipes : chacune joue à son tour et a son propre score.'],['chrono','Minuteur','Ajoute un minuteur réglable (30 s, 1 min, 2 min) visible en haut ; à la fin, un message.'],['son','Sons','Ajoute de petits sons discrets (juste, faux, fin) créés avec Web Audio, et un bouton pour couper le son.']]],
+   ['Pour l’enseignant',[['ajout','Contenus modifiables','L’enseignant peut ajouter, modifier ou supprimer ses propres contenus dans un panneau (un contenu par ligne), gardés avec tbi.enregistrer.'],['memo','Garder la progression','La progression (niveau, score, contenus déjà vus) est gardée avec tbi.enregistrer et retrouvée à la réouverture.']]]],
+   q:[['Questions',[...QT('nq',[15,30,50],n=>[n+' questions','Écris au moins '+n+' questions.']),['qcm','QCM seulement','Uniquement des QCM à 4 réponses.','qy'],['court','QCM et réponses courtes','Mélange QCM et questions à réponse courte (un mot ou un nombre).','qy'],['img','Avec images','Ajoute une image SVG simple à au moins un tiers des questions.'],['dif','Les 3 difficultés','Répartis équitablement les difficultés 1, 2 et 3.'],['per','Toutes les périodes','Répartis les questions sur les périodes 1 à 5 selon la progression de l’année.']]]],
+   c:[['Couleurs',[['clair','Fenêtres claires','Fenêtres claires (sombre: false).','cs'],['sombre','Fenêtres sombres','Fenêtres sombres (sombre: true), tableau toujours clair.','cs'],['doux','Couleurs douces','Couleurs calmes et peu saturées.'],['fort','Fort contraste','Contraste très fort, pour une salle lumineuse.']]]]};
+  const XNIV=['CP','CE1','CE2','CM1','CM2'];C.op=store.get('xmop',[]);C.niv=store.get('xmniv',[]);
+  const xop=()=>XOP[C.ty=='quiz'?'q':C.ty=='couleurs'?'c':'o'];
+  const prec=()=>{const L=[];if(C.ty!='couleurs'&&C.niv.length)L.push('Niveau des élèves : '+C.niv.join(', ')+'.');xop().forEach(([,a])=>a.forEach(o=>{if(C.op.includes(o[0]))L.push(o[2])}));
+   if(L.length>4&&C.ty!='quiz'&&C.ty!='couleurs')L.push('S’il y a trop de boutons pour la barre du bas, regroupe les moins utiles dans un panneau Réglages.');return L};
   const peut=n=>n<=1||(n<=3&&!!C.idee.trim())||(n==4&&!!C.x);
-  const dem=()=>{const T0=XTY.find(z=>z[0]==C.ty);return PROMPT+C.idee.trim()+'\n'+(T0?'(Type d’extension voulu : '+T0[0]+')\n':'')};
+  const dem=()=>{const T0=XTY.find(z=>z[0]==C.ty),L=prec();return PROMPT+C.idee.trim()+'\n'+(T0?'(Type d’extension voulu : '+T0[0]+')\n':'')+(L.length?'\nPRÉCISIONS (à respecter) :\n- '+L.join('\n- ')+'\n':'')};
   const aller=n=>{if(!peut(n))return;C.step=n;if(n<4)C.big=false;R();const p=$('.xw-pg',b);if(p)p.scrollIntoView({block:'nearest'})};
   const reconnu=()=>{analyse();if(C.x){C.step=4;C.big=C.x.type=='outil'||C.x.type=='jeu';toast('<span class=ic-circle-check></span> Code reconnu : '+esc(C.x.nom))}R()};
   function plein(){const o0=document.getElementById('xw-fs');if(o0)o0.remove();if(!(C.big&&C.step==4&&C.x&&(C.x.type=='outil'||C.x.type=='jeu')&&b.isConnected))return;
@@ -3118,7 +3131,11 @@ addEventListener('resize',()=>{clearTimeout(window._rzw);window._rzw=setTimeout(
     if(S==1){const T0=XTY.find(z=>z[0]==C.ty);
      h+=`<div class="xw-pg"><h3 class="xw-h">Que voulez-vous créer ?</h3><div class="xw-ty">${XTY.map(([k,ic,t,d])=>`<button class="xw-c${C.ty==k?' on':''}" data-ty="${k}"><span class="ic-${ic}"></span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
       <h3 class="xw-h">Décrivez votre idée avec vos mots</h3><textarea class="xm-ta xm-id xw-ta" spellcheck="true" placeholder="Ex. : ${esc(T0?T0[4]:XTY[0][4])}">${esc(C.idee)}</textarea>
-      <p class="xm-in"><span class=ic-lightbulb></span> Précisez le niveau, ce qu’on doit faire et les boutons voulus (Vérifier, Aide, Recommencer…). ${C.idee.trim()?'':`<button class="xw-lk" data-a="ex">Utiliser l’exemple</button>`}</p></div>${nav(0,2,'Suivant',!C.idee.trim())}`}
+      <p class="xm-in"><span class=ic-lightbulb></span> Précisez le niveau, ce qu’on doit faire et les boutons voulus (Vérifier, Aide, Recommencer…). ${C.idee.trim()?'':`<button class="xw-lk" data-a="ex">Utiliser l’exemple</button>`}</p>
+      <h3 class="xw-h">Ajoutez des précisions <small class="xw-fac">facultatif · touchez pour cocher</small></h3>
+      ${C.ty!='couleurs'?`<div class="xw-op"><span class="xw-ol">Niveau</span><span class="xw-oc">${XNIV.map(n=>`<button class="xw-ch1${C.niv.includes(n)?' on':''}" data-niv="${n}">${n}</button>`).join('')}</span></div>`:''}
+      ${xop().map(([t,a])=>`<div class="xw-op"><span class="xw-ol">${t}</span><span class="xw-oc">${a.map(o=>`<button class="xw-ch1${C.op.includes(o[0])?' on':''}" data-xo="${o[0]}" title="${esc(o[2])}">${C.op.includes(o[0])?'<span class=ic-check></span>':''}${o[1]}</button>`).join('')}</span></div>`).join('')}
+      ${prec().length?`<p class="xm-in xw-nb">${prec().length} précision${prec().length>1?'s':''} ajoutée${prec().length>1?'s':''} à la demande. <button class="xw-lk" data-a="opz">Tout décocher</button></p>`:''}</div>${nav(0,2,'Suivant',!C.idee.trim())}`}
     else if(S==2){h+=`<div class="xw-pg"><h3 class="xw-h"><b class="xm-n">1</b> Copiez la demande</h3><p class="xm-in">Elle contient votre idée et toutes les règles techniques : vous n’avez rien à y changer.</p>
       <div class="xm-bar"><button class="xm-bt pr xw-big${C.cp?' ok':''}" data-a="cpi"><span class=ic-${C.cp?'check':'copy'}></span> ${C.cp?'Demande copiée':'Copier la demande'}</button></div>
       <details class="xw-dt"><summary>Voir le texte qui sera copié</summary><pre class="xm-pre">${esc(dem())}</pre></details>
@@ -3143,6 +3160,9 @@ addEventListener('resize',()=>{clearTimeout(window._rzw);window._rzw=setTimeout(
   b.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const M=MQ();
    if(t.dataset.t!=null){tab=+t.dataset.t;store.set('xmtab',tab);msg='';C.big=false;return R()}
    if(t.dataset.go){msg='';return aller(+t.dataset.go)}
+   if(t.dataset.xo){const k=t.dataset.xo;let g=null;xop().forEach(([,a])=>a.forEach(o=>{if(o[0]==k)g=o[3]}));const on=C.op.includes(k);C.op=C.op.filter(x=>x!=k);
+    if(!on){if(g)xop().forEach(([,a])=>a.forEach(o=>{if(o[3]==g)C.op=C.op.filter(x=>x!=o[0])}));C.op.push(k)}store.set('xmop',C.op);C.cp=false;const y=$('.xm-pg',b).scrollTop;R();$('.xm-pg',b).scrollTop=y;return}
+   if(t.dataset.niv){const n=t.dataset.niv;C.niv=C.niv.includes(n)?C.niv.filter(x=>x!=n):XNIV.filter(x=>x==n||C.niv.includes(x));store.set('xmniv',C.niv);C.cp=false;const y=$('.xm-pg',b).scrollTop;R();$('.xm-pg',b).scrollTop=y;return}
    if(t.dataset.ty){C.ty=C.ty==t.dataset.ty?'':t.dataset.ty;C.cp=false;store.set('xmtype',C.ty);return R()}
    if(t.dataset.o){const k=t.dataset.o;M.o=M.o.includes(k)?M.o.filter(x=>x!=k):M.o.concat(k);store.set('masque',M);return R()}
    if(t.dataset.q!=null){const k=t.dataset.q;M.q=M.q.includes(k)?M.q.filter(x=>x!=k):M.q.concat(k);store.set('masque',M);return R()}
@@ -3161,6 +3181,7 @@ addEventListener('resize',()=>{clearTimeout(window._rzw);window._rzw=setTimeout(
    else if(a=='dos'){const d=await xDir(true);if(d)window.__tbiApp.fs.montrer(d)}
    else if(a=='rel'){msg='';await charge();toast('<span class=ic-refresh-cw></span> Extensions rechargées')}
    else if(a=='cpi'){cpT(dem(),'Demande copiée : collez-la dans Claude ou ChatGPT');C.cp=true;R()}
+   else if(a=='opz'){C.op=[];C.niv=[];store.set('xmop',[]);store.set('xmniv',[]);C.cp=false;R()}
    else if(a=='ex'){const T0=XTY.find(z=>z[0]==C.ty)||XTY[0];C.idee=T0[4].charAt(0).toUpperCase()+T0[4].slice(1);if(!C.ty){C.ty=T0[0];store.set('xmtype',C.ty)}store.set('xmidee',C.idee);R()}
    else if(a=='fic'){const f=document.createElement('input');f.type='file';f.accept='.json,.txt,.md,application/json,text/plain';f.onchange=async()=>{const F=f.files[0];if(!F)return;C.rep=await F.text();reconnu()};f.click()}
    else if(a=='mod2'){C.big=false;C.mod=true;R();const x=$('.xm-rm',b);x&&x.focus()}

@@ -1438,3 +1438,12 @@ body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhi
 #ios#ios#ios#ios#ios#ios .xm .xw-c.ok{border-color:#2e7d32!important}
 #ios#ios#ios#ios#ios#ios .xm .xw-c small{font-size:.8em!important}
 #ios#ios#ios#ios#ios#ios .xm a.xm-bt{text-decoration:none!important}
+/* 16-12 17h : précisions à cocher */
+.xw-fac{font-weight:400;font-size:.75em;color:var(--t-mu,#6b6b70);text-transform:none;letter-spacing:0}
+.xw-op{display:grid;grid-template-columns:9em minmax(0,1fr);align-items:start;gap:.4em;margin:.35em 0}
+.xw-oc{display:flex;flex-wrap:wrap;gap:.4em}
+.xw-ol{padding-top:.45em;color:var(--t-mu,#6b6b70);font-size:.9em}
+#ios#ios#ios#ios#ios#ios .xm .xw-ch1{display:inline-flex;align-items:center;gap:.3em;height:auto!important;min-height:2.1em!important;padding:.3em .8em!important;border:1.5px solid var(--t-ln,#c7c7cc)!important;border-radius:999px!important;background:var(--t-sf,#fff)!important;color:var(--t-tx,#1c1c1e)!important;font-size:clamp(13px,2cqh,16px)!important;cursor:pointer}
+#ios#ios#ios#ios#ios#ios .xm .xw-ch1.on{border-color:var(--t-ac,#2f6fd0)!important;background:var(--t-ac,#2f6fd0)!important;color:var(--t-on,#fff)!important}
+.xw-nb{color:var(--t-ack,#2f6fd0)}
+@container (max-width:640px){.xw-op{grid-template-columns:minmax(0,1fr)}}
