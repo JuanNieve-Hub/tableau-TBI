@@ -673,3 +673,6 @@ body:has(#rsetp.open) #bhid{display:none!important}
 #ios#ios#ios#ios#ios#ios #rsetp.open{bottom:calc(var(--bh,38px) + 20px)!important;max-height:calc(100vh - var(--bh,38px) - 120px)!important}
 #ios#ios#ios#ios#ios#ios #menu{bottom:calc(var(--bh,38px) + 20px)!important;max-height:calc(100vh - var(--bh,38px) - 40px)}
 #ios#ios#ios#ios#ios#ios #vkb{bottom:calc(var(--bh,38px) + 24px)}
+/* 16-12 : bouton « + » (ajouter un outil / un jeu) */
+#ios#ios#ios#ios#ios#ios #menu>button.xadd>b.ios-app{border-radius:50%!important;background:rgba(120,120,128,.14)!important;box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.35)!important}
+#ios#ios#ios#ios#ios#ios #menu>button.xadd>b.ios-app span[class^=ic-]{color:var(--t-mu,#6d6d72)!important}
