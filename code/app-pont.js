@@ -23,6 +23,9 @@ class FH{constructor(p,n){this.kind='file';this.name=n;this._p=p}
 class DH{constructor(p,n){this.kind='directory';this.name=n;this._p=p}
  async queryPermission(){return'granted'}async requestPermission(){return'granted'}
  async isSameEntry(o){return!!o&&o._p==this._p}
+ /* 16-12 : resolve() comme dans l'API du navigateur (ouvrir un document TBI depuis les réglages) */
+ async resolve(o){if(!o||!o._p)return null;const N=p=>String(p).replace(/[\\/]+/g,'/').replace(/\/+$/,'').normalize('NFC'),a=N(this._p),b=N(o._p);
+  if(a.toLowerCase()==b.toLowerCase())return[];return b.toLowerCase().startsWith(a.toLowerCase()+'/')?b.slice(a.length+1).split('/'):null}
  async getFileHandle(n,o){const p=join(this._p,n),s=await A.stat(p);
   if(!s){if(!(o&&o.create))throw err('NotFoundError');await A.ecrire(p,new ArrayBuffer(0))}else if(s.d)throw err('TypeMismatchError');return new FH(p,n)}
  async getDirectoryHandle(n,o){const p=join(this._p,n),s=await A.stat(p);
