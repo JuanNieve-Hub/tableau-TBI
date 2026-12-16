@@ -661,3 +661,7 @@
 #ios#ios#ios#ios#ios#ios.enf #wins .win .rhx-A>.rhx-x{order:9}
 #ios#ios#ios#ios#ios#ios.enf body #wins .win.max{height:calc(100cqh - var(--enfb,70px))!important}
 #ios#ios#ios#ios#ios#ios.enf #wins .rhx-x,#ios#ios#ios#ios#ios#ios.enf #wins .rhx-xb{top:auto;bottom:.6em;font-size:.9em;z-index:5}
+
+/* 16-12 : l'opacité des barres s'applique aussi au fond commun de la barre unique (#ios-one) */
+#ios#ios#ios#ios#ios#ios #ios-one{opacity:var(--bop,1)!important;transition:opacity .2s!important}
+#ios#ios#ios#ios#ios#ios body:has(#rail:hover,#rail:active,#rnav:hover,#rnav:active) #ios-one{opacity:1!important}
