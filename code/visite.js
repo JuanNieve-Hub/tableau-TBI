@@ -17,7 +17,7 @@ const reglF=()=>{const p=document.getElementById('rsetp');if(p)p.classList.remov
 
 const ETAPES=[
  {p:'barre',t:'Bienvenue dans le Tableau TBI',x:'Cette visite présente chaque bouton. Suivant / Précédent pour avancer (ou les flèches du clavier), Passer pour arrêter. Vous pourrez la rejouer en entier ou par partie depuis Réglages › Visite guidée.'},
- {p:'barre',c:'.ibx',t:'Déplacer et zoomer',x:'Main pour faire glisser le tableau, − et + pour zoomer, 100 % pour revenir à la taille normale, Centrer pour revenir au départ, Tout voir pour afficher tout ce qui a été écrit.'},
+ {p:'barre',c:'.ibx',t:'Déplacer et zoomer',x:'En mode Clic, faire glisser le tableau pour le déplacer ; − et + pour zoomer, 100 % pour revenir à la taille normale, Centrer pour revenir au départ, Tout voir pour afficher tout ce qui a été écrit.'},
  {p:'barre',c:['.ios-vue [data-kb]','[data-kb]'],t:'Clavier virtuel',x:'Un clavier à l\'écran pour écrire dans les outils sans revenir à l\'ordinateur.'},
  {p:'barre',c:'.ios-pair',t:'Capture et galerie',x:'L\'appareil photo enregistre ce qui est affiché (fenêtres comprises) ; la galerie retrouve les captures pour les rouvrir ou les annoter.'},
  {p:'barre',c:'#drawbar button[title^="Mode clic"]',t:'Mode clic',x:'Pour utiliser les outils et les fenêtres sans écrire. Ouvrir un outil ou un menu y revient tout seul.'},

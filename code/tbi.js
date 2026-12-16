@@ -1352,7 +1352,7 @@ const RHX_B=[['Pour commencer','#3b6fd4',['Il était une fois','Un jour','Ce mat
  ['Au lieu de « voir »','#7b56c8',['apercevoir','remarquer','découvrir','observer','contempler','distinguer']],
  ['Ne pas répéter le personnage','#b88518',['il / elle','lui','le / la','notre héros','notre héroïne','ce dernier','cette dernière','le pauvre…','la courageuse…'],'Remplace aussi le nom par un autre groupe nominal : le pirate → le marin, le vieux loup de mer.']];
 const RHX_K=[['p','Personnage','user','Personnages'],['l','Lieu','map-pin','Lieux'],['o','Objet','gem','Objets'],['c','Contrainte','list-checks','Contraintes']];
-T('roue',{t:'Roue à histoires',i:'<span class=ic-ferris-wheel></span>',c:'jx',w:1300,h:800,init(b,w){w.classList.add('max');b.classList.add('rhx');
+T('roue',{t:'Roue à histoires',i:'<span class=ic-ferris-wheel></span>',c:'fr',w:1300,h:800,init(b,w){w.classList.add('max');b.classList.add('rhx');
  const L=()=>Object.assign({},RHX_D,store.get('rhx_l',{}));
  let S=Object.assign({cur:{},lk:{},c:1,d:10},store.get('rhx_st',{})),busy=0,ac=null;
  const keep=()=>store.set('rhx_st',S),ks=()=>RHX_K.filter(k=>k[0]!='c'||S.c);
@@ -1431,7 +1431,7 @@ T('nav',{t:'Navigateur',i:'<span class=ic-compass></span>',c:'cl',w:1300,h:780,i
  zm();wv.src=HOME;u.value=HOME}});
 
 ['numeration','glisse','fractions','fdec','droite'].forEach(k=>TOOLS[k]&&(TOOLS[k].fit=1));
-const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','dico'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles','roue']};
+const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','dico','roue'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles']};
 const menu=$('#menu');let curM=null;
 function showMenu(m){if(curM==m){menu.classList.remove('open');curM=null;return}if(cv.classList.contains('on'))toggleDraw(false);curM=m;
  if(m=='fond'){const FK=Math.min(store.get('subfond',0),2),FL=[[['blanc','<span class=fsw-b></span> Blanc'],['seyes','<span class=ic-notebook></span> Seyes'],['quad','<span class=ic-grid-3x3></span> Quadrillage'],['points','<span class=ic-grip></span> Pointillés'],['vert','<span class=fsw-v></span> Tableau vert'],['noir','<span class=fsw-n></span> Noir']],FD2L.c,FD2L.p][FK];menu.innerHTML=`<div class="tabs">${['<span class=ic-notebook></span> Fonds','<span class=ic-brush></span> Coloriages','<span class=ic-image></span> Paysages'].map((t,i)=>`<button data-sub="${i}" data-sm="fond" class="${i==FK?'on':''}">${t}</button>`).join('')}</div>`+FL.map(([k,l])=>`<button data-bg="${k}">${l}</button>`).join('')+(FK>0?`<div class="lab">${(FK==1?FD2L.c:FD2L.p).length?'':'Aucune image. '}Ajoutez vos images (PNG, JPG, SVG…) dans le dossier de données › Fonds › ${FK==1?'Coloriages':'Paysages'} : le nom du fichier devient le nom du fond.</div>`:'')+(FK==0&&window._infMB?window._infMB():'')+(FK==0?`<div class="lab">Taille des carreaux <input type="range" id="usz" min="8" max="30" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14}"></div>`:'');
@@ -2202,7 +2202,6 @@ const edEdit=()=>document.body.classList.contains('ed-edit-on');/* 13-12 : dans 
   {k:'w',i:'circle-dot',t:'Épaisseur',s:[[3,'fin',8],[6,'moyen',14],[12,'épais',22]].map(([w,t,d])=>({d,t:'Trait '+t,f:()=>clk(`[data-w="${w}"]`)}))},
   {k:'clr',i:'trash-2',t:'Effacer tout',f:()=>{const x=W.cx,y=W.cy;clk('[data-x="clr"]');const d=$('#ask');if(d){d.style.left=Math.max(6,Math.min(innerWidth-d.offsetWidth-6,x-d.offsetWidth/2))+'px';d.style.top=Math.max(6,Math.min(innerHeight-d.offsetHeight-6,y-d.offsetHeight/2))+'px'}}},
   {k:'undo',i:'undo-2',t:'Annuler',f:()=>clk('[data-x="undo"]')}];
-  if(window._infA&&window._infA()&&$('#rnav [data-i="h"]'))L.splice(1,0,{k:'hand',i:'hand',t:'Main',f:()=>{const b=$('#rnav [data-i="h"]');if(!b.classList.contains('on'))b.click()}});
   return L};
  const R1=120,R2=200,A=k=>-Math.PI/2+k;
  const close=()=>{if(W.el)W.el.remove();W.el=null;W.on=0;W.hv=null;W.sub=null};
