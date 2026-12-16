@@ -1352,3 +1352,5 @@ body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhi
 #wins .win .wb .mmbb .mmc button.on{box-shadow:0 0 0 3px var(--t-tx,#1d2433)}
 .mmbb .mmsv{width:2em;height:.8em;overflow:visible}
 .mmz .mmi.mmib{font-size:18px}
+/* 16-12 : le minuteur/chrono affiché dans la boîte à mots masque sa fenêtre flottante */
+#wins .win.rhx-hw{visibility:hidden!important;pointer-events:none!important}

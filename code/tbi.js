@@ -1387,7 +1387,8 @@ T('roue',{t:'Roue à histoires',i:'<span class=ic-ferris-wheel></span>',c:'jx',w
  E.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT')$('[data-add]',e.target.parentNode).click()});
  /* 13-12 : minuteur d'écriture (ou chrono) affiché à droite du rappel dans la boîte à mots */
  const tw=()=>{const W=$$('#wins .win');return W.find(x=>x._id=='minuteur'&&x._mini)||W.find(x=>x._id=='chrono'&&x._mini)};let bti=null;
- const btU=()=>{if(!b.isConnected||!b.classList.contains('bx')){clearInterval(bti);bti=null;return}const bi=$('.rhx-bi',b),m=tw();let el=$('.rhx-bt',bi);bi.classList.toggle('hc',!!m);if(!m){if(el)el.remove();return}
+ const hw=m=>{$$('#wins .win.rhx-hw').forEach(x=>{if(x!==m)x.classList.remove('rhx-hw')});if(m)m.classList.add('rhx-hw')};
+const btU=()=>{if(!b.isConnected||!b.classList.contains('bx')){clearInterval(bti);bti=null;hw(null);return}const bi=$('.rhx-bi',b),m=tw();hw(m&&!m.classList.contains('mn')?m:null);let el=$('.rhx-bt',bi);bi.classList.toggle('hc',!!m);if(!m){if(el)el.remove();return}
   if(!el){el=document.createElement('button');el.className='rhx-bt';el.title='Pause / reprise';el.innerHTML=`<span class=ic-${m._id=='chrono'?'timer':'hourglass'}></span><b></b><small></small>`;bi.appendChild(el)}
   const on=m._mini.on(),al=m.classList.contains('alarm');$('b',el).textContent=m._mini.txt();el.classList.toggle('off',!on&&!al);el.classList.toggle('al',al);$('small',el).textContent=al?'Terminé':!on?'En pause':m._id=='chrono'?'Chrono':'Temps restant'};
  const sel=$('.rhx-d',b);sel.value=S.d;sel.onchange=()=>{S.d=+sel.value;keep()};
@@ -1398,7 +1399,7 @@ T('roue',{t:'Roue à histoires',i:'<span class=ic-ferris-wheel></span>',c:'jx',w
   if(t.classList.contains('rhx-a'))aff(true);
   if(t.classList.contains('rhx-bo')){$('.rhx-bi',b).innerHTML=ks().map(([k,n,i])=>`<div class=rhx-ai data-k=${k}><span class=ic-${i}></span><small>${n}</small><span>${S.cur[k]?esc(rhxT(S.cur[k])):'?'}</span></div>`).join('');b.classList.add('bx');btU();clearInterval(bti);bti=setInterval(btU,250)}
   if(t.classList.contains('rhx-bt')){const m=tw();if(m)m._mini.tog();btU()}
-  if(t.classList.contains('rhx-bf'))b.classList.remove('bx');
+  if(t.classList.contains('rhx-bf')){b.classList.remove('bx');hw(null)}
   if(t.classList.contains('rhx-x'))aff(false);
   if(t.classList.contains('rhx-e')){ed();b.classList.add('ed')}
   if(t.classList.contains('rhx-w')){aff(true);const sec=S.d*60,m=$$('#wins .win').find(x=>x._id=='minuteur'&&x._go);if(m)m._go(sec);else{openTool('minuteur',{t:'Minuteur d\'écriture',s:sec});const n=$$('#wins .win').filter(x=>x._id=='minuteur').pop();if(n&&store.get('win_minuteur',{}).l==null){n.style.left=Math.max(6,innerWidth-n.offsetWidth-24)+'px';n.style.top='70px'}}}});

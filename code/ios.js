@@ -268,3 +268,22 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
  nolbN();grp();if(nav)new MutationObserver(()=>{nolbN()}).observe(nav,{childList:true,subtree:true});
  setTimeout(()=>window._lay&&window._lay(),300);
 })();
+
+/* 16-12 : mode adulte / mode enfant (Réglages, en haut). Mode enfant = html.enf :
+   barre de titre des fenêtres (fermer, réduire, plein cadre) en bas, rangée de commandes du haut des jeux/outils en bas,
+   barre de la boîte à mots et « Retour » de la Roue à histoires en bas. Clé tbi_enf. */
+(()=>{const K='tbi_enf',rs=document.getElementById('rsetp');
+ const get=()=>{try{return JSON.parse(localStorage.getItem(K))?1:0}catch(e){return 0}};
+ const ap=()=>{const on=get();document.documentElement.classList.toggle('enf',!!on);setTimeout(()=>bas&&bas(),0);if(S)[...S.children].forEach(b=>b.classList.toggle('on',+b.dataset.enf===on));
+  [...document.querySelectorAll('#wins .win')].forEach(w=>{try{window._fitWin&&window._fitWin(w)}catch(e){}})};
+ let S=null;
+ if(rs){const l=document.createElement('div');l.className='rlab';l.textContent='Mode';S=document.createElement('div');S.className='enf-sg';S.id='rEnf';
+  S.innerHTML='<button type="button" data-enf="0"><span class=ic-user></span> Adulte</button><button type="button" data-enf="1"><span class=ic-smile></span> Enfant</button>';
+  const i=document.createElement('div');i.className='th-in';i.textContent='Mode enfant : les boutons du haut des fenêtres et des jeux passent en bas, à la portée des élèves.';
+  S.addEventListener('click',e=>{const b=e.target.closest('[data-enf]');if(!b)return;try{localStorage.setItem(K,JSON.stringify(+b.dataset.enf))}catch(x){}ap();dispatchEvent(new Event('resize'))});
+  const x=rs.querySelector(':scope>.xcl');rs.insertBefore(i,x?x.nextSibling:rs.firstChild);rs.insertBefore(S,i);rs.insertBefore(l,S)}
+ /* hauteur occupée par les barres collées en bas → les fenêtres plein cadre s'arrêtent au-dessus */
+ const bas=()=>{if(!document.documentElement.classList.contains('enf'))return;let t=innerHeight;['#rnav','.grp.rb2','#rail','#ios-one'].forEach(q=>document.querySelectorAll(q).forEach(e=>{if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;const r=e.getBoundingClientRect();if(r.height&&r.width&&r.top>innerHeight*.6&&r.top<t)t=r.top}));document.documentElement.style.setProperty('--enfb',Math.max(0,Math.round(innerHeight-t+6))+'px')};
+ addEventListener('resize',()=>setTimeout(bas,350));setInterval(bas,2000);
+ window._enf=v=>{if(v!=null){try{localStorage.setItem(K,JSON.stringify(v?1:0))}catch(x){}}ap();return get()};
+ ap()})();

@@ -645,3 +645,19 @@
 :where(#ios.thd) .ed-cible,
 :where(#ios.thd) .ed-anced,
 :where(#ios.thd) .ed-h{color:#1d2433}
+
+/* 16-12 : mode enfant (html.enf) — commandes du haut ramenées en bas */
+#ios#ios#ios#ios#ios#ios #rsetp .enf-sg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:20px;background:rgba(120,120,128,.16);flex:none}
+#ios#ios#ios#ios#ios#ios #rsetp .enf-sg button{height:42px!important;min-height:0;border:0;border-radius:999px!important;background:transparent!important;color:inherit;font-weight:600;justify-content:center;gap:6px;display:flex;align-items:center;padding:0 6px!important}
+#ios#ios#ios#ios#ios#ios #rsetp .enf-sg button.on{background:var(--t-sf,#fff)!important;color:var(--t-tx,#111114)!important;box-shadow:0 0 0 1.5px var(--t-ac,#6e6e73)!important}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .wh{order:9;border-bottom:0!important;border-top:.5px solid rgba(60,60,67,.2)!important}
+#ios#ios#ios#ios#ios#ios.enf #wins .win.max .wh{padding-right:12px!important}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .wh button{min-width:48px;min-height:44px}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .wb:has(>.row.center:first-child){display:flex;flex-direction:column}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .wb:has(>.row.center:first-child)>*{flex:none}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .wb>.row.center:first-child{order:9;margin-top:auto;padding-top:.4em}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .wb.rhx>.rhx-bar{order:9}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .rhx-B>.rhx-bar{order:9}
+#ios#ios#ios#ios#ios#ios.enf #wins .win .rhx-A>.rhx-x{order:9}
+#ios#ios#ios#ios#ios#ios.enf body #wins .win.max{height:calc(100cqh - var(--enfb,70px))!important}
+#ios#ios#ios#ios#ios#ios.enf #wins .rhx-x,#ios#ios#ios#ios#ios#ios.enf #wins .rhx-xb{top:auto;bottom:.6em;font-size:.9em;z-index:5}
