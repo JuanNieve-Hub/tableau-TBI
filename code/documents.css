@@ -104,3 +104,11 @@
 .ed-bar>button{flex:none;min-width:max(clamp(44px,4.2vw,64px),max-content);padding:clamp(3px,.5vh,6px) clamp(4px,.5vw,8px);font-size:clamp(11px,1.05vw,14px)}
 .ed-bar>button [class^=ic-]{font-size:clamp(18px,1.75vw,24px)}
 #ed-edit .ed-bar{flex-wrap:nowrap}
+
+/* 16-12 : 1080p à 125 % (1536×864) et 1280×800 — barre de Mes documents sur une seule ligne (titre et zoom se réduisent) */
+#ed-docs .ed-bar{flex-wrap:nowrap}
+#ed-docs .ed-bar>button{padding-inline:clamp(2px,.3vw,8px);font-size:clamp(11px,.9vw,14px)}
+#ed-docs .ed-tit{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-size:clamp(16px,1.15vw,22px);margin-right:clamp(4px,.8vw,16px)}
+#ed-docs .ed-zoom{flex:0 1 auto;min-width:0;padding:0 clamp(2px,.4vw,8px)}
+#ed-docs .ed-zoom input{width:clamp(60px,5vw,140px)}
+#ed-docs .ed-esp{min-width:4px}

@@ -668,3 +668,8 @@
 /* 16-12 : liste des diaporamas séparée des boutons ; flèche « masquer la barre » cachée quand les Réglages sont ouverts */
 #ios#ios#ios#ios#ios#ios #rsetp #rList{margin-bottom:12px!important}
 body:has(#rsetp.open) #bhid{display:none!important}
+
+/* 16-12 : la hauteur de la barre (--bh) varie selon l'écran (40 px en 1280×800, 49 px en 1080p 125 %, 52 px en 1080p 100 %) : panneaux posés juste au-dessus */
+#ios#ios#ios#ios#ios#ios #rsetp.open{bottom:calc(var(--bh,38px) + 20px)!important;max-height:calc(100vh - var(--bh,38px) - 120px)!important}
+#ios#ios#ios#ios#ios#ios #menu{bottom:calc(var(--bh,38px) + 20px)!important;max-height:calc(100vh - var(--bh,38px) - 40px)}
+#ios#ios#ios#ios#ios#ios #vkb{bottom:calc(var(--bh,38px) + 24px)}
