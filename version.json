@@ -1,5 +1,5 @@
 {
-"v": "16/12/2026 14h41",
+"v": "16/12/2026 15h01",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -314,12 +314,13 @@
 "code/ios.css": "c070d41032ef18b6c172994059fb74225f67148187f05feb7b0ee75d63873df9",
 "code/ios.js": "c22108d1c5e331973cab2761ff80ea5033b9263e3554fb8518ab0417531132cd",
 "code/polices.css": "6302d4deb61997e4556e1b6e5d0471c4ab87f075340232754d24a73ce561feb6",
-"code/tbi.css": "a92b5ce2a0d4e97598ceba875721a619d476fb51f243dfb963a905dc6c5e034a",
-"code/tbi.js": "fe2380eeedff046b835341d46497285fa6268cf14e05445737def837cd9369be",
+"code/tbi.css": "504e7cd75e450a7cfb42075f05f8af10d136a2aaaa991974b3bb3861e50f4f3a",
+"code/tbi.js": "183bd538772c7c973a078a542b6766b8224a40c2f3bd213761ae8344ee542b5c",
 "code/visite.js": "1beb94bbb8b415099d2ed1909d49f4e04ffeb2b7a1845d6884f8e9db2438c1ea",
 "code/volet.js": "2bb23f51b617fb11962a9d4b107d02b572daac7f0f252750df90ad4ea8e1801f",
 "demo/Découvrir le Tableau TBI.zip": "860624ef2cd4441e41cd485bd7f11aa8f73f3110b57de467f9322966d85d3b81",
-"extensions/Comment créer une extension avec Claude.md": "62c2cb06184636d17e368174865bdc7fe311a3d1c59a13c427337c6699df8c04",
+"extensions/Comment créer une extension avec Claude.md": "fc813c98e3e7bd56bf43e38ba9ec290b0fb53753adbbef0d8a16afbb651ec507",
+"extensions/exemple-outil-phrases-desordre.json": "f028dd9ddf083e29e0273bb1af15f0ea46b70cd0b2ea8fc1841cb18d91e62935",
 "extensions/exemple-outil-pile-ou-face.json": "97db5971083af7ff71e7c7e53e79d521f25164ad318a746ea5d2565732ef5cd1",
 "extensions/exemple-quiz-capitales.json": "5eaf69d72ba9909e4a1b47ab4076566c1342603540f1bed0d8bd084d4b4bd27c",
 "extensions/exemple-theme-ardoise.json": "ca6b501e66a0975feadb01d8604a466eac2cbac178a6dd2794e5302d4a96a6d3",

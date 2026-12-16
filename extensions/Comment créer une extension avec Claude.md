@@ -64,7 +64,11 @@ Change les couleurs de toute l'appli (fenêtres, outils, quiz, menus, Réglages,
 ## Créer une extension en 3 étapes (Réglages › Outils et extensions › Créer une extension)
 1. **Décrivez votre idée**, puis « Copier la demande » et collez-la dans Claude ou ChatGPT.
 2. **Collez la réponse de l'IA** (« Coller la réponse » ou Ctrl + V). Si le code ne s'installe pas, « Copier la demande de correction » prépare le message à renvoyer à l'IA.
-3. **Essayez** l'aperçu (« Essayer en grand »), puis **Garder**, **Modifier** (décrivez ce qui ne va pas : la demande de modification est copiée pour l'IA ; « Nouvelle conversation » y joint les règles et le code actuel) ou **Jeter**.
+3. Choisissez **où ranger** l'outil (Classe, Français, Maths, Monde et arts, Jeux ; modifiable ensuite dans Mes extensions), **essayez** l'aperçu (« Essayer en grand »), puis **Garder**, **Modifier** (décrivez ce qui ne va pas : la demande de modification est copiée pour l'IA ; « Nouvelle conversation » y joint les règles et le code actuel) ou **Jeter**.
+
+Un **contrôle automatique** signale les défauts courants (pas de glisser-déposer alors que l'idée en demande, structure redéfinie, tailles écrites en nombres, éléments hors de la fenêtre, textes trop petits, barre de défilement) avec une demande de correction prête à copier.
+
+Glisser-déposer fourni par l'application : `data-glisse` sur les objets, `data-depot` sur les zones, `tbi.glisser(function(id, zone, position){…})`.
 
 Si un outil installé a une erreur, elle s'affiche dans sa fenêtre (au lieu d'une page blanche) avec un bouton « Copier la demande de correction ».
 
@@ -83,14 +87,16 @@ FORMAT
 « auteur » = le nom donné par l'enseignant, sinon "Enseignant" (jamais le nom d'une IA).
 
 TYPE "outil" ou "jeu"
-Champs : "titre", "icone" (SVG 24×24 en traits, style lucide.dev : fill="none" stroke="#000" stroke-width="2"), "menu" ("classe", "francais" ou "maths" ; inutile pour un jeu), "largeur": 900, "hauteur": 620, "html", "css", "js".
+Champs : "titre", "icone" (SVG 24×24 en traits, style lucide.dev : fill="none" stroke="#000" stroke-width="2"), "menu" ("classe", "francais", "maths" ou "monde" ; inutile pour un jeu ; l'enseignant pourra le changer), "largeur": 900, "hauteur": 620, "html", "css", "js".
 
 1. Écriture du code (cause n° 1 des pages blanches)
 - Dans le "js", tous les textes sont entre apostrophes droites '…'. À l'intérieur d'un texte, l'apostrophe française s'écrit TOUJOURS ’ (typographique) : 'l’arbre', 'jusqu’à', 'aujourd’hui'. Une apostrophe droite dans un texte casse tout. Même règle dans "html".
 - JSON : guillemets " écrits \" et barres obliques inverses écrites \\ dans html, css et js ; retours à la ligne écrits \n ; aucune virgule en trop.
 - JavaScript simple, dans (function(){ 'use strict'; … })(); pas de bibliothèque, pas de réseau, pas d'image en ligne, pas de localStorage, pas d'alert() ni de pop-up.
 - Un seul objet d'état et UNE fonction render() qui reconstruit tout l'affichage à partir de cet état (app.innerHTML = …). Un seul écouteur 'click' sur le conteneur principal (délégation avec e.target.closest('[data-action]')). Rien ne doit casser si on clique vite, deux fois, ou dans un ordre inattendu.
-- Glisser-déposer : utilise les événements pointer (pointerdown / pointermove / pointerup avec setPointerCapture), jamais l'API draggable du HTML (elle ne marche pas au stylet du TBI). Un simple toucher doit aussi fonctionner (toucher un mot = le placer ; le toucher à nouveau = le retirer).
+- Déplacer des objets (mots, nombres, étiquettes, images) : le glisser-déposer est OBLIGATOIRE dès que l'idée parle de replacer, remettre dans l'ordre, ranger, trier, classer ou manipuler. Ne l'écris pas toi-même, l'application le fournit : mets data-glisse="<identifiant>" sur chaque objet déplaçable et data-depot="<nom de zone>" sur chaque zone où on peut le poser (y compris la zone de départ), puis appelle UNE seule fois au démarrage :
+  tbi.glisser(function(id, zone, position){ /* id = texte de data-glisse, zone = texte de data-depot, position = rang d'insertion dans la zone (0 = au début) */ …mettre à jour l'état… ; render(); });
+  L'objet suit le doigt, la zone survolée s'entoure, et l'ordre dans une même zone peut être changé. Le simple toucher reste géré par ton écouteur 'click' (toucher un objet = le poser à la fin de la zone suivante ; le toucher à nouveau = le renvoyer). N'utilise jamais draggable, dragstart ni pointerdown pour déplacer.
 - Données gardées : tbi.lire() (objet, {} au départ), tbi.enregistrer(objet) (200 Ko max). Bulle d'information : tbi.message("texte").
 
 2. Mise en page : utilise la structure fournie (déjà stylée par l'application, ne la redéfinis pas)
@@ -101,6 +107,7 @@ Champs : "titre", "icone" (SVG 24×24 en traits, style lucide.dev : fill="none" 
 </div>
 - .tbi-app occupe exactement la fenêtre : le haut et la barre de boutons du bas restent TOUJOURS visibles ; seul le centre s'adapte. Ne mets aucun bouton en dehors de .tbi-haut et .tbi-bas, et pas plus de 5 boutons dans .tbi-bas (6 au plus).
 - Tailles déjà prévues, à utiliser au lieu de nombres : var(--txt) texte courant, var(--big) éléments manipulés (mots, nombres, étiquettes), var(--small) textes secondaires (jamais pour une consigne), var(--btn) hauteur minimale d'un bouton, var(--gap) espacements. N'écris aucune taille de police en px, em ou rem, et rien de plus petit que var(--small).
+- Ne redéfinis jamais .tbi-app, .tbi-haut, .tbi-centre, .tbi-bas, .tbi-bt, .tbi-zone ni .tbi-panneau dans le css (ajoute tes propres classes à côté).
 - Classes prêtes : .tbi-bt.on (bouton choisi, ex. niveau actif), .tbi-ok (juste : fond vert + bordure), .tbi-ko (faux : fond rouge + bordure en tirets), .tbi-panneau (aide ou consigne en pleine fenêtre : <div class="tbi-panneau"><h2>…</h2><div>…</div><button class="tbi-bt pr" data-action="fermer">Fermer</button></div>).
 - Zones de travail : display:flex ou grid avec min-height:0 et min-width:0 ; grilles en repeat(n, minmax(0,1fr)) ; flex-wrap:wrap pour les étiquettes. Rien ne doit sortir de la fenêtre ni passer sous un autre élément, et pas de barre de défilement : la fenêtre va de 600×400 à 1900×1000 px (écrans 1920×1080, 1536×864 et 1280×800).
 - Une étiquette à manipuler fait au moins var(--btn) de haut, texte en var(--big).
@@ -121,6 +128,7 @@ FACULTATIF : "visite":[{"titre":"…","texte":"…"}] (1 à 6 étapes, titre ≤
 AVANT DE LIVRER, relis en silence :
 - chaque texte du js : aucune apostrophe droite à l'intérieur (cherche « l' », « d' », « qu' », « n' », « s' », « j' », « c' » : ils doivent tous être en ’) ;
 - le JSON se lit sans erreur ; chaque id ou data-action utilisé dans le js existe dans le html produit ;
+- si des objets se déplacent : tbi.glisser est appelé, chaque objet a data-glisse et chaque zone data-depot ;
 - tu as « joué » chaque bouton dans ta tête : au départ, deux fois de suite, après Solution, après Recommencer, niveau changé en cours de partie, glisser puis toucher ;
 - aucune taille de police écrite en px, em ou rem ; tous les boutons sont dans .tbi-haut ou .tbi-bas ;
 - chaque contenu est exact et au niveau.
