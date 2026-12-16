@@ -1,5 +1,5 @@
 {
-"v": "16/12/2026 15h01",
+"v": "16/12/2026 16h30",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -319,8 +319,8 @@
 "code/visite.js": "1beb94bbb8b415099d2ed1909d49f4e04ffeb2b7a1845d6884f8e9db2438c1ea",
 "code/volet.js": "2bb23f51b617fb11962a9d4b107d02b572daac7f0f252750df90ad4ea8e1801f",
 "demo/Découvrir le Tableau TBI.zip": "860624ef2cd4441e41cd485bd7f11aa8f73f3110b57de467f9322966d85d3b81",
-"extensions/Comment créer une extension avec Claude.md": "fc813c98e3e7bd56bf43e38ba9ec290b0fb53753adbbef0d8a16afbb651ec507",
-"extensions/exemple-outil-phrases-desordre.json": "f028dd9ddf083e29e0273bb1af15f0ea46b70cd0b2ea8fc1841cb18d91e62935",
+"extensions/Comment créer une extension avec Claude.md": "891be92fd22292d3c6dbcd6394bb9d4041737ce77c99787b8c7199feec1cc376",
+"extensions/exemple-outil-phrases-desordre.json": "5833645004fb20426eb3a4b304a47fe3fec3e1780cecd6e5cf459cd75a93187d",
 "extensions/exemple-outil-pile-ou-face.json": "97db5971083af7ff71e7c7e53e79d521f25164ad318a746ea5d2565732ef5cd1",
 "extensions/exemple-quiz-capitales.json": "5eaf69d72ba9909e4a1b47ab4076566c1342603540f1bed0d8bd084d4b4bd27c",
 "extensions/exemple-theme-ardoise.json": "ca6b501e66a0975feadb01d8604a466eac2cbac178a6dd2794e5302d4a96a6d3",
