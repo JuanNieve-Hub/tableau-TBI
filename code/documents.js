@@ -149,7 +149,9 @@ async function objetEl(o,doc,pres){
  else if(o.type=='tableau')e.innerHTML=tabHtml(o);
  else if(o.type=='cache'){e.style.background=o.couleur||'#8a94a6';if(o.texte)e.innerHTML=`<span class="ed-ctx">${esc(o.texte)}</span>`;
   if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();e.classList.add(o.effet=='glisser'?'ed-glisse':'ed-fondu')}}}
- else if(o.type=='outil'){const TT=outilsTBI()[o.outil],ic=o.icone||icDe(TT)||'wrench',nm=o.texte||(TT&&TT.t)||o.outil||'Outil';
+ else if(o.type=='outil'&&actDe(o.outil)){const A=actDe(o.outil);e.innerHTML=`<span class="ed-ob"><span class=ic-${A[1]}></span><b>${esc(o.texte||A[0])}</b></span>`;
+   if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();if(A[2])T.page(A[2]);else dispatchEvent(new KeyboardEvent('keydown',{key:A[3]}))}}}
+  else if(o.type=='outil'){const TT=outilsTBI()[o.outil],ic=o.icone||icDe(TT)||'wrench',nm=o.texte||(TT&&TT.t)||o.outil||'Outil';
   if(o.mode=='ancre'){if(!pres)e.innerHTML=`<div class="ed-anced"><span class=ic-${esc(ic)}></span><b>${esc(nm)}</b><small><span class=ic-anchor></span> Outil ancré : il s'affiche ici en présentation</small></div>`;else e.classList.add('ed-ancp')}
   else{e.innerHTML=`<span class="ed-ob"><span class=ic-${esc(ic)}></span><b>${esc(nm)}</b></span>`;if(pres){e.classList.add('ed-actif');e.onclick=ev=>{ev.stopPropagation();try{openTool(o.outil,o.params)}catch(x){toast('Outil introuvable')}}}}}
  else if(o.type=='video'||o.type=='son')await lecteur(e,o,doc,pres);
@@ -279,6 +281,9 @@ const ytId=u=>{const m=String(u||'').match(/(?:youtube(?:-nocookie)?\.com\/(?:wa
 const fichierMedia=u=>/\.(mp4|webm|ogv|mov|m4v|mp3|ogg|oga|m4a|wav|aac|opus)(\?|#|$)/i.test(u||'');
 function urlLecteur(u){const y=ytId(u);if(y)return'https://juannieve-hub.github.io/tableau-TBI/yt.html?v='+y;/* 13-12 : relais https (erreur YouTube 152-4) */const v=String(u||'').match(/vimeo\.com\/(?:video\/)?(\d+)/);if(v)return'https://player.vimeo.com/video/'+v[1]+'?autoplay=1';return u}
 const temps=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* 17-12 : boutons d'action (objet outil avec outil = @suivant, @prec ou @page:N) -> [libellé, icône, page, touche] */
+function actDe(k){if(k=='@suivant')return['Diapo suivante','arrow-right',0,'ArrowRight'];if(k=='@prec')return['Diapo précédente','arrow-left',0,'ArrowLeft'];
+ const m=/^@page:(\d+)$/.exec(k||'');return m&&+m[1]?['Diapo '+m[1],'arrow-right',+m[1]]:null}
 async function lecteur(e,o,doc,pres){const son=o.type=='son',u=o.url||'',ext=u&&!fichierMedia(u),tt=esc(o.texte||(son?'Son':'Vidéo'));
  if(ext){/* YouTube, Digiview, Vimeo… : vignette puis lecteur intégré au clic */
   const y=ytId(u);e.classList.add('ed-vext');e.innerHTML=`${y?`<img class="ed-vim" src="https://i.ytimg.com/vi/${y}/hqdefault.jpg" alt="" draggable="false">`:''}<span class="ed-lect"><span class=ic-play></span></span><span class="ed-vti">${tt}</span>`;
