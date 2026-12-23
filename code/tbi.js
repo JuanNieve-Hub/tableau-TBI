@@ -33,6 +33,11 @@ function decompo(x){const s=String(R6(x));const[i,d='']=s.split('.');const a=[],
 
 /* ---------- fenêtres ---------- */
 const TOOLS={};let zTop=20,nOpen=0;
+/* 23-12 lot 1 : outils épinglables (petit encadré sur le tableau, bloc « outils épinglés » plus bas) : id → [icône, libellé] */
+const EPN={date:['clock','Horloge'],tirage:['target','Tirage'],minuteur:['hourglass','Minuteur'],score:['trophy','Score']};
+const epOn=id=>!!(store.get('ep',{})[id]||{}).on;
+/* écoute un événement tant que la fenêtre existe */
+const tantQue=(el,ev,f)=>{const h=()=>{if(!el.isConnected)return document.removeEventListener(ev,h);f()};document.addEventListener(ev,h)};
 /* 15-12 lot H : zone libre de l'écran (hors barres collées aux bords) */
 function freeR(){const f={l:0,t:0,r:innerWidth,b:innerHeight};document.querySelectorAll('#rail,#rnav,#rail .grp.rb2,#ios-one').forEach(e=>{if(!e.offsetWidth)return;const q=e.getBoundingClientRect();if(q.width>=q.height){if(q.top>innerHeight/2)f.b=Math.min(f.b,q.top-4);else f.t=Math.max(f.t,q.bottom+4)}else{if(q.left>innerWidth/2)f.r=Math.min(f.r,q.left-4);else f.l=Math.max(f.l,q.right+4)}});return f}
 window._freeR=freeR;
@@ -43,12 +48,13 @@ function openTool(id,arg){if(typeof cv!='undefined'&&cv.classList.contains('on')
  const FR=freeR(),S=store.get('win_'+id,{}),W=Math.min(S.w||T.w||560,FR.r-FR.l-12),H=Math.min(S.h||T.h||460,FR.b-FR.t-12),off=(nOpen++%6)*32;
  const L0=S.l!=null?Math.max(0,Math.min(innerWidth-160,S.l)):Math.max(6,(innerWidth-W)/2-80+off),T0=S.t!=null?Math.max(0,Math.min(innerHeight-80,S.t)):Math.max(6,(innerHeight-70-H)/2-40+off);
  w.style.cssText=`left:${Math.max(FR.l,Math.min(L0,FR.r-W-6))}px;top:${Math.max(FR.t,Math.min(T0,FR.b-H-6))}px;width:${W}px;height:${H}px;z-index:${++zTop}`;
- w.innerHTML=`<div class="wh"><span class="wt">${T.i} ${arg&&arg.t?esc(arg.t):T.t}</span><button data-a="m" title="Réduire le texte"><span class=ic-a-arrow-down></span></button><button data-a="p" title="Agrandir le texte"><span class=ic-a-arrow-up></span></button><button data-a="n" title="Réduire (la fenêtre reste ouverte)">▁</button><button data-a="x" title="Plein cadre"><span class=ic-maximize></span></button><button data-a="c" title="Fermer"><span class=ic-x></span></button></div><div class="wb"></div><div class="rz"></div>`;
+ w.innerHTML=`<div class="wh"><span class="wt">${T.i} ${arg&&arg.t?esc(arg.t):T.t}</span><button data-a="m" title="Réduire le texte"><span class=ic-a-arrow-down></span></button><button data-a="p" title="Agrandir le texte"><span class=ic-a-arrow-up></span></button>${EPN[id]?`<button data-a="e" title="Épingler sur le tableau (petit encadré)"><span class=ic-pin></span></button>`:''}<button data-a="n" title="Réduire (la fenêtre reste ouverte)">▁</button><button data-a="x" title="Plein cadre"><span class=ic-maximize></span></button><button data-a="c" title="Fermer"><span class=ic-x></span></button></div><div class="wb"></div><div class="rz"></div>`;
  $('#wins').appendChild(w);let z=S.uf||1;w._uf=z;const az=()=>w.style.setProperty('--z',(w._fa||1)*z);if(z!=1)az();
  const sv=()=>{if(!w.isConnected||!w.offsetWidth)return;const o=store.get('win_'+id,{});if(w.classList.contains('max'))store.set('win_'+id,{...o,uf:z,mx:1});else store.set('win_'+id,{l:w.offsetLeft,t:w.offsetTop,w:w.offsetWidth,h:w.offsetHeight,uf:z,mx:0})};
  w.addEventListener('pointerdown',()=>w.style.zIndex=++zTop);
  $('.wh',w).addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
   if(a=='c'){w._clean&&w._clean();w.remove()}
+  if(a=='e'){window._ep.epingle(id,w);return}
   if(a=='p'||a=='m'){z=Math.max(.5,Math.min(4,z*(a=='p'?1.2:1/1.2)));w._uf=z;az();sv()}
   if(a=='n'){w.classList.add('mn');const c=document.createElement('div'),m=w._mini;c.className='mchip c-'+T.c;
    c.innerHTML=`<button class="mlab" title="Rouvrir"></button>${m?'<button class="mpp"></button>':''}`;$('.mlab',c).innerHTML=$('.wt',w).innerHTML;
@@ -95,7 +101,10 @@ T('minuteur',{t:'Minuteur',i:'<span class=ic-hourglass></span>',c:'cl',w:430,h:5
  const set=s=>{stop();total=left=Math.max(0,s);draw()};
  b.addEventListener('click',e=>{const d=e.target.dataset;if(d.s)set(+d.s);if(d.d){const n=Math.max(0,left+ +d.d);if(iv){end+= +d.d*1000;total=Math.max(total,n)}else{total=left=n}draw()}});
  go.onclick=()=>{if(iv){stop();return}if(left<=0)return;end=Date.now()+left*1000;go.innerHTML='<span class=ic-pause></span> Pause';iv=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);draw();if(left<=0){stop();timeUp()}},100)};
- $('.rs',b).onclick=()=>set(total);w._clean=stop;w._mini={txt:()=>disp.textContent,on:()=>!!iv,tog:()=>go.click()};draw();if(arg&&arg.p)set(+arg.p)/* 14-12 : préréglé sans démarrer (outil ancré) */;if(arg&&arg.s){w._go=x=>{set(x);go.click()};w._go(arg.s)}}});
+ $('.rs',b).onclick=()=>set(total);w._clean=stop;w._mini={txt:()=>disp.textContent,on:()=>!!iv,tog:()=>go.click()};draw();if(arg&&arg.p)set(+arg.p)/* 14-12 : préréglé sans démarrer (outil ancré) */;if(arg&&arg.s){w._go=x=>{set(x);go.click()};w._go(arg.s)}
+ /* 23-12 lot 1 : état repris de / rendu à l'encadré épinglé */
+ w._etat=()=>({tot:total,left:iv?Math.max(0,(end-Date.now())/1000):left,end:iv?end:0});
+ if(arg&&arg.ep){total=arg.ep.tot;left=arg.ep.end?Math.max(0,(arg.ep.end-Date.now())/1000):arg.ep.left;draw();if(arg.ep.end&&left>0)go.click()}}});
 
 T('chrono',{t:'Chronomètre',i:'<span class=ic-timer></span>',c:'cl',w:460,h:330,init(b,w){
  b.innerHTML=`<div class="huge disp">00:00,0</div><div class="row center"><button class="pri go"><span class=ic-play></span> Démarrer</button><button class="tour"><span class=ic-flag></span> Temps</button><button class="rs"><span class=ic-rotate-ccw></span></button></div><div class="tours list" style="font-size:.9em"></div>`;
@@ -136,11 +145,50 @@ function bindListe(b,after){const ta=$('.ta',b),ab=$('.abs',b);
  $('.edb',b).onclick=()=>{dr();$('.ed',b).classList.toggle('open')};$('.sv',b).onclick=()=>{store.set('eleves',elParse(ta.value).join('\n'));elSync(true);dr();$('.ed',b).classList.remove('open');after&&after()};
  elSync(false).then(c=>{if(c){dr();after&&after()}})}
 
-T('tirage',{t:'Tirage',i:'<span class=ic-target></span>',c:'cl',w:560,h:420,init(b){
- b.innerHTML=`<div class="row center"><button class="pri go"><span class=ic-target></span> Tirer au sort</button>${chk('sr','sans remise',true)}<button class="reset"><span class=ic-rotate-ccw></span> Tout le monde</button><button class="edb"><span class=ic-pencil></span> Liste</button></div>${listeEd}<div class="huge nm" style="margin:.4em 0;font-size:3.5em">?</div><div class="center rest" style="font-size:.7em;color:#666"></div><div class="center deja" style="font-size:.75em;color:#888"></div>`;
- let pool=[],deja=[];const reset=()=>{pool=presents();deja=[];upd()};const upd=()=>{const na=absToday().length;$('.rest',b).textContent=pool.length+' restant(s)'+(na?` · ${na} absent${na>1?'s':''}`:'');$('.deja',b).textContent=deja.join(' · ')};
- $('.go',b).onclick=()=>{if(!pool.length)reset();if(!pool.length){if(!eleves().length)openTool('classe');else toast('Tout le monde est absent');return}const nm=$('.nm',b);let k=0;const iv=setInterval(()=>{nm.textContent=pick(pool);if(++k>14){clearInterval(iv);const i=rnd(0,pool.length-1),n=pool[i];nm.textContent=n;if($('[data-k=sr]',b).checked){pool.splice(i,1);deja.push(n)}upd()}},70)};
- $('.reset',b).onclick=reset;bindListe(b,reset);reset()}});
+/* 23-12 lot 1 : tirage qui se souvient. Journal des tirages de la période (store 'tir') :
+   {k: période, h:[{n: prénom, d: date, x:[absents], q: début du tour avant ce tirage}], e:{prénom: rang du 1er tirage où il était dans la liste}, r: début du tour}.
+   Tout se recalcule depuis le journal : annuler = retirer la dernière ligne. Remise à zéro à chaque période (la précédente reste lisible, store 'tirp'). */
+const TIR=(()=>{const PER={C:['2026-09-01','2026-11-02','2027-01-04','2027-02-22','2027-04-19'],A:['2026-09-01','2026-11-02','2027-01-04','2027-03-01','2027-04-26'],B:['2026-09-01','2026-11-02','2027-01-04','2027-03-08','2027-05-03']};
+ const zone=()=>PER[store.get('zone','C')]?store.get('zone','C'):'C';
+ const per=()=>{const d=today();return d<'2026-08-25'||d>'2027-07-10'?null:'2026-P'+Math.max(1,PER[zone()].filter(x=>x<=d).length)};
+ const neuf=()=>({k:per(),h:[],e:{},r:0});
+ const sauve=t=>{store.set('tir',t);document.dispatchEvent(new Event('tbi-tir'))};
+ const lit=()=>{let t=store.get('tir',null);if(!t||!Array.isArray(t.h))return neuf();if(!t.h.length)return{...t,k:per()};
+  const k=per(),dern=t.h[t.h.length-1].d;
+  /* hors calendrier connu : nouvelle période après 14 jours sans tirage */
+  if(k?t.k!=k:(new Date(today())-new Date(dern))/864e5>=14){store.set('tirp',t);t=neuf();store.set('tir',t)}return t};
+ /* c = fois tiré, o = tirages où l'élève était présent, a = tirages d'attente (les absences ne comptent pas) */
+ const bilan=(t,L)=>L.map(n=>{let c=0,o=0,a=0;const e=t.e[n];if(e!=null)for(let i=e;i<t.h.length;i++){const z=t.h[i];if(z.x&&z.x.includes(n))continue;o++;if(z.n==n){c++;a=0}else a++}return{n,c,o,a}});
+ const unTour=()=>store.get('tirsr',false);
+ const urne=t=>{const P=presents();if(!unTour()){const d=t.h.length?t.h[t.h.length-1].n:null;return P.length>1?P.filter(n=>n!=d):P}
+  const v=t.h.slice(t.r).map(z=>z.n);return P.filter(n=>!v.includes(n))};
+ const choix=(t,U)=>{const B=bilan(t,U),W=B.map(x=>(x.a+1)**2);let s=Math.random()*W.reduce((a,b)=>a+b,0);for(let i=0;i<U.length;i++){s-=W[i];if(s<0)return U[i]}return U[U.length-1]};
+ let occ=false;
+ /* anime(prénom, fini) est appelé pendant le défilement puis une dernière fois avec l'élève tiré */
+ const tire=anime=>{if(occ)return;const t0=lit();if(!presents().length){if(!eleves().length)openTool('classe');else toast('Tout le monde est absent');return}
+  occ=true;const D=presents();let k=0;const iv=setInterval(()=>{if(++k<=14)return anime(pick(D),false);clearInterval(iv);occ=false;
+   const t=lit(),q=t.r;let U=urne(t);if(!U.length){t.r=t.h.length;U=urne(t)}if(!U.length)return;const n=choix(t,U);
+   eleves().forEach(x=>{if(t.e[x]==null)t.e[x]=t.h.length});t.h.push({n,d:today(),x:absToday().filter(x=>x!=n),q});sauve(t);anime(n,true)},70)};
+ const dernier=()=>{const h=lit().h,z=h[h.length-1];return z&&z.d==today()?z.n:null};
+ const annule=()=>{if(occ||!dernier())return null;const t=lit(),z=t.h.pop();t.r=Math.min(z.q||0,t.h.length);for(const n in t.e)if(t.e[n]>t.h.length)t.e[n]=t.h.length;sauve(t);return z.n};
+ const renomme=(o,v)=>['tir','tirp'].forEach(c=>{const t=store.get(c,null);if(!t||!t.h)return;t.h.forEach(z=>{if(z.n==o)z.n=v;if(z.x)z.x=z.x.map(n=>n==o?v:n)});if(t.e&&t.e[o]!=null){t.e[v]=t.e[o];delete t.e[o]}store.set(c,t)});
+ return{lit,bilan,tire,annule,dernier,renomme,urne,unTour,zone,
+  setTour:v=>{store.set('tirsr',!!v);const t=lit();t.r=t.h.length;sauve(t)},setZone:z=>{const t=lit();store.set('zone',z);t.k=per();sauve(t)},zero:()=>sauve(neuf()),nouveauTour:()=>{const t=lit();t.r=t.h.length;sauve(t)}}})();
+T('tirage',{t:'Tirage',i:'<span class=ic-target></span>',c:'cl',w:640,h:460,init(b,w){
+ b.innerHTML=`<div class="row center"><button class="pri go"><span class=ic-target></span> Tirer au sort</button><button class="tan" title="Le dernier tirage du jour ne compte plus"><span class=ic-undo-2></span> Annuler ce tirage</button><button class="tpb"><span class=ic-chart-column></span> Participation</button><button class="edb"><span class=ic-pencil></span> Liste</button></div><div class="row center tsr">${chk('sr','chacun passe une fois avant de recommencer',TIR.unTour())}<button class="reset"><span class=ic-rotate-ccw></span> Nouveau tour</button></div>${listeEd}<div class="huge nm" style="margin:.3em 0;font-size:3.5em">?</div><div class="center rest" style="font-size:.7em;color:var(--t-mu,#666)"></div><div class="center deja" style="font-size:.75em;color:var(--t-mu,#666)"></div><div class="tpa" hidden></div>`;
+ const nm=$('.nm',b),pa=$('.tpa',b);let anc=false;
+ const panneau=()=>{if(pa.hidden)return;const old=store.get('tirp',null),t=anc&&old?old:TIR.lit(),B=TIR.bilan(t,eleves()).sort((x,y)=>y.a-x.a||x.n.localeCompare(y.n,'fr')),N=t.h.length;
+  pa.innerHTML=`<div class="tph"><b>${anc&&old?'Période précédente':'Depuis le début de la période'} : ${N} tirage${N>1?'s':''}</b>${old&&old.h.length?`<button class="tpo">${anc?'Période en cours':'Période précédente'}</button>`:''}${anc&&old?'':`<label>Zone <select class="tpz">${['A','B','C'].map(z=>`<option ${z==TIR.zone()?'selected':''}>${z}</option>`).join('')}</select></label><button class="tp0"><span class=ic-rotate-ccw></span> Remettre à zéro</button>`}</div><div class="tpl">${B.map(x=>`<div><b>${esc(x.n)}</b><span>${x.c} fois</span><span>${x.o?Math.round(100*x.c/x.o)+' %':'–'}</span><i style="--v:${x.o?Math.round(100*x.c/x.o):0}%"></i></div>`).join('')}</div><div class="tpn">En tête : ceux qui attendent depuis le plus longtemps. % = part des tirages où l'élève est sorti quand il était présent.</div>`};
+ const upd=()=>{const t=TIR.lit(),j=today(),J=t.h.filter(z=>z.d==j).map(z=>z.n),na=absToday().length,T1=TIR.unTour();
+  $('.rest',b).textContent=[T1?`${TIR.urne(t).length} restant(s) dans ce tour`:'Plus un élève attend, plus il a de chances',na?`${na} absent${na>1?'s':''}`:''].filter(Boolean).join(' · ');
+  $('.deja',b).textContent=J.length?'Aujourd\'hui : '+J.join(' · ')+'.':'';$('.tan',b).disabled=!J.length;$('.reset',b).style.display=T1?'':'none';panneau()};
+ $('.go',b).onclick=()=>TIR.tire(n=>nm.textContent=n);
+ $('.tan',b).onclick=()=>{const n=TIR.annule();if(n){nm.textContent='?';toast('Tirage annulé : '+esc(n))}};
+ $('.tpb',b).onclick=()=>{pa.hidden=!pa.hidden;$('.tpb',b).classList.toggle('on',!pa.hidden);panneau()};
+ $('[data-k=sr]',b).onchange=e=>TIR.setTour(e.target.checked);$('.reset',b).onclick=()=>TIR.nouveauTour();
+ pa.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.classList.contains('tpo')){anc=!anc;panneau()}if(t.classList.contains('tp0'))askYes(t,'Effacer les tirages de la période ?',()=>{TIR.zero();nm.textContent='?'})});
+ pa.addEventListener('change',e=>{if(e.target.classList.contains('tpz'))TIR.setZone(e.target.value)});
+ tantQue(w,'tbi-tir',upd);bindListe(b,()=>document.dispatchEvent(new Event('tbi-tir')));upd()}});
 
 T('groupes',{t:'Groupes',i:'<span class=ic-users></span>',c:'cl',w:720,h:520,init(b){
  b.innerHTML=`<div class="row"><select class="md"><option value="t">Groupes de</option><option value="n">Nombre de groupes :</option></select><input type="number" class="k" value="4" min="1" max="12"><button class="pri go"><span class=ic-shuffle></span> Former</button><button class="edb"><span class=ic-pencil></span> Liste</button></div>${listeEd}<div class="grpcards out"></div>`;
@@ -173,17 +221,18 @@ T('des',{t:'Dés',i:'<span class=ic-dices></span>',c:'cl',w:520,h:380,init(b){
  const face=(v,f)=>f==6?`<svg viewBox="0 0 30 30" style="width:2.2em">${P[v].map(p=>`<circle cx="${6+((p-1)%3)*9}" cy="${6+Math.floor((p-1)/3)*9}" r="3"/>`).join('')}</svg>`:v;
  $('.go',b).onclick=()=>{const n=+$('.n',b).value,f=+$('.f',b).value;let k=0;const iv=setInterval(()=>{const v=Array.from({length:n},()=>rnd(1,f));$('.out',b).innerHTML=v.map(x=>`<div class="die">${face(x,f)}</div>`).join('');if(++k>8){clearInterval(iv);$('.tot',b).textContent=n>1?'Total : '+v.reduce((a,c)=>a+c,0):''}},80)};$('.go',b).click()}});
 
-T('date',{t:'Date',i:'<span class=ic-calendar-days></span>',c:'cl',w:760,h:300,init(b,w){
+T('date',{t:'Date et heure',i:'<span class=ic-calendar-days></span>',c:'cl',w:760,h:300,init(b,w){
  b.innerHTML=`<div class="big d" style="font-size:2.2em"></div><div class="huge h" style="font-size:3em;margin-top:.3em"></div><div class="row center">${chk('hh','heure',true)}${chk('ss','secondes',false)}</div>`;
  const J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],Mo=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
  const up=()=>{const d=new Date();$('.d',b).textContent=`${J[d.getDay()][0].toUpperCase()+J[d.getDay()].slice(1)} ${d.getDate()==1?'1er':d.getDate()} ${Mo[d.getMonth()]} ${d.getFullYear()}`;const p=n=>String(n).padStart(2,'0');
   $('.h',b).textContent=$('[data-k=hh]',b).checked?d.getHours()+' h '+p(d.getMinutes())+($('[data-k=ss]',b).checked?' : '+p(d.getSeconds()):''):''};const iv=setInterval(up,1000);up();w._clean=()=>clearInterval(iv)}});
 
-T('score',{t:'Score',i:'<span class=ic-trophy></span>',c:'cl',w:640,h:340,init(b){
- const E=store.get('equipes',['Équipe 1','Équipe 2','Équipe 3','Équipe 4']);let S=E.map(()=>0);
+T('score',{t:'Score',i:'<span class=ic-trophy></span>',c:'cl',w:640,h:340,init(b,w){
+ const E=store.get('equipes',['Équipe 1','Équipe 2','Équipe 3','Équipe 4']);/* 23-12 lot 1 : points partagés avec l'encadré tant que le score est épinglé */const lus=()=>E.map((_,i)=>+(store.get('scores',[])[i])||0);let S=epOn('score')?lus():E.map(()=>0);const maj=()=>{if(epOn('score')){store.set('scores',S);document.dispatchEvent(new Event('tbi-score'))}};
  const r=()=>{b.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${E.length},1fr);gap:.5em">${E.map((e,i)=>`<div class="card col"><div contenteditable="true" data-e="${i}" style="font-weight:700">${esc(e)}</div><div class="huge" style="font-size:3em">${S[i]}</div><div class="row center"><button data-i="${i}" data-v="-1">−1</button><button class="pri" data-i="${i}" data-v="1">+1</button></div></div>`).join('')}</div><div class="row center"><button class="add">+ équipe</button><button class="del">− équipe</button><button class="z"><span class=ic-rotate-ccw></span> Remettre à 0</button></div>`};
- b.addEventListener('click',e=>{const d=e.target.dataset;if(d.v){S[d.i]+= +d.v;r()}if(e.target.classList.contains('z')){S=S.map(()=>0);r()}if(e.target.classList.contains('add')&&E.length<6){E.push('Équipe '+(E.length+1));S.push(0);store.set('equipes',E);r()}if(e.target.classList.contains('del')&&E.length>2){E.pop();S.pop();store.set('equipes',E);r()}});
- b.addEventListener('input',e=>{if(e.target.dataset.e){E[e.target.dataset.e]=e.target.textContent;store.set('equipes',E)}});r()}});
+ b.addEventListener('click',e=>{const d=e.target.dataset;if(d.v){S[d.i]+= +d.v;maj();r()}if(e.target.classList.contains('z')){S=S.map(()=>0);maj();r()}if(e.target.classList.contains('add')&&E.length<6){E.push('Équipe '+(E.length+1));S.push(0);store.set('equipes',E);maj();r()}if(e.target.classList.contains('del')&&E.length>2){E.pop();S.pop();store.set('equipes',E);maj();r()}});
+ w._etat=()=>S;tantQue(w,'tbi-score',()=>{const n=lus();if(n.join()!=S.join()){S=n;r()}});
+ b.addEventListener('input',e=>{if(e.target.dataset.e){E[e.target.dataset.e]=e.target.textContent;store.set('equipes',E);maj()}});r()}});
 
 /* ----- Carte mentale (14-12) : arbre rangé automatiquement, branches à droite et à gauche, cartes mémorisées (tbi_mental) ----- */
 T('mental',{t:'Carte mentale',i:'<span class=ic-network></span>',c:'cl',w:1100,h:660,init(b,w){
@@ -2000,7 +2049,7 @@ let capFont=null;
 async function capWins(g,r,W,H){const H2I=window.htmlToImage;if(!H2I)return;
  const vis=el=>{if(!el||!el.isConnected)return false;const cs=getComputedStyle(el);if(cs.display=='none'||cs.visibility=='hidden'||+cs.opacity<.05)return false;const q=el.getBoundingClientRect();return q.width>4&&q.height>4&&q.right>0&&q.bottom>0&&q.left<W&&q.top<H};
  const zi=el=>{const z=parseInt(getComputedStyle(el).zIndex);return isNaN(z)?0:z};
- const L=$$('#wins .win').filter(vis).map((el,i)=>({el,i,z:zi(el)})).sort((a,b)=>a.z-b.z||a.i-b.i).map(o=>o.el);const ck=$('#clkb');if(ck&&!ck.hidden&&vis(ck))L.push(ck);if(!L.length)return;
+ const L=$$('#wins .win').filter(vis).map((el,i)=>({el,i,z:zi(el)})).sort((a,b)=>a.z-b.z||a.i-b.i).map(o=>o.el);L.push(...$$('.ep').filter(k=>!k.hidden&&vis(k)));if(!L.length)return;
  if(capFont==null){try{capFont=await H2I.getFontEmbedCSS(document.body)}catch(e){capFont=''}}
  const DE=document.documentElement;DE.classList.add('capw');try{for(const el of L){const q=el.getBoundingClientRect();try{const c=await H2I.toCanvas(el,{pixelRatio:r,fontEmbedCSS:capFont||undefined,skipAutoScale:true,cacheBust:false,width:q.width,height:q.height,style:{margin:'0',left:'0',top:'0',right:'auto',bottom:'auto',transform:'none',position:'relative'},filter:n=>!(n.tagName=='IFRAME')});
   g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,Math.round(q.left*r),Math.round(q.top*r),Math.round(q.width*r),Math.round(q.height*r));g.restore()}catch(e){console.warn('capture fenêtre',e)}}}finally{DE.classList.remove('capw')}}
@@ -2193,7 +2242,7 @@ const RICO={slide:'<span class=ic-monitor-play></span>',board:'<span class=ic-pr
 {const ln=$('#rail [data-m=ln]');if(ln){const n=document.createElement('button');n.className='rnavw';n.dataset.lb='Web';n.title='Navigateur protégé';n.innerHTML='<span class=ic-compass></span>';ln.after(n);
  n.addEventListener('click',e=>{e.stopPropagation();const m=$('#menu');if(m)m.classList.remove('open');const o=[...$$('#wins .win')].find(w=>w._id=='nav');if(o){const c=o._chip;if(o.classList.contains('mn')&&c&&c.isConnected)$('.mlab',c).click();o.style.zIndex=++zTop}else openTool('nav')})}}
 /* options (Réglages) */
-{const DEF={rsv:false,rinv:false,rest:true,asav:true,clk:true};const ap=()=>{['rsv','rinv'].forEach(k=>document.body.classList.remove(k));$$('#rsetp [data-o]').forEach(b=>b.classList.toggle('on',!!store.get('o_'+b.dataset.o,DEF[b.dataset.o])))};
+{const DEF={rsv:false,rinv:false,rest:true,asav:true};const ap=()=>{['rsv','rinv'].forEach(k=>document.body.classList.remove(k));$$('#rsetp [data-o]').forEach(b=>b.classList.toggle('on',!!store.get('o_'+b.dataset.o,DEF[b.dataset.o])))};
  window._opt=k=>{if(k){store.set('o_'+k,!store.get('o_'+k,DEF[k]));dispatchEvent(new Event('resize'))}ap()};ap();
  const save=()=>{store.set('sess',$$('.win').filter(w=>w._id&&!w._arg&&w._id!='webcam').map(w=>w._id))};addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')save()});
  store.get('sess',[]).forEach(id=>{if(TOOLS[id])try{openTool(id)}catch(e){}})}
@@ -2352,7 +2401,7 @@ if(store.get('b2s',null)==null)store.set('b2s',rS());[g,g3,ng].forEach(x=>x.remo
   try{const d=g.getImageData(0,0,48,12).data;let t=0;for(let i=0;i<d.length;i+=4)t+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];return t/(48*12*255)}catch(e){return dia?0:1}};
  const set=(el,dark)=>{el.classList.toggle('ctD',dark);el.classList.toggle('ctL',!dark)};
  const one=el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return;const l=lum(r),was=el.classList.contains('ctD');set(el,el.classList.contains('ctL')||was?(was?l>.43:l>.57):l>.5)};
- const run=()=>{const ra=$('#rail'),nv=$('#rnav');if(ra)one(ra);if(nv)one(nv);$$('#wins .win.wnav').forEach(one);const ck=$('#clkb');if(ck&&!ck.hidden)one(ck);const b=$('#rail .rb2');if(b){getComputedStyle(b).position=='fixed'?one(b):set(b,ra.classList.contains('ctD'))}};
+ const run=()=>{const ra=$('#rail'),nv=$('#rnav');if(ra)one(ra);if(nv)one(nv);$$('#wins .win.wnav').forEach(one);$$('.ep').forEach(k=>{if(!k.hidden)one(k)});const b=$('#rail .rb2');if(b){getComputedStyle(b).position=='fixed'?one(b):set(b,ra.classList.contains('ctD'))}};
  const uni=()=>{if(!document.body.classList.contains('ios-one'))return;const d=$('#rail').classList.contains('ctD');[$('#rnav'),$('#rail .rb2'),$('#ios-one')].forEach(e=>e&&set(e,d))};
  setInterval(()=>{run();uni()},350);run();uni()}
 
@@ -2696,21 +2745,65 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
  cfg()}});
 }
 
-/* 07-12 : horloge flottante (déplaçable, réductible, opacité réglable) */
-{const b=document.createElement('div');b.id='clkb';b.innerHTML='<span class=clkt></span><button class=clkx title="Réduire l\'horloge"><span class=ic-eye-off></span></button><span class=clki title="Afficher l\'heure"><span class=ic-clock></span></span>';document.body.appendChild(b);
- const t=$('.clkt',b),tick=()=>{const d=new Date();t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');setTimeout(tick,1000-d.getMilliseconds()+20)};tick();
- const put=()=>{const p=store.get('clkp',null),W=innerWidth,H=innerHeight,w=b.offsetWidth,h=b.offsetHeight;let x=p?p.x*W:Math.round(W*.0105),y=p?p.y*H:Math.round(H*.05);x=Math.max(4,Math.min(W-w-4,x));y=Math.max(4,Math.min(H-h-4,y));b.style.left=x+'px';b.style.top=y+'px'};
- if(!store.get('clkp15',0)){store.set('clkp',null);store.set('clkp15',1)}
- b.addEventListener('dblclick',e=>{e.stopPropagation();store.set('clkp',null);put()});
- const on=()=>store.get('o_clk',true),upd=()=>{b.hidden=!on();b.classList.toggle('clkm',!!store.get('clkm',false));if(!b.hidden)put()};
- drag(b,(dx,dy,s)=>{if(Math.abs(dx)+Math.abs(dy)>5)b._mv=1;const W=innerWidth,H=innerHeight,x=Math.max(4,Math.min(W-b.offsetWidth-4,s.x+dx)),y=Math.max(4,Math.min(H-b.offsetHeight-4,s.y+dy));b.style.left=x+'px';b.style.top=y+'px';store.set('clkp',{x:x/W,y:y/H})},()=>{b._mv=0;return{x:b.offsetLeft,y:b.offsetTop}});
- const mini=m=>{const r=b.getBoundingClientRect();store.set('clkm',m);b.classList.toggle('clkm',m);const n=b.getBoundingClientRect(),W=innerWidth,H=innerHeight;store.set('clkp',{x:r.left/W,y:r.top/H});put()};
- $('.clkx',b).onclick=e=>{e.stopPropagation();mini(true)};
- b.addEventListener('click',()=>{if(b.classList.contains('clkm')&&!b._mv)mini(false)});
- const SP=$('#rsetp'),op0=$$('#rsetp .rlab').find(x=>x.querySelector('#rbopv')),h='<div class="rlab">Affichage</div><button data-o="clk" title="Bulle de l\'heure, déplaçable">Horloge</button><div class="rlab">Opacité de l\'horloge <b id="rclkopv"></b></div><input type="range" id="rclkop" min="20" max="100" step="5" title="Opacité de l\'horloge">';
+/* 23-12 lot 1 : outils épinglés (remplace l'horloge flottante du 07-12). Un encadré .ep par outil de EPN, par-dessus tableau et diapos.
+   store 'ep' = {id:{on,x,y,m}} (x, y en fraction de l'écran ; m = réduit à son icône). Glisser = déplacer ; toucher = options ; double toucher = place d'origine. */
+{const lire=()=>store.get('ep',{}),ecr=(id,o)=>{const s=lire();s[id]={...s[id],...o};store.set('ep',s)},EL={};
+ const mmss=x=>{const c=Math.ceil(x);return String(Math.floor(c/60)).padStart(2,'0')+':'+String(c%60).padStart(2,'0')};
+ const borne=(b,x,y)=>[Math.max(4,Math.min(innerWidth-b.offsetWidth-4,x)),Math.max(4,Math.min(innerHeight-b.offsetHeight-4,y))];
+ const pose=(b,x,y)=>{[x,y]=borne(b,x,y);b.style.left=x+'px';b.style.top=y+'px';return[x,y]};
+ const put=id=>{const b=EL[id];if(!b||b.hidden)return;const p=lire()[id]||{};if(p.x==null)libre(id);else pose(b,p.x*innerWidth,p.y*innerHeight)};
+ /* première place libre en haut à gauche, sous les autres encadrés */
+ const libre=id=>{const b=EL[id],x=Math.round(innerWidth*.0105);let y=Math.round(innerHeight*.05);const A=Object.values(EL).filter(e=>e!=b&&!e.hidden).map(e=>e.getBoundingClientRect()).sort((p,q)=>p.top-q.top);
+  for(const r of A)if(x<r.right+8&&x+b.offsetWidth>r.left-8&&y<r.bottom+8&&y+b.offsetHeight>r.top-8)y=Math.round(r.bottom+10);
+  [,y]=pose(b,x,y);ecr(id,{x:x/innerWidth,y:y/innerHeight})};
+ const ferme=b=>{if(!b.classList.contains('epo-on'))return;b.classList.remove('epo-on');clearTimeout(b._t);put(b.dataset.ep)};
+ const ouvre=b=>{b.classList.add('epo-on');clearTimeout(b._t);b._t=setTimeout(()=>ferme(b),7000);put(b.dataset.ep)};
+ /* contenu de chaque encadré */
+ const MK={
+  date(c){c.innerHTML='<span class=epv></span>';const v=$('.epv',c),f=()=>{const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(v.textContent!=t)v.textContent=t};f();const iv=setInterval(f,1000);return{fin:()=>clearInterval(iv)}},
+  tirage(c){c.innerHTML='<button class=epb title="Tirer un élève au sort"><span class=ic-target></span></button><span class=epv>?</span>';const v=$('.epv',c);let anim=false;
+   const f=()=>{if(!anim)v.textContent=TIR.dernier()||'?';put('tirage')};$('.epb',c).onclick=()=>TIR.tire((n,ok)=>{anim=!ok;v.textContent=n;if(ok)put('tirage')});
+   document.addEventListener('tbi-tir',f);f();return{fin:()=>document.removeEventListener('tbi-tir',f)}},
+  minuteur(c,b){let s=store.get('epmin',null)||{tot:300,left:300,end:0};if(s.end&&s.end<Date.now())s={tot:s.tot,left:s.tot,end:0};
+   c.innerHTML='<button class=epb></button><span class=epv></span>';const v=$('.epv',c),g=$('.epb',c),sv=()=>store.set('epmin',s),reste=()=>s.end?Math.max(0,(s.end-Date.now())/1000):s.left;let on=null;
+   const f=()=>{const r=reste();if(s.end&&r<=0){s.end=0;s.left=0;sv();timeUp()}const t=mmss(s.end?r:s.left);if(v.textContent!=t)v.textContent=t;if(on!==!!s.end){on=!!s.end;g.innerHTML=on?'<span class=ic-pause></span>':'<span class=ic-play></span>';g.title=on?'Pause':'Démarrer'}b.classList.toggle('ep-fin',!s.end&&s.left<=0)};
+   g.onclick=()=>{if(s.end){s.left=reste();s.end=0}else{if(s.left<=0)s.left=s.tot;if(s.left<=0)return;s.end=Date.now()+s.left*1000}sv();f()};
+   const plus=d=>{const n=Math.max(0,reste()+d);if(s.end){s.end=Date.now()+n*1000;s.tot=Math.max(s.tot,n)}else s.tot=s.left=n;sv();f()};
+   f();const iv=setInterval(f,200);
+   return{fin:()=>clearInterval(iv),etat:()=>({...s,left:reste()}),opt:[['−1 min',()=>plus(-60)],['+1 min',()=>plus(60)],['<span class=ic-rotate-ccw></span>',()=>{s={tot:s.tot,left:s.tot,end:0};sv();f()},'Remettre au départ']]}},
+  score(c){const f=()=>{const E=store.get('equipes',['Équipe 1','Équipe 2','Équipe 3','Équipe 4']),S=store.get('scores',[]);c.innerHTML=E.map((e,i)=>`<button class="eps" data-i="${i}" title="Ajouter un point : ${esc(e)}"><small>${esc(e)}</small><b>${+S[i]||0}</b></button>`).join('');put('score')};
+   const k=e=>{const t=e.target.closest('.eps');if(!t)return;const S=store.get('scores',[]),i=+t.dataset.i;for(let j=0;j<=i;j++)S[j]=+S[j]||0;S[i]++;store.set('scores',S);document.dispatchEvent(new Event('tbi-score'))};
+   c.addEventListener('click',k);document.addEventListener('tbi-score',f);f();return{fin:()=>document.removeEventListener('tbi-score',f)}}};
+ const cree=id=>{const[ic,nom]=EPN[id],b=document.createElement('div');b.className='ep';b.dataset.ep=id;
+  b.innerHTML=`<span class="epi" title="Afficher : ${nom}"><span class=ic-${ic}></span></span><span class="epc" title="Toucher : options · Glisser : déplacer"></span><span class="epo"></span>`;document.body.appendChild(b);EL[id]=b;
+  b.classList.toggle('ep-m',!!(lire()[id]||{}).m);const m=b._m=MK[id]($('.epc',b),b),O=$('.epo',b);
+  [...(m.opt||[]).map(x=>[x[0],x[1],x[2],1]),['<span class=ic-maximize></span>',()=>agrandir(id),'Ouvrir en grand'],['<span class=ic-eye-off></span>',()=>mini(id,true),'Masquer (garder l\'icône)'],['<span class=ic-pin-off></span>',()=>retire(id),'Dépingler']].forEach(([h,f,t,reste])=>{const k=document.createElement('button');k.innerHTML=h;k.title=t||k.textContent;k.onclick=()=>{f();if(!b.isConnected)return;reste?ouvre(b):ferme(b)};O.appendChild(k)});
+  drag(b,(dx,dy,s)=>{if(!b._mv&&Math.hypot(dx,dy)<7)return;b._mv=1;const[x,y]=pose(b,s.x+dx,s.y+dy);ecr(id,{x:x/innerWidth,y:y/innerHeight})},()=>{b._mv=0;return{x:b.offsetLeft,y:b.offsetTop}});
+  b.addEventListener('click',e=>{if(e.target.closest('button')||b._mv)return;if(b.classList.contains('ep-m'))return mini(id,false);b.classList.contains('epo-on')?ferme(b):ouvre(b)});
+  b.addEventListener('dblclick',e=>{e.stopPropagation();if(!e.target.closest('button')&&!b._mv){ferme(b);libre(id)}});
+  b.style.opacity=opa()/100;put(id)};
+ const mini=(id,m)=>{ecr(id,{m});EL[id].classList.toggle('ep-m',m);put(id)};
+ const ajoute=id=>{ecr(id,{on:1,m:false});if(EL[id])detruit(id);cree(id);coches()};
+ const detruit=id=>{const b=EL[id];if(!b)return;clearTimeout(b._t);b._m.fin();b.remove();delete EL[id]};
+ const retire=id=>{ecr(id,{on:0});detruit(id);coches()};
+ /* minuteur ouvert depuis son encadré : l'encadré s'efface, puis reprend l'état de la fenêtre à sa fermeture */
+ const agrandir=id=>{if(id!='minuteur'){const o=$$('#wins .win').find(w=>w._id==id&&!w.classList.contains('ed-anc')&&!w.classList.contains('mn'));if(o){o.style.zIndex=++zTop;return}openTool(id);return}
+  const e=EL[id]._m.etat();detruit(id);const w=openTool(id,{ep:e}),c=w._clean,g=()=>{if(w.isConnected)store.set('epmin',w._etat())};addEventListener('pagehide',g);
+  w._clean=()=>{const s=w._etat();c&&c();removeEventListener('pagehide',g);if(w._pris)return;if(epOn(id)&&!EL[id]){store.set('epmin',s);cree(id)}}};
+ const epingle=(id,w)=>{if(id=='minuteur')store.set('epmin',w._etat());if(id=='score')store.set('scores',w._etat());
+  if(id=='tirage'){/* l'encadré lit le même journal */}
+  w._pris=1;w._clean&&w._clean();w.remove();ajoute(id);document.dispatchEvent(new Event('tbi-score'))};
+ addEventListener('pointerdown',e=>{Object.values(EL).forEach(b=>{if(!b.contains(e.target))ferme(b)})},true);
+ /* Réglages : cocher les outils épinglés, opacité commune */
+ const SP=$('#rsetp'),op0=$$('#rsetp .rlab').find(x=>x.querySelector('#rbopv')),h='<div class="rlab">Outils épinglés</div>'+Object.keys(EPN).map(id=>`<button data-o="ep:${id}" title="Petit encadré déplaçable">${EPN[id][1]}</button>`).join('')+'<div class="rlab">Opacité des outils épinglés <b id="rclkopv"></b></div><input type="range" id="rclkop" min="20" max="100" step="5" title="Opacité des outils épinglés">';
  op0?op0.insertAdjacentHTML('beforebegin',h):SP.insertAdjacentHTML('beforeend',h);
- const r=$('#rclkop'),v=$('#rclkopv'),ap=x=>{x=Math.min(100,Math.max(20,+x||100));b.style.opacity=x/100;r.value=x;v.textContent=x+' %'};ap(store.get('clkop',100));r.oninput=()=>{ap(r.value);store.set('clkop',+r.value)};
- const o=window._opt;window._opt=k=>{o(k);upd()};window._opt();addEventListener('resize',put)}
+ const opa=()=>Math.min(100,Math.max(20,+store.get('clkop',100)||100)),r=$('#rclkop'),ap=()=>{r.value=opa();$('#rclkopv').textContent=opa()+' %';Object.values(EL).forEach(b=>b.style.opacity=opa()/100)};ap();r.oninput=()=>{store.set('clkop',+r.value);ap()};
+ const coches=()=>$$('#rsetp [data-o^="ep:"]').forEach(k=>k.classList.toggle('on',epOn(k.dataset.o.slice(3))));
+ const o=window._opt;window._opt=k=>{if(k&&k.startsWith('ep:')){const id=k.slice(3);epOn(id)?retire(id):ajoute(id);return}o(k);coches()};
+ Object.keys(EPN).forEach(id=>{if(epOn(id))try{cree(id)}catch(e){console.warn('épingle',id,e)}});coches();
+ addEventListener('resize',()=>Object.keys(EL).forEach(put));
+ window._ep={epingle,retire,ajoute}}
+
 /* 13-12 : tout clic ou toucher en dehors d'une bulle ouverte la ferme (le bouton qui l'ouvre garde son propre comportement) */
 {const BUL=()=>[[menu,'#dock button[data-m],#rail button[data-m]'],[$('#rsetp'),'.rset'],[$('.pal',db),'.cur'],[$('.shp',db),'.shb'],[$('.gpp',db),'.geb']];
  const ferme=t=>BUL().forEach(([el,op])=>{if(!el||!el.classList.contains('open')||(t&&(el.contains(t)||t.closest(op))))return;el.classList.remove('open');if(el==menu)curM=null});
@@ -2893,7 +2986,7 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const add=()=>{const ni=$('.cle-ni',cu),v=ni.value.replace(/\s+/g,' ').trim();if(!v)return ni.focus();const L=eleves();if(L.some(n=>n.toLowerCase()==v.toLowerCase()))return toast(v+' est déjà dans la liste');L.push(v);sv(L,'<span class=ic-check></span> '+esc(v)+' ajouté(e)');$('.cle-ni',cu).focus()};
  cu.addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('cle-n'))return;const L=eleves(),i=+t.dataset.i,o=L[i],v=t.value.replace(/\s+/g,' ').trim();if(o==null)return upd();
   if(!v||v==o){t.value=o;return}if(L.some((n,j)=>j!=i&&n.toLowerCase()==v.toLowerCase())){t.value=o;return toast(v+' est déjà dans la liste')}
-  L[i]=v;absMap(l=>l.map(n=>n==o?v:n));sv(L,'<span class=ic-check></span> '+esc(o)+' → '+esc(v))});
+  L[i]=v;absMap(l=>l.map(n=>n==o?v:n));TIR.renomme(o,v);sv(L,'<span class=ic-check></span> '+esc(o)+' → '+esc(v))});
  cu.addEventListener('keydown',e=>{if(e.key!='Enter')return;if(e.target.classList.contains('cle-ni')){e.preventDefault();add()}else if(e.target.classList.contains('cle-n')){e.preventDefault();e.target.blur()}});
  cu.addEventListener('click',e=>{const x=e.target.closest('.cle-x');if(x){const L=eleves(),i=+x.dataset.i,o=L[i];if(o==null)return;askYes(x,'Retirer '+esc(o)+' ?',()=>{const L2=eleves(),j=L2.indexOf(o);if(j<0)return;L2.splice(j,1);absMap(l=>l.filter(n=>n!=o));sv(L2,esc(o)+' retiré(e)')});return}if(e.target.closest('.cle-ab'))add()});
  const prev=()=>{const P=elParse(ta.value);pv.innerHTML=ta.value.trim()?(P.length?`${P.length} prénom${P.length>1?'s':''} reconnu${P.length>1?'s':''} : ${P.map(esc).join(' · ')}`:'Aucun prénom reconnu'):''};

@@ -1020,21 +1020,40 @@ body:not(.vcmp) #rail#rail#rail.vv #drawbar>button,body:not(.vcmp) #rail#rail#ra
 #rnav#rnav#rnav .rpg,#rnav#rnav#rnav button.zpc{font-size:min(calc(var(--bh) * .32),17px)!important}
 #rail#rail#rail [data-lb] [class*=ic-],#rail#rail#rail .rdia [class*=ic-]{width:calc(var(--bh) * .44)!important;height:calc(var(--bh) * .44)!important}
 #rsetp #rbh{width:calc(100% - 12px);margin:4px 6px 6px;height:28px;accent-color:#ffb300;cursor:pointer}
-/* 07-12 : horloge flottante */
-
-#clkb{position:fixed;z-index:990;left:0;top:0;display:flex;align-items:center;gap:10px;padding:4px 8px 6px 20px;border-radius:999px;background:rgba(28,31,36,.86);color:#fff;font-family:Hyperlegible,system-ui,sans-serif;font-weight:700;font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.12);cursor:move;user-select:none;touch-action:none}
-#clkb[hidden]{display:none}
-#clkb .clkx{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;padding:0;cursor:pointer;display:grid;place-items:center;font-size:22px}
-#clkb .clkx>span{pointer-events:none}
-#clkb .clkx:active{background:rgba(255,255,255,.3)}
-#clkb .clki{display:none;font-size:30px}
-#clkb.clkm{padding:12px;gap:0}
-#clkb.clkm .clkt,#clkb.clkm .clkx{display:none}
-#clkb.clkm .clki{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}#clkb .clki>span{pointer-events:none}
-#clkb.clkm{padding:6px}
-#clkb.ctD{background:rgba(28,31,36,.9);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 12px rgba(0,0,0,.45)}
-#clkb.ctL{background:color-mix(in srgb,var(--t-sf2,rgb(244,246,249)) 94%,transparent);color:var(--t-tx,#1d2433);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 12px rgba(255,255,255,.3)}
-#clkb.ctL .clkx{background:rgba(var(--t-k,0,0,0),.08);color:var(--t-tx,#1d2433)}#clkb.ctL .clkx:active{background:rgba(var(--t-k,0,0,0),.18)}
+/* 23-12 lot 1 : outils épinglés (ancienne horloge flottante) */
+.ep{position:fixed;z-index:990;left:0;top:0;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 8px);box-sizing:border-box;padding:6px 18px;border-radius:999px;background:rgba(28,31,36,.86);color:#fff;font-family:Hyperlegible,system-ui,sans-serif;font-weight:700;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums;box-shadow:0 6px 18px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.12);cursor:move;user-select:none;touch-action:none}
+.ep[data-ep=date]{font-size:44px;letter-spacing:.02em;padding:4px 20px 6px}
+.ep[hidden]{display:none}
+.ep .epc,.ep .epo{display:flex;align-items:center;gap:8px;min-width:0}
+.ep .epv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}
+.ep[data-ep=tirage] .epv{min-width:3.4em;text-align:center}
+.ep:not([data-ep=date]) .epc:has(.epb){margin-left:-10px}
+.ep button{height:44px;min-width:44px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:inherit;padding:0 10px;cursor:pointer;display:grid;place-items:center;font:inherit;font-size:22px;letter-spacing:0}
+.ep button>*{pointer-events:none}
+.ep button:active{background:rgba(255,255,255,.32)}
+.ep .epo button{font-size:18px;white-space:nowrap}
+.ep .epo,.ep .epi{display:none}
+.ep.epo-on .epo{display:flex}
+.ep .eps{height:52px;padding:2px 14px;gap:0;line-height:1.05;font-size:26px}
+.ep .eps small{font-size:15px;font-weight:600;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep[data-ep=score]{padding:6px 14px}
+.ep.ep-fin .epv{color:#ff5a52}.ep.ctL.ep-fin .epv{color:#c4161c}
+.ep.ep-m{padding:6px;font-size:30px;cursor:pointer}
+.ep.ep-m .epc,.ep.ep-m .epo{display:none}
+.ep.ep-m .epi{display:grid;place-items:center;width:44px;height:44px}.ep .epi>span{pointer-events:none}
+.ep.ctD{background:rgba(28,31,36,.9);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 12px rgba(0,0,0,.45)}
+.ep.ctL{background:color-mix(in srgb,var(--t-sf2,rgb(244,246,249)) 94%,transparent);color:var(--t-tx,#1d2433);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 12px rgba(255,255,255,.3)}
+.ep.ctL button{background:rgba(var(--t-k,0,0,0),.08)}.ep.ctL button:active{background:rgba(var(--t-k,0,0,0),.18)}
+/* participation (fenêtre Tirage seulement) */
+.tpa{margin-top:.5em;font-size:.72em;text-align:left;max-height:62cqh;overflow:auto}
+.tpa[hidden]{display:none}
+.tph{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;margin-bottom:.5em}
+.tpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em .9em}
+.tpl>div{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 3em;gap:.5em;padding-bottom:.3em;border-bottom:1px solid var(--t-ln,#dde2ea)}
+.tpl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpl span:nth-of-type(2){text-align:right}
+.tpl i{position:absolute;left:0;bottom:-1px;height:3px;width:min(100%,var(--v));background:var(--t-ac,#007aff);border-radius:2px}
+.tpn{margin-top:.6em;color:var(--t-mu,#5b6475)}
+.tsr{font-size:.8em}
 #rsetp #rclkop{width:calc(100% - 12px);margin:4px 6px 6px;height:28px;accent-color:#ffb300;cursor:pointer}#rsetp #rclkopv{color:#444}
 .clh{font-size:.72em;line-height:1.35;margin-bottom:.4em}.clt{width:100%;box-sizing:border-box;font-size:.8em}.clp{font-size:.7em;color:#3a6;min-height:1.2em;margin:.3em 0}.clc{font-size:.7em;color:var(--t-mu,#555);margin-top:.6em;line-height:1.4}#rsetp #clImp{font-size:15px}#rsetp #clImp .ic-users{margin-right:6px}
 

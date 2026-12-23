@@ -188,8 +188,8 @@
 #ios#ios#ios#ios#ios#ios #toast{background:color-mix(in srgb,var(--t-sf2,rgb(250,250,252)) 95%,transparent)!important;color:var(--t-tx,#1c1c1e)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:999px!important;padding:11px 22px!important;box-shadow:0 10px 30px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.1)!important;font:500 17px var(--sf)!important;display:flex;align-items:center;gap:8px}
 #ios#ios#ios#ios#ios#ios #toast span[class^=ic-]{color:var(--t-ack,#007aff)}
 /* horloge : capsule verre */
-#ios#ios#ios#ios#ios#ios #clkb{background:color-mix(in srgb,var(--t-sf2,rgb(249,249,251)) 92%,transparent)!important;color:var(--t-tx,#1c1c1e)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 2px 14px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.12)!important;border-color:transparent!important}
-#ios#ios#ios#ios#ios#ios #clkb.ctD{background:rgba(28,28,30,.88)!important;color:#f2f2f7!important}
+#ios#ios#ios#ios#ios#ios .ep{background:color-mix(in srgb,var(--t-sf2,rgb(249,249,251)) 92%,transparent)!important;color:var(--t-tx,#1c1c1e)!important;-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 2px 14px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.12)!important;border-color:transparent!important}
+#ios#ios#ios#ios#ios#ios .ep.ctD{background:rgba(28,28,30,.88)!important;color:#f2f2f7!important}
 
 /* ===================== Couche « Liquid Glass » (iOS 26 / macOS Tahoe) — 13-12, 18h10 =====================
    Remplace l'aspect iOS « classique » des couches précédentes : capsules de verre flottantes, icônes monochromes,
@@ -200,14 +200,14 @@
  --rimD:inset 0 1px 1px rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1);
  --lift:0 10px 34px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.12);--blur:blur(26px) saturate(1.9) brightness(1.04)}
 /* ----- surfaces de verre ----- */
-#ios#ios#ios#ios#ios#ios #rail,#ios#ios#ios#ios#ios#ios #rail .grp.rb2,#ios#ios#ios#ios#ios#ios #rnav .ios-cap,#ios#ios#ios#ios#ios#ios #rnav .ngrip,#ios#ios#ios#ios#ios#ios #rnav button.bmin,#ios#ios#ios#ios#ios#ios #clkb,#ios#ios#ios#ios#ios#ios #mtray .mchip,#ios#ios#ios#ios#ios#ios #ask,#ios#ios#ios#ios#ios#ios #toast,#ios#ios#ios#ios#ios#ios #menu,#ios#ios#ios#ios#ios#ios #rsetp.open,
+#ios#ios#ios#ios#ios#ios #rail,#ios#ios#ios#ios#ios#ios #rail .grp.rb2,#ios#ios#ios#ios#ios#ios #rnav .ios-cap,#ios#ios#ios#ios#ios#ios #rnav .ngrip,#ios#ios#ios#ios#ios#ios #rnav button.bmin,#ios#ios#ios#ios#ios#ios .ep,#ios#ios#ios#ios#ios#ios #mtray .mchip,#ios#ios#ios#ios#ios#ios #ask,#ios#ios#ios#ios#ios#ios #toast,#ios#ios#ios#ios#ios#ios #menu,#ios#ios#ios#ios#ios#ios #rsetp.open,
 #ios#ios#ios#ios#ios#ios #rail #drawbar .pal,#ios#ios#ios#ios#ios#ios #rail #drawbar .shp,#ios#ios#ios#ios#ios#ios #rail #drawbar .ios-pop{
  background:var(--lg)!important;color:var(--t-tx,#111114)!important;-webkit-backdrop-filter:var(--blur)!important;backdrop-filter:var(--blur)!important;
  border:0!important;box-shadow:var(--rim),var(--lift)!important}
-#ios#ios#ios#ios#ios#ios #rail.ctD,#ios#ios#ios#ios#ios#ios #rail .grp.rb2.ctD,#ios#ios#ios#ios#ios#ios #rnav.ctD .ios-cap,#ios#ios#ios#ios#ios#ios #rnav.ctD .ngrip,#ios#ios#ios#ios#ios#ios #rnav.ctD button.bmin,#ios#ios#ios#ios#ios#ios #clkb.ctD{background:var(--lgD)!important;color:#f5f5f7!important;box-shadow:var(--rimD),0 10px 34px rgba(0,0,0,.4)!important}
+#ios#ios#ios#ios#ios#ios #rail.ctD,#ios#ios#ios#ios#ios#ios #rail .grp.rb2.ctD,#ios#ios#ios#ios#ios#ios #rnav.ctD .ios-cap,#ios#ios#ios#ios#ios#ios #rnav.ctD .ngrip,#ios#ios#ios#ios#ios#ios #rnav.ctD button.bmin,#ios#ios#ios#ios#ios#ios .ep.ctD{background:var(--lgD)!important;color:#f5f5f7!important;box-shadow:var(--rimD),0 10px 34px rgba(0,0,0,.4)!important}
 /* ----- barres en capsules ----- */
 #ios#ios#ios#ios#ios#ios #rail,#ios#ios#ios#ios#ios#ios #rail .grp.rb2,#ios#ios#ios#ios#ios#ios #rnav .ios-cap{border-radius:calc(var(--bh) * .5 + 5px)!important;padding:3px 5px!important}
-#ios#ios#ios#ios#ios#ios #rnav .ngrip,#ios#ios#ios#ios#ios#ios #rnav button.bmin,#ios#ios#ios#ios#ios#ios #clkb{border-radius:999px!important}
+#ios#ios#ios#ios#ios#ios #rnav .ngrip,#ios#ios#ios#ios#ios#ios #rnav button.bmin,#ios#ios#ios#ios#ios#ios .ep{border-radius:999px!important}
 #ios#ios#ios#ios#ios#ios #rail button.ios-t,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button{border-radius:calc(var(--bh) * .5)!important}
 #ios#ios#ios#ios#ios#ios #rail button.ios-t::after,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 button.ios-a::after,#ios#ios#ios#ios#ios#ios #rnav .ios-cap button::after,#ios#ios#ios#ios#ios#ios #rail .grp.rb2 .ios-seg button small{font-weight:600!important;opacity:.85}
 /* séparateurs → simple respiration */
@@ -297,7 +297,7 @@
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2.ctD,#ios#ios#ios#ios#ios#ios #rail.ctD .grp.rb2{background:var(--lgD)!important;color:#f5f5f7!important}
 /* ===== 13-12, 18h20 : horloge en haut à gauche, contrôles de fenêtre en haut à droite, curseurs remplis ===== */
 /* 14-12 : position par défaut gérée en JS (haut-gauche), horloge déplaçable */
-#ios#ios#ios#ios#ios#ios #clkb{right:auto!important;bottom:auto!important;transform:none!important}
+#ios#ios#ios#ios#ios#ios .ep{right:auto!important;bottom:auto!important;transform:none!important}
 #ios#ios#ios#ios#ios#ios .ios-tr{position:fixed;top:12px;right:12px;z-index:1500;display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--lg);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--rim),var(--lift);opacity:.5;transition:opacity .2s}
 #ios#ios#ios#ios#ios#ios .ios-tr:hover,#ios#ios#ios#ios#ios#ios .ios-tr:focus-within{opacity:1}
 #ios#ios#ios#ios#ios#ios .ios-tr:empty{display:none}
@@ -465,7 +465,7 @@
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2:not(.vv){padding-right:8px!important}
 #ios#ios#ios#ios#ios#ios #rail .grp.rb2.vv{padding-bottom:8px!important}
 /* 14-12 : rien n'apparaît avant la fin de ios.js (évite le flash des anciennes barres au chargement) */
-#ios:not(.ios-ok) #rail,#ios:not(.ios-ok) #rnav,#ios:not(.ios-ok) #clkb,#ios:not(.ios-ok) .ios-tr{visibility:hidden!important}
+#ios:not(.ios-ok) #rail,#ios:not(.ios-ok) #rnav,#ios:not(.ios-ok) .ep,#ios:not(.ios-ok) .ios-tr{visibility:hidden!important}
 
 /* ===== 14-12 : thème « Sobre » (Réglages > Thème) : icônes sans couleur, fonds opaques, contraste maximal ===== */
 #ios#ios#ios#ios#ios#ios.sobre{--blue:#1c1c1e;--acc:#1c1c1e;--lg:#fff;--lgD:#161618;--blur:none;--fill:rgba(0,0,0,.09);

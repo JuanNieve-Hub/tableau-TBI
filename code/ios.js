@@ -137,7 +137,7 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
  const R=s=>[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
  const place=w=>{if(!w.isConnected||w.classList.contains('max')||w.classList.contains('mn'))return;
   const x=w.offsetLeft,y=w.offsetTop,l=w.offsetWidth;
-  const gene=R('.ios-tr,#clkb').filter(z=>z.top<innerHeight/3&&x<z.right+6&&x+l>z.left-6&&y<z.bottom+6);if(!gene.length)return;
+  const gene=R('.ios-tr,.ep').filter(z=>z.top<innerHeight/3&&x<z.right+6&&x+l>z.left-6&&y<z.bottom+6);if(!gene.length)return;
   const top=Math.round(Math.max(...gene.map(z=>z.bottom))+8);
   /* bas disponible : au-dessus des barres horizontales du bas */
   const bas=Math.min(innerHeight-8,...R('#rail,#rail .rb2,#rnav .ios-cap').filter(r=>r.width>r.height&&r.top>innerHeight/2).map(r=>r.top-8));
