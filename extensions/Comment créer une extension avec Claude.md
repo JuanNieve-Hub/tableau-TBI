@@ -2,10 +2,10 @@
 
 Le Tableau TBI a une **base commune** identique pour tout le monde (elle ne se modifie pas).
 Chacun peut seulement :
-- **masquer** un outil, un jeu ou un thème de quiz de la base (Réglages › Outils et extensions › Masquer) ;
+- **masquer** un outil, un jeu ou un thème de quiz de la base (Réglages › Outils › Masquer des outils) ;
 - **ajouter ses propres extensions** : un outil, un jeu ou un thème de quiz avec ses questions.
 
-Une extension = **un fichier `.json`**. On le range dans le dossier de données `Tableau TBI\Extensions\` (application) ou on l'importe par Réglages › Outils et extensions › Mes extensions › Importer (fichier) ou › Coller le code (réponse d'une IA copiée). « Exporter tout » réunit toutes vos extensions dans un seul fichier, à réimporter ailleurs.
+Une extension = **un fichier `.json`**. On le range dans le dossier de données `Tableau TBI\Extensions\` (application) ou on l'importe par Réglages › Extensions › Mes extensions › Importer (fichier) ou › Coller le code (réponse d'une IA copiée). « Exporter tout » réunit toutes vos extensions dans un seul fichier, à réimporter ailleurs.
 
 Une extension mal écrite est **ignorée** (message clair dans « Mes extensions »), l'outil continue de fonctionner.
 
@@ -61,7 +61,7 @@ Change les couleurs de toute l'appli (fenêtres, outils, quiz, menus, Réglages,
 ## Règles d'affichage (obligatoires)
 Écrans **1920 × 1080**, **1536 × 864** (1080p à 125 %) et **1280 × 800**, lus de loin. Le cadre d'un outil fournit une structure prête (`.tbi-app` avec `.tbi-haut`, `.tbi-centre`, `.tbi-bas` : la barre de boutons du bas reste toujours visible), des tailles prêtes (`--txt`, `--big`, `--small`, `--btn`, `--gap`) et des classes `.tbi-bt`, `.tbi-zone`, `.tbi-ok`, `.tbi-ko`, `.tbi-panneau`. Le prompt ci-dessous les impose.
 
-## Créer une extension en 3 étapes (Réglages › Outils et extensions › Créer une extension)
+## Créer une extension en 3 étapes (Réglages › Extensions › Créer une extension avec l'IA)
 1. **Décrivez votre idée**, puis « Copier la demande » et collez-la dans Claude ou ChatGPT.
 2. **Collez la réponse de l'IA** (« Coller la réponse » ou Ctrl + V). Si le code ne s'installe pas, « Copier la demande de correction » prépare le message à renvoyer à l'IA.
 3. Choisissez **où ranger** l'outil (Classe, Français, Maths, Monde et arts, Jeux ; modifiable ensuite dans Mes extensions), **essayez** l'aperçu (« Essayer en grand »), puis **Garder**, **Modifier** (décrivez ce qui ne va pas : la demande de modification est copiée pour l'IA ; « Nouvelle conversation » y joint les règles et le code actuel) ou **Jeter**.

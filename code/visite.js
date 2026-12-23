@@ -42,15 +42,16 @@ const ETAPES=[
  {p:'outils',c:'.rb2 [data-m=fond]',t:'Fond',x:'Blanc, Seyes, quadrillage, tableau vert, coloriages, paysages, mots mêlés, et l\'option tableau infini.'},
  {p:'quiz',c:'.rb2 [data-m=jx]',o:'quiz',t:'Le quiz par équipes',x:'Il se trouve dans le menu Jeux.'},
  {p:'quiz',c:'#wins .win[data-vg]',o:'quiz',av:()=>ouvrir('quiz'),t:'Préparer une partie',x:'Former les équipes en glissant les prénoms, choisir le jeu, les thèmes et les niveaux, puis lancer. Le meneur touche la réponse donnée : correction et score sont automatiques.'},
- {p:'quiz',c:'#wins .win[data-vg]',o:'quiz',ap:fermer,t:'Vos questions',x:'L\'éditeur permet d\'ajouter, modifier ou supprimer des questions (avec une image). Les thèmes inutiles se masquent dans Réglages › Outils et extensions.'},
+ {p:'quiz',c:'#wins .win[data-vg]',o:'quiz',ap:fermer,t:'Vos questions',x:'L\'éditeur permet d\'ajouter, modifier ou supprimer des questions (avec une image). Les thèmes inutiles se masquent dans Réglages › Outils › Masquer des outils.'},
  {p:'documents',c:'.rb2 .ios-doc',t:'Mes documents',x:'Créer ses propres diapos (texte, images, vidéos, formes), rangées en dossiers par période et par semaine.'},
  {p:'documents',c:'.ios-seg',t:'Le document du jour',x:'Un document nommé avec la date du jour (ex. « Lundi 4 janvier 2027 ») s\'ouvre quand on passe en Diapo. Les PDF du dossier des diaporamas fonctionnent aussi.'},
- {p:'reglages',c:'.rb2 .rset',t:'Réglages',x:'Six rubriques à gauche : Diaporama, Tableau, Apparence, Outils, Classe, Sauvegarde et aide.'},
+ {p:'reglages',c:'.rb2 .rset',t:'Réglages',x:'Sept rubriques à gauche : Diaporama, Tableau, Apparence, Outils, Extensions, Classe, Sauvegarde et aide.'},
  {p:'reglages',c:'#rEnf',av:regl,t:'Mode enfant',x:'Quand un élève vient au tableau : les boutons du haut des fenêtres et des jeux passent en bas, à sa portée.'},
 {p:'reglages',c:'#rzon',av:regl,t:'Zone de vacances',x:'Choisir sa zone (A, B ou C) : le tirage au sort et les métiers suivent alors les bonnes périodes et sautent les vacances.'},
  {p:'reglages',c:'#rsetp .th-gr',av:regl,t:'Thème',x:'Change les couleurs de toute l\'appli : fenêtres, menus, quiz, barres.'},
  {p:'reglages',c:'#rsetp .th-dl',av:regl,t:'Mode daltonien',x:'Couleurs sûres pour chaque type de daltonisme, avec un sigle sur chaque pastille de couleur.'},
- {p:'reglages',c:'#rExt',av:regl,t:'Outils et extensions',x:'Masquer les outils, jeux et thèmes de quiz inutiles, et ajouter vos extensions (que Claude peut écrire pour vous).'},
+ {p:'reglages',c:'#rMas',av:regl,t:'Masquer des outils',x:'Retirer des menus les outils, jeux et thèmes de quiz dont vous ne vous servez pas.'},
+ {p:'reglages',c:'#rExt',av:regl,t:'Créer une extension avec l\'IA',x:'Il manque un outil ou un jeu ? Décrivez-le avec vos mots : une IA le fabrique, et l\'application vous guide pas à pas.'},
  {p:'reglages',c:'#rVis',av:regl,ap:reglF,t:'Rejouer la visite',x:'Rejouer toute la visite ou une seule partie. Bonne utilisation !'}
 ];
 window._visiteEtapes=ETAPES;

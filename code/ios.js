@@ -89,7 +89,7 @@ const wins=$('#wins');
 const wFix=()=>$$('.win .wh button[data-a=n]',wins).forEach(b=>{if(!b.querySelector('span'))b.innerHTML='<span class=ic-minus></span>'});
 if(wins){new MutationObserver(wFix).observe(wins,{childList:true});wFix()}
 /* Réglages : pastilles d'icônes colorées */
-const rs=$('#rsetp'),RC={sDir:'bleu',sFile:'rouge',bClose:'gris',rExp:'indigo',rImp:'indigo',rExt:'vert',clImp:'orange',anclr:'rouge'};
+const rs=$('#rsetp'),RC={sDir:'bleu',sFile:'rouge',bClose:'gris',rExp:'indigo',rImp:'indigo',rExt:'indigo',rMex:'vert',rMas:'gris',clImp:'orange',anclr:'rouge'};
 const rWrap=()=>{if(!rs)return;$$(':scope>button:not(.xcl)>span[class^=ic-]',rs).forEach(s=>{const b=s.parentNode,k=b.dataset.p||b.id;const i=document.createElement('b');i.className='ios-ico '+(RC[k]||'gris');b.insertBefore(i,s);i.append(s)})};
 if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWrap()}
 })();
@@ -259,7 +259,7 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
 /* 14-12 soir (2) : libellés retirés des outils évidents, Géom., Capturer+Galerie regroupés, Actualiser seulement dans les Réglages */
 (()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
  const db=$('#drawbar'),nav=$('#rnav');
- const NO=['[data-mo=er]','[data-x=clr]','.cur','[data-x=txt]','[data-mo=click]','[data-mo=plume]'];
+ const NO=['.geb','[data-mo=er]','[data-x=clr]','.cur','[data-x=txt]','[data-mo=click]','[data-mo=plume]'];
  if(db)NO.forEach(s=>{const b=$(s,db);if(b)b.classList.add('ios-nolb')});
  const geb=db&&$('.geb',db);if(geb)geb.dataset.lb='Géom.';
  const nolbN=()=>{if(nav)$$('button[data-kb],button[data-cap],button[data-p=bCap],button[data-edoc]',nav).forEach(b=>b.classList.add('ios-nolb'))};
@@ -290,7 +290,7 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
 
 /* 23-12 : Réglages rangés par rubriques. Les éléments déjà créés (index.html, tbi.js, ios.js, visite.js) sont déplacés tels quels, écouteurs compris.
    Nouveau réglage : l'ajouter à #rsetp comme avant, puis citer son sélecteur dans RUB (oublié → il tombe dans « Sauvegarde et aide »).
-   RUB : [clé, nom, icône, couleur, sections] ; section = {t: titre ou sélecteur du .rlab existant, l: boutons en liste, e: autres éléments, d: deux colonnes}. Rubrique ouverte : tbi_rgcat. */
+   RUB : [clé, nom, icône, couleur, sections] ; section = {t: titre ou sélecteur du .rlab existant, l: boutons en liste, e: autres éléments, n: phrase d'aide, d: deux colonnes}. Rubrique ouverte : tbi_rgcat. */
 document.addEventListener('DOMContentLoaded',()=>{const rs=document.getElementById('rsetp');if(!rs||rs.querySelector('.rg-nav'))return;
  const q=s=>rs.querySelector(s),mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e},K='tbi_rgcat';
  const lab=s=>{const b=q(s);return b&&b.closest('.rlab')},apres=(s,c)=>{const e=q(s),n=e&&e.nextElementSibling;return n&&n.matches(c)?n:null};
@@ -298,14 +298,15 @@ document.addEventListener('DOMContentLoaded',()=>{const rs=document.getElementBy
   ['dia','Diaporama','presentation','bleu',[{t:'Diaporama du jour',e:['#rList','.rnone']},{t:'Fichiers',l:['[data-p=sDir]','[data-p=sFile]','[data-p=sRef]']}]],
   ['tab','Tableau','pencil','orange',[{t:'Qui est au tableau ?',e:['#rEnf',()=>apres('#rEnf','.th-in')]},{t:'Annotations',l:['[data-o=asav]','#anclr']},{t:'Fenêtres',l:['[data-p=bClose]']}]],
   ['app','Apparence','palette','indigo',[{t:'Thème',e:['.th-gr']},{t:'Mode daltonien',e:['.th-dl',()=>apres('.th-dl','.th-in')]},{d:1,s:[{t:()=>lab('#rbhv'),e:['#rbh']},{t:()=>lab('#rbopv'),e:['#rbop']}]}]],
-  ['out','Outils','wrench','vert',[{t:'Épinglés sur le tableau',l:['[data-o^="ep:"]']},{t:()=>lab('#rclkopv'),e:['#rclkop']},{t:'Menu des outils',l:['#rExt']}]],
+  ['out','Outils','wrench','vert',[{t:'Épinglés sur le tableau',l:['[data-o^="ep:"]']},{t:()=>lab('#rclkopv'),e:['#rclkop']},{t:'Menu des outils',l:['#rMas']}]],
+  ['ext','Extensions','puzzle','cyan',[{t:'Fabriquer un outil sur mesure',l:['#rExt'],n:'Une extension est un outil, un jeu, des questions de quiz ou un thème de couleurs que vous ajoutez à l’application. Décrivez votre idée avec vos mots : une IA (Claude ou ChatGPT, un compte gratuit suffit) la fabrique, et l’application vous guide pas à pas.'},{t:'Extensions installées',l:['#rMex'],n:'Pour les importer, les activer, les ranger dans un menu ou les supprimer.'}]],
   ['cla','Classe','users','rouge',[{t:()=>lab('#clnb'),l:['#clImp']},{t:'Zone de vacances',e:['#rzon','.rzt']}]],
   ['aid','Sauvegarde et aide','circle-help','gris',[{t:'Sauvegarde des réglages',l:['#rExp','#rImp']},{t:'Aide',l:['#rVis']}]]];
  const x=q('.xcl'),nav=mk('div','rg-nav'),C=mk('div','rg-c');nav.setAttribute('role','tablist');
  const pris=new Set(),els=a=>(a||[]).flatMap(s=>typeof s=='function'?[s()]:[...rs.querySelectorAll(s)]).filter(e=>e&&!pris.has(e)&&pris.add(e));
  const sect=(o,P)=>{if(o.d){const g=mk('div','rg-2');o.s.forEach(z=>{const c=mk('div');sect(z,c);if(c.childNodes.length)g.append(c)});P.append(g);return}
   const l=els(o.l),e=els(o.e);if(!l.length&&!e.length)return;let t=typeof o.t=='function'?o.t():null;if(t)pris.add(t);else{t=mk('div','rlab');t.textContent=typeof o.t=='string'?o.t:''}
-  P.append(t,...e);if(l.length){const b=mk('div','rg-l');b.append(...l);P.append(b)}};
+  P.append(t,...e);if(l.length){const b=mk('div','rg-l');b.append(...l);P.append(b)}if(o.n){const i=mk('div','th-in');i.textContent=o.n;P.append(i)}};
  const voir=k=>{if(!RUB.some(r=>r[0]==k))k='dia';[...nav.children].forEach(b=>{const on=b.dataset.rg==k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   [...C.children].forEach(p=>p.classList.toggle('on',p.dataset.rg==k));C.scrollTop=0;return k};
  const init=[...rs.children].filter(e=>e!=x);

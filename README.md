@@ -12,7 +12,7 @@ Outil de classe plein écran pour tableau ou vidéoprojecteur interactif (cycle 
 - **Application** : l'icône près de l'horloge Windows permet de choisir l'écran du TBI et le lancement au démarrage de Windows.
 
 - **Thème et mode daltonien** : Réglages › Thème (Couleurs, Sobre, Océan, Forêt, Lavande, Sable, Nuit, Contraste élevé) change toute l'appli ; Réglages › Mode daltonien (deutéranopie, protanopie, tritanopie) adapte les couleurs des stylos, surligneurs, formes et cartes mentales et ajoute un sigle sur chaque pastille (nom complet au survol ou par appui long).
-- **Masquer des outils, ajouter vos extensions** : Réglages › Outils et extensions. Une extension (thème de quiz, outil, jeu ou thème de couleurs) est un fichier .json que vous pouvez faire écrire par Claude : voir [extensions/Comment créer une extension avec Claude.md](extensions/Comment%20cr%C3%A9er%20une%20extension%20avec%20Claude.md).
+- **Masquer des outils, ajouter vos extensions** : Réglages › Outils › Masquer des outils, et Réglages › Extensions (création guidée avec une IA). Une extension (thème de quiz, outil, jeu ou thème de couleurs) est un fichier .json que vous pouvez faire écrire par Claude : voir [extensions/Comment créer une extension avec Claude.md](extensions/Comment%20cr%C3%A9er%20une%20extension%20avec%20Claude.md).
 
 Les données de votre classe (prénoms, annotations, captures) ne quittent jamais votre ordinateur.
 
