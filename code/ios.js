@@ -287,3 +287,35 @@ if(rs){new MutationObserver(rWrap).observe(rs,{childList:true,subtree:true});rWr
  addEventListener('resize',()=>setTimeout(bas,350));setInterval(bas,2000);
  window._enf=v=>{if(v!=null){try{localStorage.setItem(K,JSON.stringify(v?1:0))}catch(x){}}ap();return get()};
  ap()})();
+
+/* 23-12 : Réglages rangés par rubriques. Les éléments déjà créés (index.html, tbi.js, ios.js, visite.js) sont déplacés tels quels, écouteurs compris.
+   Nouveau réglage : l'ajouter à #rsetp comme avant, puis citer son sélecteur dans RUB (oublié → il tombe dans « Sauvegarde et aide »).
+   RUB : [clé, nom, icône, couleur, sections] ; section = {t: titre ou sélecteur du .rlab existant, l: boutons en liste, e: autres éléments, d: deux colonnes}. Rubrique ouverte : tbi_rgcat. */
+document.addEventListener('DOMContentLoaded',()=>{const rs=document.getElementById('rsetp');if(!rs||rs.querySelector('.rg-nav'))return;
+ const q=s=>rs.querySelector(s),mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e},K='tbi_rgcat';
+ const lab=s=>{const b=q(s);return b&&b.closest('.rlab')},apres=(s,c)=>{const e=q(s),n=e&&e.nextElementSibling;return n&&n.matches(c)?n:null};
+ const RUB=[
+  ['dia','Diaporama','presentation','bleu',[{t:'Diaporama du jour',e:['#rList','.rnone']},{t:'Fichiers',l:['[data-p=sDir]','[data-p=sFile]','[data-p=sRef]']}]],
+  ['tab','Tableau','pencil','orange',[{t:'Qui est au tableau ?',e:['#rEnf',()=>apres('#rEnf','.th-in')]},{t:'Annotations',l:['[data-o=asav]','#anclr']},{t:'Fenêtres',l:['[data-p=bClose]']}]],
+  ['app','Apparence','palette','indigo',[{t:'Thème',e:['.th-gr']},{t:'Mode daltonien',e:['.th-dl',()=>apres('.th-dl','.th-in')]},{d:1,s:[{t:()=>lab('#rbhv'),e:['#rbh']},{t:()=>lab('#rbopv'),e:['#rbop']}]}]],
+  ['out','Outils','wrench','vert',[{t:'Épinglés sur le tableau',l:['[data-o^="ep:"]']},{t:()=>lab('#rclkopv'),e:['#rclkop']},{t:'Menu des outils',l:['#rExt']}]],
+  ['cla','Classe','users','rouge',[{t:()=>lab('#clnb'),l:['#clImp']},{t:'Zone de vacances',e:['#rzon','.rzt']}]],
+  ['aid','Sauvegarde et aide','circle-help','gris',[{t:'Sauvegarde des réglages',l:['#rExp','#rImp']},{t:'Aide',l:['#rVis']}]]];
+ const x=q('.xcl'),nav=mk('div','rg-nav'),C=mk('div','rg-c');nav.setAttribute('role','tablist');
+ const pris=new Set(),els=a=>(a||[]).flatMap(s=>typeof s=='function'?[s()]:[...rs.querySelectorAll(s)]).filter(e=>e&&!pris.has(e)&&pris.add(e));
+ const sect=(o,P)=>{if(o.d){const g=mk('div','rg-2');o.s.forEach(z=>{const c=mk('div');sect(z,c);if(c.childNodes.length)g.append(c)});P.append(g);return}
+  const l=els(o.l),e=els(o.e);if(!l.length&&!e.length)return;let t=typeof o.t=='function'?o.t():null;if(t)pris.add(t);else{t=mk('div','rlab');t.textContent=typeof o.t=='string'?o.t:''}
+  P.append(t,...e);if(l.length){const b=mk('div','rg-l');b.append(...l);P.append(b)}};
+ const voir=k=>{if(!RUB.some(r=>r[0]==k))k='dia';[...nav.children].forEach(b=>{const on=b.dataset.rg==k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  [...C.children].forEach(p=>p.classList.toggle('on',p.dataset.rg==k));C.scrollTop=0;return k};
+ const init=[...rs.children].filter(e=>e!=x);
+ RUB.forEach(([k,n,ic,co,S])=>{const b=mk('button');b.type='button';b.dataset.rg=k;b.setAttribute('role','tab');b.innerHTML='<b class="ios-ico '+co+'"><span class=ic-'+ic+'></span></b>'+n;nav.append(b);
+  const p=mk('div','rg-p');p.dataset.rg=k;p.setAttribute('role','tabpanel');const h=mk('div','rg-t');h.textContent=n;p.append(h);S.forEach(o=>sect(o,p));C.append(p)});
+ /* restes : anciens titres retirés, réglage non classé gardé dans la dernière rubrique */
+ const der=C.lastElementChild,R=init.filter(e=>e.parentNode==rs&&!e.matches('.rlab,.th-in'));if(R.length){const l=mk('div','rg-l');l.append(...R);der.append(l)}
+ init.forEach(e=>{if(e.parentNode==rs)e.remove()});
+ rs.append(nav,C);
+ nav.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-rg]');if(!b)return;voir(b.dataset.rg);try{localStorage.setItem(K,JSON.stringify(b.dataset.rg))}catch(z){}});
+ let k0='dia';try{k0=JSON.parse(localStorage.getItem(K))||'dia'}catch(z){}voir(k0);
+ /* visite guidée : ouvre la rubrique qui contient la cible */
+ window._reglVoir=s=>{for(const c of [].concat(s||[])){let e=null;try{e=document.querySelector(c)}catch(z){}const p=e&&e.closest('#rsetp .rg-p');if(p){voir(p.dataset.rg);return}}}});

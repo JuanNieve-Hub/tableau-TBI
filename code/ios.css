@@ -163,18 +163,18 @@
 #ios#ios#ios#ios#ios#ios #rsetp .rlab{font:400 13px var(--sf)!important;text-transform:uppercase;letter-spacing:.2px;color:var(--t-mu,#6d6d72)!important;margin:16px 14px 6px!important}
 #ios#ios#ios#ios#ios#ios #rsetp .rlab.rl1,#ios#ios#ios#ios#ios#ios #rsetp .xcl+.rlab{margin-top:0!important}
 #ios#ios#ios#ios#ios#ios #rsetp .rlab b{color:var(--t-tx,#1c1c1e);font-weight:600}
-#ios#ios#ios#ios#ios#ios #rsetp>button:not(.xcl){display:flex!important;align-items:center!important;gap:12px!important;height:46px!important;padding:0 14px!important;margin:0!important;background:var(--t-sf,#fff)!important;color:var(--t-tx,#1c1c1e)!important;font:400 16px var(--sf)!important;text-align:left!important;border-radius:0!important;border:0!important;box-shadow:inset 0 -.5px 0 rgba(60,60,67,.2)!important;flex:none}
-#ios#ios#ios#ios#ios#ios #rsetp>:not(button)+button:not(.xcl),#ios#ios#ios#ios#ios#ios #rsetp>.xcl+button{border-top-left-radius:11px!important;border-top-right-radius:11px!important}
-#ios#ios#ios#ios#ios#ios #rsetp>button:not(.xcl):not(:has(+button)){border-bottom-left-radius:11px!important;border-bottom-right-radius:11px!important;box-shadow:none!important}
-#ios#ios#ios#ios#ios#ios #rsetp>button:not(.xcl):hover{background:var(--t-sf2,#e9e9ee)!important}
-#ios#ios#ios#ios#ios#ios #rsetp>button:not(.xcl):active{background:#d1d1d6!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl){display:flex!important;align-items:center!important;gap:12px!important;height:46px!important;padding:0 14px!important;margin:0!important;background:var(--t-sf,#fff)!important;color:var(--t-tx,#1c1c1e)!important;font:400 16px var(--sf)!important;text-align:left!important;border-radius:0!important;border:0!important;box-shadow:inset 0 -.5px 0 rgba(60,60,67,.2)!important;flex:none}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>:not(button)+button:not(.xcl),#ios#ios#ios#ios#ios#ios #rsetp .rg-l>.xcl+button{border-top-left-radius:11px!important;border-top-right-radius:11px!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl):not(:has(+button)){border-bottom-left-radius:11px!important;border-bottom-right-radius:11px!important;box-shadow:none!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl):hover{background:var(--t-sf2,#e9e9ee)!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl):active{background:#d1d1d6!important}
 #ios#ios#ios#ios#ios#ios #rsetp b.ios-ico{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;color:#fff}
 #ios#ios#ios#ios#ios#ios #rsetp b.ios-ico span[class^=ic-]{width:18px!important;height:18px!important;font-size:18px!important;margin:0!important;color:#fff!important}
 #ios#ios#ios#ios#ios#ios #rsetp b.ios-ico.orange{background:#ff9500}#ios#ios#ios#ios#ios#ios #rsetp b.ios-ico.rouge{background:#ff3b30}#ios#ios#ios#ios#ios#ios #rsetp b.ios-ico.bleu{background:var(--t-ac,#007aff)}#ios#ios#ios#ios#ios#ios #rsetp b.ios-ico.indigo{background:#5856d6}#ios#ios#ios#ios#ios#ios #rsetp b.ios-ico.vert{background:#34c759}#ios#ios#ios#ios#ios#ios #rsetp b.ios-ico.gris{background:#8e8e93}#ios#ios#ios#ios#ios#ios #rsetp b.ios-ico.cyan{background:#32ade6}
 #ios#ios#ios#ios#ios#ios #rsetp #anclr{color:#ff3b30!important}
 /* interrupteurs */
-#ios#ios#ios#ios#ios#ios #rsetp>button[data-o]::before,#ios#ios#ios#ios#ios#ios #rsetp>button[data-o].on::before{content:''!important;order:2;margin:0 0 0 auto!important;flex:none;width:51px!important;height:31px!important;border:0!important;border-radius:16px!important;background:radial-gradient(circle at 15.5px 50%,#fff 12.5px,transparent 13.5px),#e9e9eb!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06);transition:background .2s;vertical-align:middle}
-#ios#ios#ios#ios#ios#ios #rsetp>button[data-o].on::before{background:radial-gradient(circle at 35.5px 50%,#fff 12.5px,transparent 13.5px),#34c759!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button[data-o]::before,#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button[data-o].on::before{content:''!important;order:2;margin:0 0 0 auto!important;flex:none;width:51px!important;height:31px!important;border:0!important;border-radius:16px!important;background:radial-gradient(circle at 15.5px 50%,#fff 12.5px,transparent 13.5px),#e9e9eb!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06);transition:background .2s;vertical-align:middle}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button[data-o].on::before{background:radial-gradient(circle at 35.5px 50%,#fff 12.5px,transparent 13.5px),#34c759!important}
 #ios#ios#ios#ios#ios#ios #rsetp select{height:46px!important;max-width:none!important;width:100%;border:0!important;border-radius:11px!important;background:var(--t-sf,#fff)!important;color:var(--t-tx,#1c1c1e)!important;font:400 16px var(--sf)!important;padding:0 10px!important}
 #ios#ios#ios#ios#ios#ios #rsetp input[type=range]{width:100%!important;height:46px!important;margin:0!important;padding:0 14px!important;box-sizing:border-box;background:var(--t-sf,#fff)!important;border-radius:11px!important;accent-color:var(--t-ac,#007aff)!important}
 #ios#ios#ios#ios#ios#ios #rsetp .rnone{color:var(--t-mu,#8e8e93)!important;font:400 15px var(--sf)!important;padding:10px 14px!important;background:var(--t-sf,#fff);border-radius:11px}
@@ -271,19 +271,19 @@
 
 /* ----- Réglages (Réglages iOS 26) ----- */
 #ios#ios#ios#ios#ios#ios #rsetp.open{border-radius:34px!important;padding:56px 16px 16px!important;width:340px}
-#ios#ios#ios#ios#ios#ios #rsetp>button:not(.xcl),#ios#ios#ios#ios#ios#ios #rsetp select,#ios#ios#ios#ios#ios#ios #rsetp input[type=range],#ios#ios#ios#ios#ios#ios #rsetp .rnone{background:color-mix(in srgb,var(--t-sf,rgb(255,255,255)) 90%,transparent)!important;height:52px!important}
-#ios#ios#ios#ios#ios#ios #rsetp>:not(button)+button:not(.xcl),#ios#ios#ios#ios#ios#ios #rsetp>.xcl+button{border-top-left-radius:24px!important;border-top-right-radius:24px!important}
-#ios#ios#ios#ios#ios#ios #rsetp>button:not(.xcl):not(:has(+button)){border-bottom-left-radius:24px!important;border-bottom-right-radius:24px!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl),#ios#ios#ios#ios#ios#ios #rsetp select,#ios#ios#ios#ios#ios#ios #rsetp input[type=range],#ios#ios#ios#ios#ios#ios #rsetp .rnone{background:color-mix(in srgb,var(--t-sf,rgb(255,255,255)) 90%,transparent)!important;height:52px!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>:not(button)+button:not(.xcl),#ios#ios#ios#ios#ios#ios #rsetp .rg-l>.xcl+button{border-top-left-radius:24px!important;border-top-right-radius:24px!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl):not(:has(+button)){border-bottom-left-radius:24px!important;border-bottom-right-radius:24px!important}
 #ios#ios#ios#ios#ios#ios #rsetp select,#ios#ios#ios#ios#ios#ios #rsetp input[type=range],#ios#ios#ios#ios#ios#ios #rsetp .rnone{border-radius:24px!important;padding:0 18px!important}
 #ios#ios#ios#ios#ios#ios #rsetp .rnone{height:auto!important;padding:14px 18px!important}
-#ios#ios#ios#ios#ios#ios #rsetp>button:not(.xcl){padding:0 18px!important;font-weight:500!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl){padding:0 18px!important;font-weight:500!important}
 #ios#ios#ios#ios#ios#ios #rsetp b.ios-ico{border-radius:10px}
 #ios#ios#ios#ios#ios#ios #rsetp .rlab{margin:18px 18px 7px!important;font-weight:600!important;font-size:12.5px!important}
 /* interrupteur iOS 26 : piste 64×28, curseur en capsule */
-#ios#ios#ios#ios#ios#ios #rsetp>button[data-o]::before,#ios#ios#ios#ios#ios#ios #rsetp>button[data-o].on::before{width:64px!important;height:28px!important;border-radius:999px!important;
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button[data-o]::before,#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button[data-o].on::before{width:64px!important;height:28px!important;border-radius:999px!important;
  background:radial-gradient(ellipse 17px 11.5px at 20px 50%,#fff calc(100% - 1px),transparent 100%),#e3e3e8!important;
  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),0 0 0 0 transparent!important}
-#ios#ios#ios#ios#ios#ios #rsetp>button[data-o].on::before{background:radial-gradient(ellipse 17px 11.5px at 44px 50%,#fff calc(100% - 1px),transparent 100%),#30d158!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button[data-o].on::before{background:radial-gradient(ellipse 17px 11.5px at 44px 50%,#fff calc(100% - 1px),transparent 100%),#30d158!important}
 
 /* ----- bulles ----- */
 #ios#ios#ios#ios#ios#ios #ask{border-radius:999px!important;padding:8px 8px 8px 20px!important;font:600 17px var(--sf)!important}
@@ -490,7 +490,7 @@
 #ios#ios#ios#ios#ios#ios.sobre #wins .win:not(.wnav) .wb button:not([style]):not(.pri){background:var(--t-sf2,#ececee);color:var(--t-tx,#111114)}
 #ios#ios#ios#ios#ios#ios.sobre #wins .win:not(.wnav) .wb button.pri{background:#1c1c1e;color:#fff;box-shadow:none}
 #ios#ios#ios#ios#ios#ios.sobre #rsetp input[type=range]::-webkit-slider-runnable-track,#ios#ios#ios#ios#ios#ios.sobre #menu input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,#1c1c1e var(--p,50%),#d1d1d6 var(--p,50%))}
-#ios#ios#ios#ios#ios#ios.sobre #rsetp>button[data-o].on::before{background:radial-gradient(ellipse 17px 11.5px at 44px 50%,#fff calc(100% - 1px),transparent 100%),#1c1c1e!important}
+#ios#ios#ios#ios#ios#ios.sobre #rsetp .rg-l>button[data-o].on::before{background:radial-gradient(ellipse 17px 11.5px at 44px 50%,#fff calc(100% - 1px),transparent 100%),#1c1c1e!important}
 /* choix du thème dans les Réglages (les deux thèmes) */
 #ios#ios#ios#ios#ios#ios #rsetp .ios-th{display:flex;flex:none;gap:4px;padding:4px;border-radius:999px;background:rgba(120,120,128,.16)}
 #ios#ios#ios#ios#ios#ios #rsetp .ios-th button{flex:1;justify-content:center;height:44px!important;min-height:0;border:0;border-radius:999px!important;background:transparent!important;color:inherit;font-weight:600;cursor:pointer}
@@ -578,7 +578,7 @@
 #ios#ios#ios#ios#ios#ios.thv #wins .win:not(.wnav) .wh button[data-a=c]:hover{background:#d70015!important;color:#fff!important}
 #ios#ios#ios#ios#ios#ios.thv #menu,#ios#ios#ios#ios#ios#ios.thv #rsetp.open{background:var(--t-gl)!important}
 #ios#ios#ios#ios#ios#ios.thv #menu>button:not(.xcl):hover{background:var(--t-bt)!important}
-#ios#ios#ios#ios#ios#ios.thv #rsetp>button:not(.xcl),#ios#ios#ios#ios#ios#ios.thv #rsetp select,#ios#ios#ios#ios#ios#ios.thv #rsetp .rnone{background:var(--t-sf)!important;color:var(--t-tx)!important}
+#ios#ios#ios#ios#ios#ios.thv #rsetp .rg-l>button:not(.xcl),#ios#ios#ios#ios#ios#ios.thv #rsetp select,#ios#ios#ios#ios#ios#ios.thv #rsetp .rnone{background:var(--t-sf)!important;color:var(--t-tx)!important}
 #ios#ios#ios#ios#ios#ios.thv #rsetp .rlab{color:var(--t-mu)!important}
 #ios#ios#ios#ios#ios#ios.thv #menu>button.infop.on{background:var(--t-acl)!important}
 #ios#ios#ios#ios#ios#ios.thd #wins .win:not(.wnav) .wb :is(input,select,textarea){color:var(--t-tx)}
@@ -676,3 +676,25 @@ body:has(#rsetp.open) #bhid{display:none!important}
 /* 16-12 : bouton « + » (ajouter un outil / un jeu) */
 #ios#ios#ios#ios#ios#ios #menu>button.xadd>b.ios-app{border-radius:50%!important;background:rgba(120,120,128,.14)!important;box-shadow:inset 0 0 0 1.5px rgba(120,120,128,.35)!important}
 #ios#ios#ios#ios#ios#ios #menu>button.xadd>b.ios-app span[class^=ic-]{color:var(--t-mu,#6d6d72)!important}
+
+/* ===== 23-12 : Réglages en rubriques (colonne à gauche, contenu à droite). Structure construite à la fin de ios.js. ===== */
+#ios#ios#ios#ios#ios#ios #rsetp.open{display:grid!important;grid-template-columns:226px minmax(0,1fr);width:min(780px,calc(100vw - 32px))!important;height:min(590px,calc(100vh - var(--bh,38px) - 60px))!important;max-height:none!important;padding:0!important;overflow:hidden!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-nav{display:flex;flex-direction:column;gap:4px;padding:18px 10px;overflow:auto;background:rgba(120,120,128,.2);border-right:.5px solid rgba(120,120,128,.3)}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-nav button{display:flex!important;align-items:center;gap:12px;flex:none;width:100%;height:50px!important;padding:0 10px!important;border:0!important;border-radius:16px!important;background:transparent!important;color:var(--t-tx,#1c1c1e)!important;font:500 16px var(--sf)!important;text-align:left;cursor:pointer}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-nav button:hover{background:rgba(120,120,128,.12)!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-nav button.on{background:var(--t-sf,#fff)!important;font-weight:650!important;box-shadow:0 0 0 1.5px var(--t-ac,#0a84ff)}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c{overflow:auto;background:rgba(120,120,128,.1);padding:0 22px 22px;min-width:0}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-p{display:none}#ios#ios#ios#ios#ios#ios #rsetp .rg-p.on{display:block}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-t{margin:0!important;padding:20px 48px 0 4px;font:700 24px/1.2 var(--sf)!important;color:var(--t-tx,#1c1c1e)}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c .rlab{margin:18px 4px 8px!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;display:flex;justify-content:space-between;gap:8px}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l{display:flex;flex-direction:column;border-radius:24px;overflow:hidden}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:not(.xcl){width:100%;border-radius:0!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-l>button:last-child{box-shadow:none!important}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c .th-in,#ios#ios#ios#ios#ios#ios #rsetp .rg-c .rzt{margin:7px 4px 0!important;font-size:13px;line-height:1.35;opacity:1;color:var(--t-mu,#6d6d72)}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c .th-gr i{aspect-ratio:16/9}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c .th-dl{grid-template-columns:repeat(4,1fr)}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c .th-dl button{padding:0 4px!important;font-size:14px}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c #rzon button{height:48px}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c #rzon button.on{background:var(--t-ac,#007aff);color:var(--t-on,#fff)}
+#ios#ios#ios#ios#ios#ios #rsetp .rg-c :focus-visible,#ios#ios#ios#ios#ios#ios #rsetp .rg-nav button:focus-visible{outline:3px solid var(--t-ac,#0a84ff);outline-offset:-3px}

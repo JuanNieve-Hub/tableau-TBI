@@ -45,7 +45,7 @@ const ETAPES=[
  {p:'quiz',c:'#wins .win[data-vg]',o:'quiz',ap:fermer,t:'Vos questions',x:'L\'éditeur permet d\'ajouter, modifier ou supprimer des questions (avec une image). Les thèmes inutiles se masquent dans Réglages › Outils et extensions.'},
  {p:'documents',c:'.rb2 .ios-doc',t:'Mes documents',x:'Créer ses propres diapos (texte, images, vidéos, formes), rangées en dossiers par période et par semaine.'},
  {p:'documents',c:'.ios-seg',t:'Le document du jour',x:'Un document nommé avec la date du jour (ex. « Lundi 4 janvier 2027 ») s\'ouvre quand on passe en Diapo. Les PDF du dossier des diaporamas fonctionnent aussi.'},
- {p:'reglages',c:'.rb2 .rset',t:'Réglages',x:'Diaporama, classe, apparence, extensions et cette visite.'},
+ {p:'reglages',c:'.rb2 .rset',t:'Réglages',x:'Six rubriques à gauche : Diaporama, Tableau, Apparence, Outils, Classe, Sauvegarde et aide.'},
  {p:'reglages',c:'#rEnf',av:regl,t:'Mode enfant',x:'Quand un élève vient au tableau : les boutons du haut des fenêtres et des jeux passent en bas, à sa portée.'},
 {p:'reglages',c:'#rzon',av:regl,t:'Zone de vacances',x:'Choisir sa zone (A, B ou C) : le tirage au sort et les métiers suivent alors les bonnes périodes et sautent les vacances.'},
  {p:'reglages',c:'#rsetp .th-gr',av:regl,t:'Thème',x:'Change les couleurs de toute l\'appli : fenêtres, menus, quiz, barres.'},
@@ -99,7 +99,7 @@ function place(){if(!R||!cur)return;const b=R.querySelector('.vg-b'),h=R.querySe
  else top=Math.max(m,Math.min(H-bh-m,y+hh/2-bh/2));
  b.style.left=left+'px';b.style.top=top+'px';b.style.setProperty('--ax',Math.min(bw-20,Math.max(20,cx-left))+'px')}
 async function aller(n,dir){const c=cur;cur=null;if(c&&c.ap){try{c.ap()}catch(e){}}
- while(n>=0&&n<L.length){const e=L[n];if(ok(e)){if(e.av){try{e.av()}catch(_){}await new Promise(r=>setTimeout(r,350))}if(!e.c||cible(e))break;if(e.ap){try{e.ap()}catch(_){}}}n+=dir}
+ while(n>=0&&n<L.length){const e=L[n];if(ok(e)){if(e.av){try{e.av()}catch(_){}await new Promise(r=>setTimeout(r,350))}if(e.c&&window._reglVoir)window._reglVoir(e.c);if(!e.c||cible(e))break;if(e.ap){try{e.ap()}catch(_){}}}n+=dir}
  if(!R)return;if(n<0||n>=L.length)return fin();i=n;cur=L[n];const el=cible(cur);if(el&&el.closest('#rsetp,#menu,#wins')){el.scrollIntoView({block:'nearest',inline:'nearest'});await new Promise(r=>setTimeout(r,120))}dessine()}
 function dessine(){const b=R.querySelector('.vg-b'),e=cur,der=!L.slice(i+1).some(ok);
  b.innerHTML=`<div class="vg-k"><span>${PARTS[e.p]||''}${e.src?' · '+escH(e.src):''}</span><span>Étape ${i+1} sur ${L.length}</span></div><div class="vg-p"><i style="width:${Math.round((i+1)/L.length*100)}%"></i></div><p class="vg-t">${escH(e.t)}</p><p class="vg-x">${escH(e.x)}</p><div class="vg-a"><button class="vg-s">Passer</button><button class="vg-pr"${i==0?' disabled':''}>Précédent</button><button class="vg-n">${der?'Terminer':'Suivant'}</button></div>`;

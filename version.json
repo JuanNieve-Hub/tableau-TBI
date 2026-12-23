@@ -1,5 +1,5 @@
 {
-"v": "23/12/2026 09h38",
+"v": "23/12/2026 10h02",
 "files": {
 "Cartes/europe/1/0_0.webp": "87b16c845034252d9f4e2891eed6d893ebc4486878cc9e5833fbcf48c86f6f91",
 "Cartes/europe/1/0_1.webp": "d63b0ef7a5a3a16c345b774de3379d6a178176416f0423aa453f47f6a9fd4004",
@@ -312,12 +312,12 @@
 "code/editeur.js": "9d17b1711d994dfb9e47565dbde7ba65f6f51e04ba6d09d15aead450eaf6f408",
 "code/html-to-image.js": "a52c91c9f4fcc80a03d32665b4fcfd7b2a2868759572723ffe602e8c5e2a09d3",
 "code/icones.css": "ee631c0ba0872325ddb0359b267512963606baca18cc7d3b2d3ee10aa7533e21",
-"code/ios.css": "37d824cb494476845a723eaee8ee6c0fd767166b34fa10de6c0921836b1f01d7",
-"code/ios.js": "b3dbcabeeee6728f2ab9e8240d442a73bb7c1febb5408b4183969b55e2eee5ca",
+"code/ios.css": "15961f16478907715c2032d924c60cb001fbbb2a6c4e317ee918808ad7313deb",
+"code/ios.js": "83642616ebe4e7d3f09dd199dd2ceff6276fd952355437322fb6387c1300beee",
 "code/polices.css": "6302d4deb61997e4556e1b6e5d0471c4ab87f075340232754d24a73ce561feb6",
 "code/tbi.css": "23ccd3a8ed46cb58233efe48ed66124f8495d6facea251a0b83941b8b2482e27",
-"code/tbi.js": "686ad6bda4a5d1a10d71413a498b1250c21c6b825effb9fba84948d44ab59b8c",
-"code/visite.js": "c77e45be57524053a83c25e24591f9dac0deb7083a0a3d982e92c79c5541f9fc",
+"code/tbi.js": "9041c42d364df6e6c470021251852c1b6177ae2f866dca7f8373fb4476a53834",
+"code/visite.js": "339d1cade72fb93c862c270d6cfe01f693ec5d23c20683ea2086e315e5f41df3",
 "code/volet.js": "2bb23f51b617fb11962a9d4b107d02b572daac7f0f252750df90ad4ea8e1801f",
 "demo/Découvrir le Tableau TBI.zip": "860624ef2cd4441e41cd485bd7f11aa8f73f3110b57de467f9322966d85d3b81",
 "extensions/Comment créer une extension avec Claude.md": "891be92fd22292d3c6dbcd6394bb9d4041737ce77c99787b8c7199feec1cc376",
