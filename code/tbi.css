@@ -1560,3 +1560,9 @@ body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhi
 .sac-i span{background:#fff;color:#1d2433;font-weight:700;font-size:.85em;line-height:1.15;border-radius:.3em;padding:.35em .3em;width:100%;overflow-wrap:break-word}
 .sac-g{position:fixed;z-index:3000;pointer-events:none;box-sizing:border-box;font-family:inherit}
 #wins .win .wb.l4 .sac-c{width:2.4em;height:2.1em;background:var(--c)!important;border-radius:.5em}
+/* 23-12 : métiers, placement libre */
+.me-pl [data-e]{touch-action:none;cursor:pointer;user-select:none}
+.me-pl i{cursor:grab;touch-action:none}.me-pl i.pris{opacity:.3}
+.me-pl i.sel{background:#007aff;color:#fff}
+.me-pl .cib{background:color-mix(in srgb,#007aff 14%,transparent)}
+.me-g{position:fixed;z-index:3000;pointer-events:none;transform:translate(-50%,-60%);padding:.12em .7em;border-radius:.6em;background:#007aff;color:#fff;font-family:Hyperlegible,system-ui,sans-serif;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.3)}

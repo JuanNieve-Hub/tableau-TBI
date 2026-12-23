@@ -211,37 +211,42 @@ T('tirage',{t:'Tirage',i:'<span class=ic-target></span>',c:'cl',w:640,h:460,init
  tantQue(w,'tbi-tir',upd);bindListe(b,()=>document.dispatchEvent(new Event('tbi-tir')));upd()}});
 
 /* 23-12 lot 3 : métiers de la classe. store 'met' = {L:[{id,n: nom,k: nombre d'élèves}], mode:'rot'|'tir', auto, vue:'el'|'met',
-   w: lundi du dernier calcul, a: élève qui a le 1er métier (rotation), i: son rang, al:{id métier:[élèves]} et alw: lundi du tirage, c:{élève: fois servi avant ce tirage}, p:{élève: métier précédent}}.
+   w: lundi du dernier calcul, ro:{id métier:[élèves]} et E: liste d'élèves connue (rotation, placement libre, trous possibles), al:{id métier:[élèves]} et alw: lundi du tirage, c:{élève: fois servi avant ce tirage}, p:{élève: métier précédent}}.
    Rotation : liste d'élèves fixe, les étiquettes descendent d'un cran par semaine de classe (lundi, vacances sautées par TIR.vac). */
 const MET=(()=>{const iso=d=>d.toLocaleDateString('sv'),plus=(l,n)=>{const d=new Date(l+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
  const lundi=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
  const DEF=[['Distribution',2],['Tableau',1],['Date',1],['Chef de rang',2],['Lumières et portes',1],['Bibliothèque',1],['Balayage',2],['Messager',1]];
  const sauve=m=>{store.set('met',m);document.dispatchEvent(new Event('tbi-met'))};
- const cale=m=>{const E=eleves();if(!E.length)return 0;let i=E.indexOf(m.a);if(i<0)i=Math.min(m.i||0,E.length-1);m.a=E[i];m.i=i;return i};
- const decale=(m,n)=>{const N=eleves().length;if(!N)return;const i=((cale(m)+n)%N+N)%N;m.i=i;m.a=eleves()[i]};
- const lit=()=>{let m=store.get('met',null);const l=lundi();if(!m||!Array.isArray(m.L)){m={L:DEF.map(([n,k],i)=>({id:i+1,n,k})),mode:'rot',auto:true,vue:'el',w:l,a:null,i:0,al:{},alw:null,c:{},p:{}};cale(m);store.set('met',m);return m}
+ /* rotation : complète ou corrige les places. Élève parti → le suivant de l'ancienne liste ; métier ou place en plus → premier élève sans métier */
+ const cale=m=>{const E=eleves();if(!E.length)return;const V=m.E||E,suit=n=>{const k=V.indexOf(n);for(let i=1;k>=0&&i<=V.length;i++){const x=V[(k+i)%V.length];if(E.includes(x))return x}return null};
+  /* ancien format (métiers à la suite) : on repart de l'élève qui avait le 1er métier */
+  let d=0;if(!m.ro){m.ro={};d=Math.max(0,E.indexOf(m.a))}delete m.a;delete m.i;const R={};m.L.forEach(x=>R[x.id]=(m.ro[x.id]||[]).slice(0,x.k).map(n=>E.includes(n)?n:suit(n)).filter(Boolean));
+  m.L.forEach(x=>{while(R[x.id].length<x.k){const pris=Object.values(R).flat(),c=R[x.id],k0=c.length?E.indexOf(c[c.length-1])+1:d,O=E.map((_,i)=>E[(k0+i)%E.length]);c.push(O.find(n=>!pris.includes(n))||O[0])}});m.ro=R;m.E=E};
+ const decale=(m,n)=>{const E=eleves(),N=E.length;if(!N)return;cale(m);for(const id in m.ro)m.ro[id]=m.ro[id].map(e=>E[((E.indexOf(e)+n)%N+N)%N])};
+ const lit=()=>{let m=store.get('met',null);const l=lundi();if(!m||!Array.isArray(m.L)){m={L:DEF.map(([n,k],i)=>({id:i+1,n,k})),mode:'rot',auto:true,vue:'el',w:l,al:{},alw:null,c:{},p:{}};cale(m);store.set('met',m);return m}
   if(m.w<l){let n=0;for(let x=plus(m.w,7);x<=l;x=plus(x,7))if(!TIR.vac(x))n++;m.w=l;if(m.auto&&m.mode=='rot'&&n)decale(m,n);store.set('met',m)}
   cale(m);return m};
  const prochain=()=>{let x=plus(lundi(),7);for(let i=0;i<12&&TIR.vac(x);i++)x=plus(x,7);return x};
  /* une place par élève demandé : [{m: métier, e: élève ou null}] */
- const places=m=>{const E=eleves(),i=cale(m);let j=0;return m.L.flatMap(x=>Array.from({length:x.k},(_,q)=>{const e=m.mode=='rot'?(E.length?E[(i+j)%E.length]:null):((m.al[x.id]||[])[q]||null);j++;return{m:x,e:e&&E.includes(e)?e:null}}))};
+ const places=m=>{const E=eleves();cale(m);return m.L.flatMap(x=>Array.from({length:x.k},(_,q)=>{const e=((m.mode=='rot'?m.ro||{}:m.al)[x.id]||[])[q];return{m:x,q,e:e&&E.includes(e)?e:null}}))};
  /* tirage : d'abord ceux qui ont eu le moins de métiers, en évitant de redonner le même. Retirer dans la même semaine remplace le tirage. */
  const tire=()=>{const m=lit(),E=eleves(),l=lundi();if(!E.length)return;if(m.alw&&m.alw!=l){m.p={};for(const id in m.al)m.al[id].forEach(n=>{m.c[n]=(m.c[n]||0)+1;m.p[n]=+id})}
   const S=m.L.flatMap(x=>Array(x.k).fill(x.id)),O=shuffle(E).sort((a,b)=>(m.c[a]||0)-(m.c[b]||0));let best=null;const Q=S.map((_,j)=>O[j%O.length]);
   for(let t=0;t<60;t++){const R=shuffle(Q),r=R.filter((n,j)=>m.p[n]==S[j]).length;if(!best||r<best.r)best={r,R};if(!r)break}
   m.al={};S.forEach((id,j)=>(m.al[id]=m.al[id]||[]).push(best.R[j]));m.alw=l;sauve(m)};
- const renomme=(o,v)=>{const m=store.get('met',null);if(!m)return;if(m.a==o)m.a=v;for(const id in m.al)m.al[id]=m.al[id].map(n=>n==o?v:n);['c','p'].forEach(k=>{if(m[k]&&m[k][o]!=null){m[k][v]=m[k][o];delete m[k][o]}});store.set('met',m)};
+ const renomme=(o,v)=>{const m=store.get('met',null);if(!m)return;if(m.a==o)m.a=v;if(m.E)m.E=m.E.map(n=>n==o?v:n);[m.al,m.ro||{}].forEach(z=>{for(const id in z)z[id]=z[id].map(n=>n==o?v:n)});['c','p'].forEach(k=>{if(m[k]&&m[k][o]!=null){m[k][v]=m[k][o];delete m[k][o]}});store.set('met',m)};
  return{lit,sauve,decale,places,tire,renomme,lundi,prochain}})();
-T('metiers',{t:'Métiers',i:'<span class=ic-briefcase></span>',c:'cl',w:820,h:640,init(b,w){b.classList.add('me');let cfg=false,anim='';
+T('metiers',{t:'Métiers',i:'<span class=ic-briefcase></span>',c:'cl',w:820,h:640,init(b,w){b.classList.add('me');let cfg=false,pl=false,sel='',anim='';
  const jour=l=>new Date(l+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}).replace(/^1 /,'1er ');
  const seg=(k,v,L)=>`<span class="me-s">${L.map(([x,t])=>`<button data-${k}="${x}" class="${x==v?'on':''}">${t}</button>`).join('')}</span>`;
  const r=()=>{const m=MET.lit(),E=eleves(),A=absToday(),l=MET.lundi(),V=TIR.vac(l),rot=m.mode=='rot';
   if(!E.length){b.innerHTML='<div class="center" style="margin:auto"><p>Il faut d\'abord la liste des élèves.</p><button class="pri" data-x="classe"><span class=ic-users></span> Ma classe</button></div>';return}
   const nom=n=>`<b class="${A.includes(n)?'abs':''}" ${A.includes(n)?'title="Absent aujourd\'hui"':''}>${esc(n)}</b>`;
   if(cfg){b.innerHTML=`<div class="row center">${seg('mode',m.mode,[['rot','Rotation'],['tir','Tirage au sort']])}<button class="pri" data-x="cfg"><span class=ic-check></span> Terminé</button></div>
-   ${rot?`<div class="row center me-o">${chk('auto','avancer d\'un cran chaque lundi de classe',m.auto)}<label>Premier métier chez <select class="me-a">${E.map(n=>`<option ${n==m.a?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>`:''}
+   ${rot?`<div class="row center me-o">${chk('auto','avancer d\'un cran chaque lundi de classe',m.auto)}<button data-x="pl"><span class=ic-hand></span> Placer les métiers</button></div>`:''}
    <div class="me-l">${m.L.map((x,i)=>`<div data-i="${i}"><button data-x="up" title="Monter" ${i?'':'disabled'}><span class=ic-chevron-up></span></button><input class="me-n" value="${esc(x.n)}" maxlength="30" aria-label="Métier" autocomplete="off"><button data-x="moins" title="Un élève de moins" ${x.k<2?'disabled':''}><span class=ic-minus></span></button><span class="me-k">${x.k} élève${x.k>1?'s':''}</span><button data-x="plus" title="Un élève de plus" ${x.k>9?'disabled':''}><span class=ic-plus></span></button><button data-x="sup" title="Supprimer"><span class=ic-trash-2></span></button></div>`).join('')}</div>
    <div class="row center"><button data-x="add"><span class=ic-plus></span> Ajouter un métier</button></div>`;return}
+  b.classList.toggle('me-pl',pl&&rot);if(pl&&rot){const P=MET.places(m);b.innerHTML=`<div class="row center"><button class="pri" data-x="pl"><span class=ic-check></span> Terminé</button></div><div class="center me-i">Glisser un métier jusqu'à un élève, ou toucher le métier puis l'élève.${V&&m.auto?` Les placer comme avant les vacances : tout descendra d'un cran le lundi ${jour(MET.prochain())}.`:''}</div><div class="me-e" style="--n:${Math.ceil(E.length/(E.length>12?2:1))}">${E.map(n=>`<div data-e="${esc(n)}"><b>${esc(n)}</b><span>${P.filter(p=>p.e==n).map(p=>`<i data-p="${p.m.id}:${p.q}" class="${sel==p.m.id+':'+p.q?'sel':''}">${esc(p.m.n)}</i>`).join('')}</span></div>`).join('')}</div>`;return}
   const P=MET.places(m),vide=!rot&&!P.some(p=>p.e),nv=!rot&&!vide&&!V&&m.alw!=l;
   const info=rot?(m.auto?(V?'Vacances · ':'')+'Prochain changement : lundi '+jour(MET.prochain()):'Changement à la main'):vide?'Aucun tirage pour l\'instant':nv?'Nouvelle semaine : tirage à refaire':'Tirage de la semaine du '+jour(m.alw);
   let H;if(m.vue=='met')H=`<div class="me-c">${m.L.map(x=>`<div><span>${esc(x.n)}</span>${P.filter(p=>p.m==x).map(p=>p.e?nom(p.e):'<b>…</b>').join('')}</div>`).join('')}</div>`;
@@ -249,15 +254,24 @@ T('metiers',{t:'Métiers',i:'<span class=ic-briefcase></span>',c:'cl',w:820,h:64
   b.innerHTML=`<div class="row center">${rot?'<button data-x="rec" title="Remonter les métiers d\'un cran"><span class=ic-chevron-up></span> Reculer</button><button data-x="av" title="Descendre les métiers d\'un cran"><span class=ic-chevron-down></span> Avancer</button>':'<button class="pri" data-x="tire"><span class=ic-dices></span> Tirer au sort</button>'}${seg('vue',m.vue,[['el','Par élève'],['met','Par métier']])}<button data-x="cfg"><span class=ic-settings></span> Régler</button></div><div class="center me-i${nv?' nv':''}">${info}</div>${zonQ()}<div class="${anim}">${H}</div>`;anim=''};
  b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const m=MET.lit(),x=t.dataset.x,d=t.closest('[data-i]'),i=d?+d.dataset.i:-1;
   if(t.dataset.mode){m.mode=t.dataset.mode;return MET.sauve(m)}if(t.dataset.vue){m.vue=t.dataset.vue;return MET.sauve(m)}
-  if(x=='classe')return openTool('classe');if(x=='cfg'){cfg=!cfg;return r()}
+  if(x=='classe')return openTool('classe');if(x=='cfg'){cfg=!cfg;return r()}if(x=='pl'){pl=!pl;cfg=false;sel='';return r()}
   if(x=='av'||x=='rec'){MET.decale(m,x=='av'?1:-1);anim='me-'+x;return MET.sauve(m)}
   if(x=='tire'){const go=()=>{anim='me-t';MET.tire()};return m.alw==MET.lundi()&&MET.places(m).some(p=>p.e)?askYes(t,'Refaire le tirage de cette semaine ?',go):go()}
   if(x=='plus')m.L[i].k++;else if(x=='moins')m.L[i].k--;else if(x=='up')m.L.splice(i-1,0,m.L.splice(i,1)[0]);
   else if(x=='sup')return askYes(t,'Supprimer « '+esc(m.L[i].n)+' » ?',()=>{const z=MET.lit(),id=m.L[i].id;z.L=z.L.filter(q=>q.id!=id);delete z.al[id];MET.sauve(z)});
   else if(x=='add'){m.L.push({id:Math.max(0,...m.L.map(q=>q.id))+1,n:'Nouveau métier',k:1});MET.sauve(m);const n=$$('.me-n',b).pop();if(n){n.focus();n.select()}return}
   else return;MET.sauve(m)});
- b.addEventListener('change',e=>{const m=MET.lit(),t=e.target;if(t.dataset.k=='auto')m.auto=t.checked;else if(t.classList.contains('me-a')){m.a=t.value;m.i=eleves().indexOf(t.value)}
+ b.addEventListener('change',e=>{const m=MET.lit(),t=e.target;if(t.dataset.k=='auto')m.auto=t.checked;
   else if(t.classList.contains('me-n')){const x=m.L[+t.closest('[data-i]').dataset.i],v=t.value.trim();if(!v){t.value=x.n;return}x.n=v;store.set('met',m);return}else return;MET.sauve(m)});
+ /* 23-12 : placement libre des métiers (rotation) : glisser, ou toucher le métier puis l'élève */
+ const pose=(k,e)=>{const m=MET.lit(),[id,q]=k.split(':');if(m.ro[id]&&m.ro[id][q]!=null)m.ro[id][q]=e;sel='';MET.sauve(m);r()};
+ b.addEventListener('pointerdown',ev=>{if(!pl)return;const i=ev.target.closest('[data-p]'),l0=ev.target.closest('[data-e]');if(!l0)return;ev.preventDefault();const k=i&&i.dataset.p,x0=ev.clientX,y0=ev.clientY;let g=null,cib=null;
+  const sous=e=>{const z=document.elementFromPoint(e.clientX,e.clientY),l=z&&z.closest('[data-e]');return l&&b.contains(l)?l:null};
+  const mv=e=>{if(!i||!g&&Math.hypot(e.clientX-x0,e.clientY-y0)<8)return;if(!g){g=document.createElement('div');g.className='me-g';g.textContent=i.textContent;g.style.fontSize=getComputedStyle(i).fontSize;document.body.appendChild(g);i.classList.add('pris')}
+   g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';const l=sous(e);if(l!=cib){cib&&cib.classList.remove('cib');cib=l;l&&l.classList.add('cib')}};
+  const fin=e=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',fin);removeEventListener('pointercancel',fin);if(g){g.remove();return e.type=='pointerup'&&cib?pose(k,cib.dataset.e):r()}
+   if(e.type!='pointerup')return;if(k){sel=sel==k?'':k;r()}else if(sel)pose(sel,l0.dataset.e)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',fin);addEventListener('pointercancel',fin)});
  tantQue(w,'tbi-met',r);tantQue(w,'tbi-tir',r);tantQue(w,'visibilitychange',()=>{if(!cfg)r()});r()}});
 
 T('groupes',{t:'Groupes',i:'<span class=ic-users></span>',c:'cl',w:720,h:520,init(b){
