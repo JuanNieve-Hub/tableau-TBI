@@ -1,0 +1,18 @@
+/* 23-12 : réglage « Lecture ». Espacement des contenus à lire (lecture.js pose html[data-esp], --ls et --ws). Unités em : à poser sur chaque élément, pas hérité. */
+html[data-esp="1"]{--lh:1.6}
+html[data-esp="2"]{--lh:1.85}
+html[data-esp] #wins .win:not(.wnav,.c-ma) .wb :not(button,button *,select,option,input,svg,svg *,.row,.row *,.opts,.opts *,[class^=ic-]),
+html[data-esp] #wins .win .wb :is(.qz-ch button,.qz-ch button *,.ar-c button,.ar-c button *,.ph2-pop button),
+html[data-esp] .ftx .fte{letter-spacing:var(--ls);word-spacing:var(--ws)}
+html[data-esp] #wins .win .wb :is(.tx,.ar-p,.ar-r){line-height:var(--lh)}
+html[data-esp] #wins .win .wb .qz-txt{line-height:1.42}
+/* Réglages › Apparence */
+#ios#ios#ios#ios#ios#ios #rsetp .lec-sg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:20px;background:rgba(120,120,128,.16)}
+#ios#ios#ios#ios#ios#ios #rsetp .lec-sg :is(button,select){width:100%;min-width:0;height:42px!important;min-height:0;margin:0;border:0;border-radius:999px!important;background:transparent!important;color:inherit;font:600 14px/1 var(--sf);display:flex;align-items:center;justify-content:center;text-align:center;text-align-last:center;padding:0 8px!important;cursor:pointer;text-overflow:ellipsis}
+#ios#ios#ios#ios#ios#ios #rsetp .lec-sg select option{background:var(--t-sf,#fff);color:var(--t-tx,#111114)}
+#ios#ios#ios#ios#ios#ios #rsetp .lec-sg .on{background:var(--t-sf,#fff)!important;color:var(--t-tx,#111114)!important;box-shadow:0 0 0 1.5px var(--t-ac,#6e6e73)!important}
+#ios#ios#ios#ios#ios#ios #rsetp .lec-ap{margin-top:8px;padding:12px 16px;border-radius:20px;background:var(--t-sf,#fff);color:var(--t-tx,#1d2433);font:400 22px/1.4 Hyperlegible,Verdana,sans-serif;letter-spacing:var(--ls,normal);word-spacing:var(--ws,normal)}
+/* OpenDyslexic : « millièmes » tient dans sa colonne de numération */
+html[data-lp=od] #wins table.num.bigt tr:nth-child(2) th.k4{font-size:.4em}
+/* quiz, encadrés épinglés… : leurs textes utilisent la police système (--sf) ; ils suivent la police choisie */
+#ios#ios#ios#ios#ios#ios[data-lp] :is(#wins .win .wb,.ep){--sf:Hyperlegible,"Segoe UI",system-ui,sans-serif}

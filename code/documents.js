@@ -122,7 +122,9 @@ function blocs(h){if(!/<(div|p|ul|ol)\b/i.test(h))return h;const d=new DOMParser
  d.querySelectorAll(':scope>div').forEach(x=>{const l=x.lastChild;if(l&&l.nodeName=='BR'&&x.childNodes.length>1)l.remove()});return d.innerHTML}
 /* hauteur naturelle du contenu (px de mise en page, insensible au zoom) */
 function hNat(e){const h0=e.style.height,ov=e.style.overflow;e.style.height='auto';e.style.overflow='hidden';const h=e.scrollHeight;e.style.height=h0;e.style.overflow=ov;return h}
-function ajusterTexte(e,o){if(!e||!o||o.type!='texte'||!e.isConnected)return;const va=VAL[o.valign]||0,aj=!!o.ajuster;
+/* 23-12 : réglage Lecture (police ou espacement changés) → le texte est réduit s'il déborde, sans rien enregistrer */
+const lectDoc=o=>!!(window._lect&&window._lect.doc(o));
+function ajusterTexte(e,o){if(!e||!o||o.type!='texte'||!e.isConnected)return;const va=VAL[o.valign]||0,ed0=e.isContentEditable,aj=!!o.ajuster||(!ed0&&lectDoc(o));
  const m=margeT(o),base=+o.taille||40,ed=e.isContentEditable;e.style.paddingTop=m+'px';
  e.querySelectorAll('span[data-fs]').forEach(x=>{x.style.fontSize=x.dataset.fs+'px';if(ed)delete x.dataset.fs});
  const sp=ed?[]:[...e.querySelectorAll('span')].filter(x=>/px$/.test(x.style.fontSize));sp.forEach(x=>{if(!x.dataset.fs)x.dataset.fs=parseFloat(x.style.fontSize)});
@@ -131,12 +133,12 @@ function ajusterTexte(e,o){if(!e||!o||o.type!='texte'||!e.isConnected)return;con
  if(aj&&h>o.h+1){let a=.2,b=1;for(let i=0;i<8;i++){const k=(a+b)/2;echelle(k);if(hNat(e)<=o.h)a=k;else b=k}echelle(a);h=hNat(e)}
  if(va&&h<o.h)e.style.paddingTop=(m+Math.floor((o.h-h)*va))+'px'}
 /* après insertion dans la page (et une fois les polices chargées) */
-function ajusterPlus(e,o){if(!(o.valign||o.ajuster))return;let n=0;const f=()=>{if(e.isConnected)ajusterTexte(e,o);else if(++n<20)requestAnimationFrame(f)};requestAnimationFrame(f);
+function ajusterPlus(e,o){if(!(o.valign||o.ajuster||lectDoc(o)))return;let n=0;const f=()=>{if(e.isConnected)ajusterTexte(e,o);else if(++n<20)requestAnimationFrame(f)};requestAnimationFrame(f);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(e.isConnected&&!e.isContentEditable)ajusterTexte(e,o)})}
 async function objetEl(o,doc,pres){
  const e=document.createElement('div');e.className='ed-o ed-'+o.type;e.dataset.id=o.id;
  e.style.cssText=`left:${+o.x||0}px;top:${+o.y||0}px;width:${+o.l||0}px;height:${+o.h||0}px;z-index:${(+o.z||0)+1};${o.rot?`transform:rotate(${+o.rot}deg);`:''}`;
- if(o.type=='texte'){const hx=nettoyer(o.html!=null?o.html:esc(o.texte||''));e.innerHTML=o.espace>0?blocs(hx):hx;styleTexte(e,o);ajusterPlus(e,o);e.style.fontFamily=o.police||'';e.style.fontSize=(+o.taille||40)+'px';if(o.couleur)e.style.color=o.couleur;e.style.textAlign=o.align||'left';if(o.fondCouleur)e.style.background=o.fondCouleur}
+ if(o.type=='texte'){const hx=nettoyer(o.html!=null?o.html:esc(o.texte||''));e.innerHTML=o.espace>0?blocs(hx):hx;styleTexte(e,o);ajusterPlus(e,o);e.style.fontFamily=o.police||'';e.style.fontSize=(+o.taille||40)+'px';{const es=window._lect&&window._lect.esp();if(es){e.style.letterSpacing=es[0]+'em';e.style.wordSpacing=es[1]+'em'}}if(o.couleur)e.style.color=o.couleur;e.style.textAlign=o.align||'left';if(o.fondCouleur)e.style.background=o.fondCouleur}
  else if(o.type=='titre'){const m=MATIERES[o.matiere];e.style.background=o.fondCouleur||(m?m[1]:'#dfe4ea');styleTitre(e,o);e.innerHTML=(m?`<u>${esc(o.libelle||m[0])}</u>`+(o.texte?'\u202f: ':''):'')+esc(o.texte||'')}
  else if(o.type=='image'&&estPdf(o.src)){const r=Array.isArray(o.rognage)?o.rognage:[0,0,1,1];
   /* page de PDF : rendu vectoriel pdf.js, 2× la taille affichée (net au zoom), plafonné à 24 Mpx */
@@ -522,5 +524,5 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&P&&P.classList.contains('ed-o
 const INT={dirAt,existe,lister,lireTexte,ecrireF,nomLibre,uid,dossierCourant,
  rafraichirVue:async()=>{if(P&&P.classList.contains('ed-on')){DOCS.clear();await rafraichir()}},
  voir:async(parts,x)=>{enCorb=false;vue=parts.length?parts:null;if(x)sel={parts:[...parts,x.n],doc:!!x.doc};const s=new Set(store.get('docsouv',[]));parts.forEach((p,i)=>s.add(parts.slice(0,i+1).join('/')));store.set('docsouv',[...s]);DOCS.clear();await rafraichir()}};
-window._docs={cadreImg,TABMOD,tabModele,tabCols,tabFr,tabGrille,tabMatrice,tabHtml,styleTexte,ajusterTexte,blocs,estPdf,pdfRendu,pdfPages,pdfFormat,titreModele,polDef,BARRE,duJour,manquantes,formeTexte,sansTexte,formeGeo,formeSvg,FORMES_D,carreau,styleTitre,int:INT,outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
+window._docs={lectDoc,cadreImg,TABMOD,tabModele,tabCols,tabFr,tabGrille,tabMatrice,tabHtml,styleTexte,ajusterTexte,blocs,estPdf,pdfRendu,pdfPages,pdfFormat,titreModele,polDef,BARRE,duJour,manquantes,formeTexte,sansTexte,formeGeo,formeSvg,FORMES_D,carreau,styleTitre,int:INT,outilsTBI,icDe,ytId,fichierMedia,afficher,fermer,ouvrir,racine,lireDoc,ecrireDoc,pageEl,dessinerFond,objetEl,nettoyer,mediaUrl,nomPropre,MATIERES,W,H};
 })();

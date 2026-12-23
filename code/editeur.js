@@ -10,7 +10,7 @@ const W=D.W,H=D.H;
 const uid=p=>p+Math.random().toString(36).slice(2,6)+Date.now().toString(36).slice(-3);
 const ici=()=>new Date().toISOString();
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const POLICES=[['','Hyperlegible'],['Verdana','Verdana'],['Arial','Arial'],['Georgia','Georgia'],['Comic Sans MS','Comic Sans'],['Courier New','Courier']];
+const POLICES=[['','Par défaut'],['Verdana','Verdana'],['Arial','Arial'],['Georgia','Georgia'],['Comic Sans MS','Comic Sans'],['Courier New','Courier']];
 const TAILLES=[20,24,28,32,36,40,48,56,64,72,80,96,120,144,180];
 const COUL=['#1d2433','#c62828','#1565c0','#2e7d32','#ef6c00','#6a1b9a','#8a94a6','#ffffff'];
 const FONDT=['','#fff59d','#bbdefb','#c8e6c9','#ffcdd2','#ffe0b2','#eceff1','#ffffff'];
@@ -82,7 +82,7 @@ async function rendrePage(){const t=++jt,L=$('.ed-objs',E);fondPage();
 async function refaire(o){if(o.id==edId)return;const e=await D.objetEl(o,doc,false),a=ELS.get(o.id);if(a&&a.parentNode)a.replaceWith(e);else $('.ed-objs',E).appendChild(e);ELS.set(o.id,e);ordre()}
 function ordre(){const L=$('.ed-objs',E);page().objets.slice().sort((a,b)=>(a.z||0)-(b.z||0)).forEach(o=>{const e=ELS.get(o.id);if(e)L.appendChild(e)})}
 function geo(o,e){e=e||ELS.get(o.id);if(!e)return;e.style.left=o.x+'px';e.style.top=o.y+'px';e.style.width=o.l+'px';e.style.height=o.h+'px';e.style.transform=o.rot?`rotate(${o.rot}deg)`:'';
- if(o.type=='texte'&&(o.valign||o.ajuster))D.ajusterTexte(e,o);
+ if(o.type=='texte'&&(o.valign||o.ajuster||D.lectDoc(o)))D.ajusterTexte(e,o);
  if(o.type=='image'){const i=$('img,canvas',e),r=o.rognage||[0,0,1,1];if(i){i.style.left=-r[0]/r[2]*100+'%';i.style.top=-r[1]/r[3]*100+'%';i.style.width=100/r[2]+'%';i.style.height=100/r[3]+'%'}}}
 
 /* fantôme du rognage : copie de l'image ou du canevas (page de PDF), réduite à ≤ 2 Mpx */
@@ -134,7 +134,7 @@ const FCSS=new Map();
 const b64=b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)};
 const famille=p=>String(p||'').split(',')[0].replace(/["']/g,'').trim();
 async function cssPolices(p){let t='';
- if(!FCSS.has('')){let x='';for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)if(r instanceof CSSFontFaceRule&&/Hyperlegible/.test(r.style.getPropertyValue('font-family')))x+=r.cssText}FCSS.set('',x)}
+ if(!FCSS.has('')){let x='';for(const sh of document.styleSheets){if(sh.disabled)continue;let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)if(r instanceof CSSFontFaceRule&&/Hyperlegible/.test(r.style.getPropertyValue('font-family')))x+=r.cssText}FCSS.set('',x)}
  t+=FCSS.get('');
  for(const f of new Set((p.objets||[]).map(o=>famille(o.police)).filter(f=>PFICH.has(f)))){
   if(!FCSS.has(f))FCSS.set(f,(async()=>{try{const fl=await PFICH.get(f).getFile(),x=fl.name.split('.').pop().toLowerCase();return`@font-face{font-family:"${f}";src:url(data:font/${x=='otf'?'otf':x=='ttf'?'ttf':x};base64,${b64(await fl.arrayBuffer())})}`}catch(e){return''}})());
@@ -163,7 +163,7 @@ async function raster(d,p,w,opt){opt=opt||{};const h=Math.round(w*H/W),c=documen
     const m=Math.min(L,Hh)*.16,cx=L/2,cy=Hh/2;g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(cx,cy,m*1.25,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(cx-m*.4,cy-m*.6);g.lineTo(cx+m*.65,cy);g.lineTo(cx-m*.4,cy+m*.6);g.fill();
     if(opt.exp&&o.texte){const fs=Math.max(12,Math.min(Hh*.09,36*s));g.font=`700 ${fs}px Hyperlegible,Verdana,sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillText(String(o.texte).slice(0,80),L/2,Hh-fs*.6,L*.92)}}
    else if(fo){const e=await D.objetEl(o,d,false);e.style.left=e.style.top='0';e.style.transform='none';
-    if(o.type=='texte'&&(o.valign||o.ajuster)){hote().appendChild(e);D.ajusterTexte(e,o);e.remove()}
+    if(o.type=='texte'&&(o.valign||o.ajuster||D.lectDoc(o))){hote().appendChild(e);D.ajusterTexte(e,o);e.remove()}
     /* m = débord (pointe des bulles hors du cadre) */const m=o.type=='forme'?D.formeGeo(o).deb:0,L2=o.l+2*m,H2=o.h+2*m;
     const x=`<svg xmlns="http://www.w3.org/2000/svg" width="${L2}" height="${H2}"><foreignObject width="${L2}" height="${H2}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:absolute;left:${m}px;top:${m}px;width:${o.l}px;height:${o.h}px"><style>${fc}${cssObjets()}</style>${new XMLSerializer().serializeToString(e)}</div></foreignObject></svg>`;
     const i=await svgImg(x);if(i)g.drawImage(i,-m*s,-m*s,L2*s,H2*s)}if(o.type=='image')imgApres(g,o,s)}catch(e){}
@@ -622,6 +622,7 @@ async function chargerPolices(ask){const d=await dossierPolices(ask);if(!d)retur
 async function choisirPolices(){let h=null;if(APP)h=await APP.choisir('polices',true);else if(window.showDirectoryPicker){try{h=await showDirectoryPicker({id:'polices',mode:'read'});await idb('readwrite',s=>s.put(h,'policesDir'))}catch(e){}}
  if(!h)return;const n=await chargerPolices(false);toast(n?`<span class=ic-type></span> ${n} police${n>1?'s':''} ajoutée${n>1?'s':''}`:'Aucune police (.ttf, .otf, .woff) dans ce dossier')}
 chargerPolices(false).catch(()=>{});
+document.addEventListener('tbi-lect',()=>{FCSS.delete('');if(T.redessiner&&document.body.classList.contains('ed-docpres'))T.redessiner()});/* 23-12 : réglage Lecture */
 
 /* ================= lot 3 : vidéo, son, formes, cache, outils, ordre, alignement ================= */
 const FORMES=D.FORMES_D,LIGNES=/^(ligne|fleche|line)$/;
@@ -718,5 +719,5 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
  document.querySelectorAll('.ed-kpop.open').forEach(p=>{if(!(b&&p.contains(b))&&!(ins&&p.contains(ins)))p.classList.remove('open')});
  if(b){e.preventDefault();b.parentNode.classList.toggle('open')}},true);
 /* ================= accès ================= */
-window._edit={raster,importer,famille,polices:{dossier:dossierPolices,recharger:chargerPolices,fichier:f=>PFICH.get(f),liste:()=>PERSO},ouvrir,fermer,sauver,etat:()=>doc&&{parts:doc.parts,page:pi+1,sel:[...sel],dirty}};
+window._edit={raster,importer,famille,polices:{dossier:dossierPolices,recharger:chargerPolices,fichier:f=>PFICH.get(f),liste:()=>PERSO,choisir:choisirPolices},ouvrir,fermer,sauver,etat:()=>doc&&{parts:doc.parts,page:pi+1,sel:[...sel],dirty}};
 })();

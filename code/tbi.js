@@ -76,7 +76,7 @@ function openTool(id,arg){if(typeof cv!='undefined'&&cv.classList.contains('on')
  if(S.mx&&!w.classList.contains('max'))w.classList.add('max');
  /* 15-12 lot H : tout outil sans fit se réduit (jamais s'agrandit) si son contenu déborde */
  if(!T.fit&&!FIT_NO.has(id)){T.fit=1;T._fitAuto=1}if(T._fitAuto)w._fitMax=1;
- if(T.fit){const b=$('.wb',w);let ft;const rf=()=>{clearTimeout(ft);ft=setTimeout(()=>fitWin(w),120)};new ResizeObserver(rf).observe(b,{box:'border-box'});new MutationObserver(rf).observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});rf()}
+ if(T.fit){const b=$('.wb',w);let ft;const rf=()=>{clearTimeout(ft);ft=setTimeout(()=>fitWin(w),120)};new ResizeObserver(rf).observe(b,{box:'border-box'});new MutationObserver(rf).observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});rf();document.addEventListener('tbi-lect',function g(){w.isConnected?rf():document.removeEventListener('tbi-lect',g)})}
  return w}
 function drag(hd,move,start){hd.addEventListener('pointerdown',e=>{if(e.target.tagName=='BUTTON')return;e.preventDefault();const s=start(),x=e.clientX,y=e.clientY;hd.setPointerCapture(e.pointerId);
  const mv=ev=>move(ev.clientX-x,ev.clientY-y,s),up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up)};hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up)})}
@@ -2474,10 +2474,10 @@ function txNew(s){poseF();toggleDraw(true);const fs=store.get('txs',48),col=stor
  $('.ftb',d).addEventListener('pointerdown',v=>{if(v.target.closest('button')&&v.target.closest('button').dataset.t!='mv')v.preventDefault()});
  $('.ftb',d).onclick=v=>{const b=v.target.closest('button');if(!b)return;const t=b.dataset.t;if(b.dataset.c){TX.col=b.dataset.c;set()}
   if(t=='+'||t=='-'){TX.fs=t=='+'?TX.fs*1.2:TX.fs/1.2;set()}if(t=='kb'){window._vkb&&window._vkb()}if(t=='del'){TX=null;d.remove();return}if(t=='ok'){txOk();return}e.focus()}}
-function txOk(){if(!TX)return;const{d,e,fs,col}=TX;TX=null;const s=e.innerText.replace(/\n+$/,''),R=e.getBoundingClientRect(),cs=getComputedStyle(e),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop),mw=R.width-pl-parseFloat(cs.paddingRight);d.remove();if(!s.trim())return;
- const font=fs+'px '+TXF,lh=fs*1.25,m=document.createElement('canvas').getContext('2d');m.font=font;const L=[];
+function txOk(){if(!TX)return;const{d,e,fs,col}=TX;TX=null;const s=e.innerText.replace(/\n+$/,''),R=e.getBoundingClientRect(),cs=getComputedStyle(e),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop),mw=R.width-pl-parseFloat(cs.paddingRight),esL=cs.letterSpacing=='normal'?'0px':cs.letterSpacing,esM=cs.wordSpacing=='normal'?'0px':cs.wordSpacing;d.remove();if(!s.trim())return;
+ const font=fs+'px '+TXF,lh=fs*1.25,m=document.createElement('canvas').getContext('2d');m.font=font;m.letterSpacing=esL;m.wordSpacing=esM;/* 23-12 : espacement du réglage Lecture */const L=[];
  s.split('\n').forEach(p=>{let cur='';p.split(/(\s+)/).forEach(w=>{if(!w)return;const t=cur+w;if(cur.trim()&&m.measureText(t.trimEnd()).width>mw+1){L.push(cur.trimEnd());cur=w.trimStart()}else cur=t});L.push(cur.trimEnd())});
- const r=devicePixelRatio||1,W=Math.ceil(Math.max(...L.map(l=>m.measureText(l).width)))+8,H=Math.ceil(L.length*lh)+8,c=document.createElement('canvas');c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);g.font=font;g.fillStyle=col;g.textBaseline='middle';L.forEach((l,i)=>g.fillText(l,4,4+lh*(i+.5)));
+ const r=devicePixelRatio||1,W=Math.ceil(Math.max(...L.map(l=>m.measureText(l).width)))+8,H=Math.ceil(L.length*lh)+8,c=document.createElement('canvas');c.width=W*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);g.font=font;g.letterSpacing=esL;g.wordSpacing=esM;g.fillStyle=col;g.textBaseline='middle';L.forEach((l,i)=>g.fillText(l,4,4+lh*(i+.5)));
  float({c,x:Math.round(R.left+pl-4),y:Math.round(R.top+pt-4),w:W,h:H},null,true);poseF()}
 /* captures */
 const CAPI='capidx',CAPF='captures.json';
@@ -2680,7 +2680,7 @@ const RICO={slide:'<span class=ic-monitor-play></span>',board:'<span class=ic-pr
  R.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('#drawbar'))return;if(t.classList.contains('mini')){const c=R.classList.toggle('col');t.innerHTML=c?'<span class=ic-plus></span>':'<span class=ic-minus></span>';dispatchEvent(new Event('resize'));return}
   if(t.classList.contains('rflip')){setPos(store.get('dock','a')=='h'?'a':'h');return}if(t.classList.contains('rset')){menu.classList.remove('open');curM=null;const rl=()=>{$('#rList').innerHTML=$('#sList').innerHTML;$('#rList').value=$('#sList').value;SP.classList.toggle('none',!$('#sList').options.length)};rl();if(!$('#sList').options.length&&window._listDir)window._listDir().then(rl);window._opt();SP.classList.toggle('open');return}SP.classList.remove('open');route(t)});
  N.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.z!=null)return;if(t.dataset.kb){window._vkb();return}if(t.dataset.cap){capture();return}route(t)});
- SP.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.o){window._opt(t.dataset.o);return}if(t.closest('.th-gr,.th-dl,.enf-sg,#rzon'))return;/* 16-12 : thème, mode daltonien, mode enfant → les Réglages restent ouverts (aperçu immédiat) */SP.classList.remove('open');if(t.classList.contains('xcl'))return;route(t)});
+ SP.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.o){window._opt(t.dataset.o);return}if(t.closest('.th-gr,.th-dl,.enf-sg,.lec-sg,#rzon'))return;/* 16-12 : thème, mode daltonien, mode enfant → les Réglages restent ouverts (aperçu immédiat) */SP.classList.remove('open');if(t.classList.contains('xcl'))return;route(t)});
  $('#rList').onchange=async e=>{SP.classList.remove('open');$('#sList').value=e.target.value;await openFile(files[e.target.value]);/* 16-12 : depuis le mode Tableau, choisir une journée passe en Diapo (dernière diapo vue de ce fichier, sinon la 1re) */if(!document.body.classList.contains('diapo'))setDiapo(true)};
  sync()}
 /* libellés sous les boutons de la barre */
