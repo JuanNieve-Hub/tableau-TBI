@@ -625,6 +625,72 @@ T('dico',{t:'Dictionnaire',i:'<span class=ic-book-a></span>',c:'fr',w:820,h:500,
   if(mode=='r')$$('.chip',out).forEach(h=>h.classList.add(sol.includes(h.textContent)?'ok':'ko'))};
  $('.md',b).onchange=()=>blank()||go();$('.lv',b).onchange=go;$('.ch',b).onchange=e=>{if(!e.target.checked)stopCd()};$('.go',b).onclick=go;blank()||go()}});
 
+/* 23-12 lot 2 : français sur ardoise. Un seul moteur (ARD) pour quatre outils ; banque : donnees/ardoise-data.js.
+   Item = {id, h (html, trous .ar-g), g:[{r réponse, a affiché, i aide}], c:[choix], q consigne}. Les phrases déjà vues sont gardées d'un jour à l'autre. */
+const ARD=(()=>{const D=()=>window.ARD_D||{hom:{},tps:[],nat:[],pon:[]};
+ const TPS={...TN,ip:'impératif présent'};
+ const NATU={n:['nom commun','il nomme un être, une chose ou une idée'],p:['nom propre','il commence toujours par une majuscule'],d:['déterminant','il est devant le nom'],a:['adjectif','il précise le nom et s\'accorde avec lui'],v:['verbe','on peut le conjuguer'],o:['pronom','il remplace un nom ou désigne une personne'],b:['adverbe','mot invariable : il précise un verbe, un adjectif ou une phrase'],r:['préposition','mot invariable : il introduit un complément'],c:['conjonction de coordination','mais, ou, et, donc, or, ni, car']};
+ const PON={fin:['point  .   ?   !',['.','?','!']],vir:['virgule  ,',[',']],dp:['deux-points  :',[':']],sus:['points de suspension  …',['…']],gui:['guillemets  «  »',['«','»']]};
+ const PNM={'.':'point','?':'point d\'interrogation','!':'point d\'exclamation',',':'virgule',':':'deux-points','…':'points de suspension','«':'guillemet ouvrant','»':'guillemet fermant'};
+ /* découpe une phrase : chaque [trou] reste collé à ce qui l'entoure */
+ const coupe=(p,f)=>{const g=[];const h=p.replace(/\[([^\]]+)\]/g,m=>m.replace(/ /g,'\u0001')).split(' ').map(x=>{let r='',l=0,n=0;x.replace(/\[([^\]]+)\]/g,(m,c,i)=>{r+=esc(x.slice(l,i))+f(c.replace(/\u0001/g,' '),g);l=i+m.length;n=1});r+=esc(x.slice(l));return n?`<span class="ar-n">${r}</span>`:r}).join(' ');return{h,g}};
+ const trou=(g,r,a,i)=>{g.push({r,a,i});return`<button type="button" class="ar-g" data-g="${g.length-1}"></button>`};
+ const O={
+  hom:{def:['a','et','son'],ti:'Homophones à travailler',ck:()=>Object.entries(D().hom).map(([k,v])=>[k,v.l]),
+   items:ks=>ks.flatMap(k=>{const H=D().hom[k];if(!H)return[];return H.p.map(p=>({id:p,mk(){const x=coupe(p,(c,g)=>trou(g,c.toLowerCase(),c,H.c[c.toLowerCase()]));return{...x,q:'Écris le bon mot.',c:Object.keys(H.c).map(r=>[r,(H.suf?'-':'')+r])}}}))}),
+  },
+  tps:{def:['pr','im','fu'],ti:'Temps à travailler',ck:()=>Object.entries(TPS),md:[['e','Écrire le verbe'],['t','Trouver le temps']],
+   items:(ks,md)=>D().tps.map(p=>[p,/\|(\w+)\]/.exec(p)[1]]).filter(x=>ks.includes(x[1])).map(([p,t])=>({id:p,mk(){
+    if(md=='t'){const g=[];const h=esc(p).replace(/\[([^|]+)\|([^|]+)\|\w+\]/,(m,f,i)=>{g.push({r:t,a:TPS[t],i:'verbe '+i});return`<u class="ar-u">${f}</u>`});return{h,g,sep:1,q:'À quel temps est le verbe souligné ?',c:(ks.length>1?ks:Object.keys(TPS)).map(k=>[k,TPS[k]])}}
+    let inf;const x=coupe(p,(c,g)=>{const[f,i]=c.split('|');inf=i;return trou(g,f,f,'')});return{...x,q:`Conjugue : <b>${esc(inf)}</b> · ${TPS[t]}`,c:null}}}))},
+  nat:{def:['n','d','a','v'],ti:'Natures à travailler',ck:()=>Object.entries(NATU).map(([k,v])=>[k,v[0]]),
+   items:ks=>D().nat.flatMap(p=>ks.filter(k=>p.includes('_'+k)).map(k=>({id:k+p,mk(){const L=[...p.matchAll(/([^\s~_]+)_([a-z])/g)].filter(m=>m[2]==k),i=pick(L).index;
+    const h=p.replace(/([^\s~_]+)_([a-z])/g,(m,w,c,j)=>j==i?`<u class="ar-u">${esc(w)}</u>`:esc(w)).replace(/~/g,'');
+    return{h,g:[{r:k,a:NATU[k][0],i:NATU[k][1]}],sep:1,q:'Quelle est la nature du mot souligné ?',c:(ks.length>1?Object.keys(NATU).filter(x=>ks.includes(x)):Object.keys(NATU)).map(x=>[x,NATU[x][0]])}}})))},
+  pon:{def:['fin','vir'],ti:'Signes à travailler',ck:()=>Object.entries(PON).map(([k,v])=>[k,v[0]]),
+   items:ks=>{const S=ks.flatMap(k=>PON[k]?PON[k][1]:[]),A=Object.values(PON).flatMap(v=>v[1]),C=S.length>2?S:A;return D().pon.filter(p=>[...p.matchAll(/\[(.)\]/g)].every(m=>S.includes(m[1]))).map(p=>({id:p,mk(){const x=coupe(p,(c,g)=>trou(g,c,c=='«'?'«\u00a0':/[?!:»]/.test(c)?'\u00a0'+c:c,PNM[c]));return{...x,pt:1,q:x.g.length>1?'Écris les signes qui manquent.':'Écris le signe qui manque.',c:C.map(r=>[r,r])}}}))}}
+ };
+ return(k,b)=>{const T=O[k],K='ard_'+k,S=Object.assign({ch:0,md:'e'},store.get(K,{}));const CK=T.ck(),ok=S.ks&&S.ks.some(x=>CK.some(c=>c[0]==x));let ks=ok?S.ks.filter(x=>CK.some(c=>c[0]==x)):T.def.slice();
+  let H=[],pos=-1,it=null;const keep=()=>store.set(K,{...S,ks});
+  b.classList.add('ar');
+  b.innerHTML=`<div class="row"><button class="ob"><span class=ic-list-checks></span> Choisir</button>${T.md?T.md.map(([v,l])=>`<button type="button" class="ar-md" data-v="${v}">${l}</button>`).join(''):''}<button class="ar-cx"><span class=ic-pointer></span> Propositions</button></div>
+  <div class="ar-cfg"><div class="ar-ti">${T.ti}</div><div class="ar-ck">${CK.map(([v,l])=>`<button type="button" data-c="${v}" aria-pressed="false"><span class=ic-check></span>${esc(l)}</button>`).join('')}</div><div class="ar-ft"><button class="ar-al">Tout cocher</button><button class="pri ar-ok"><span class=ic-play></span> Commencer</button></div></div>
+  <div class="ar-j"><div class="ar-q"></div><div class="ar-p"></div><div class="ar-r"></div><div class="ar-c"></div><div class="ar-ft"><button class="ar-pv"><span class=ic-chevron-left></span> Précédente</button><button class="ar-vo"></button><button class="pri ar-nx">Suivante <span class=ic-chevron-right></span></button></div></div>`;
+  const cfgU=()=>{$$('.ar-ck button',b).forEach(x=>{const o=ks.includes(x.dataset.c);x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});$('.ar-al',b).textContent=ks.length==CK.length?'Tout décocher':'Tout cocher';$('.ar-ok',b).disabled=!ks.length};
+  const cfg=o=>{b.classList.toggle('cfg',o);$('.ob',b).classList.toggle('on',o);if(o)cfgU()};
+  /* tirage : jamais deux fois la même phrase tant que toutes les phrases cochées ne sont pas passées */
+  const tire=()=>{const A=T.items(ks,S.md);if(!A.length)return null;let vu=store.get(K+'_v',[]),L=A.filter(x=>!vu.includes(x.id));if(!L.length){const s=new Set(A.map(x=>x.id));vu=vu.filter(x=>!s.has(x));L=A.filter(x=>A.length<2||!H.length||x.id!=H[H.length-1].id)}
+   const x=pick(L);vu.push(x.id);store.set(K+'_v',vu);const m=x.mk();m.id=x.id;m.f=m.g.map(()=>0);return m};
+  const fini=()=>it.f.every(Boolean),cour=()=>it.f.indexOf(0);
+  const vue=()=>{$$('.ar-md',b).forEach(x=>x.classList.toggle('on',x.dataset.v==S.md));const P=$('.ar-p',b),R=$('.ar-r',b),C=$('.ar-c',b);
+   if(!it){$('.ar-q',b).textContent='Aucune phrase pour ce choix : coche un autre élément.';P.innerHTML=R.innerHTML=C.innerHTML='';return}
+   const F=fini(),n=cour();$('.ar-q',b).innerHTML=it.q;if(P._it!=it){P.innerHTML=it.h;P._it=it}P.classList.toggle('pt',!!it.pt);
+   $$('.ar-g',P).forEach((e,i)=>{const o=it.f[i];e.textContent=o?it.g[i].a:'\u00a0';e.classList.toggle('ok',!!o);e.classList.toggle('cur',!o&&i==n&&it.g.length>1);e.setAttribute('aria-label',o?it.g[i].a:'trou')});
+   const vus={};R.innerHTML=it.g.filter((g,i)=>it.f[i]&&(it.sep||g.i)&&!vus[g.r]&&(vus[g.r]=1)).map(g=>it.sep?`<div><b>${esc(g.a)}</b> <small>${esc(g.i)}</small></div>`:`<div><b>${esc(((it.c||[]).find(c=>c[0]==g.r)||[0,g.a])[1])}</b> <small>${esc(g.i)}</small></div>`).join('');
+   const sc=S.ch&&it.c;$('.ar-cx',b).classList.toggle('on',!!S.ch);$('.ar-cx',b).style.display=it.c?'':'none';C.style.display=sc?'':'none';
+   if(C._it!=it||C._n!=n){C._it=it;C._n=n;C.innerHTML=(it.c||[]).map(([v,l])=>`<button type="button" data-r="${esc(v)}">${esc(l)}</button>`).join('')}
+   $$('button',C).forEach(x=>{x.disabled=F;x.classList.toggle('ok',F&&it.g.some(g=>g.r==x.dataset.r))});
+   $('.ar-vo',b).innerHTML=F?'<span class=ic-eye-off></span> Cacher':'<span class=ic-eye></span> Réponse';$('.ar-pv',b).disabled=pos<1};
+  const va=d=>{if(d<0){if(pos<1)return;pos--}else{if(pos==H.length-1){const m=tire();if(!m){it=null;return vue()}H.push(m);if(H.length>60)H.shift();pos=H.length-1}else pos++}it=H[pos];vue()};
+  const neuf=()=>{H=[];pos=-1;it=null;va(1)};
+  b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!b.contains(t)||t.disabled)return;const c=t.classList;
+   if(c.contains('ob')){if(!b.classList.contains('cfg'))cfg(true);else if(ks.length){keep();cfg(false);neuf()}}
+   else if(t.dataset.c){ks=ks.includes(t.dataset.c)?ks.filter(x=>x!=t.dataset.c):CK.map(x=>x[0]).filter(x=>x==t.dataset.c||ks.includes(x));cfgU()}
+   else if(c.contains('ar-al')){ks=ks.length==CK.length?[]:CK.map(x=>x[0]);cfgU()}
+   else if(c.contains('ar-ok')){keep();cfg(false);neuf()}
+   else if(c.contains('ar-md')){if(S.md!=t.dataset.v){S.md=t.dataset.v;keep()}if(b.classList.contains('cfg')){if(ks.length)cfg(false);else return vue()}neuf()}
+   else if(c.contains('ar-cx')){S.ch=S.ch?0:1;keep();vue()}
+   else if(c.contains('ar-pv'))va(-1);else if(c.contains('ar-nx'))va(1);
+   else if(it&&c.contains('ar-vo')){const z=fini()?0:1;it.f=it.f.map(()=>z);vue()}
+   else if(it&&c.contains('ar-g')){const i=+t.dataset.g;it.f[i]=it.f[i]?0:1;vue()}
+   else if(it&&t.dataset.r!=null){const n=cour();if(n<0)return;if(it.g[n].r==t.dataset.r){it.f[n]=1;vue()}else{c.add('ko');c.remove('ar-sh');void t.offsetWidth;c.add('ar-sh')}}});
+  if(ok)neuf();else cfg(true);vueM()
+  function vueM(){$$('.ar-md',b).forEach(x=>x.classList.toggle('on',x.dataset.v==S.md));$('.ar-cx',b).classList.toggle('on',!!S.ch)}}})();
+T('homo',{t:'Homophones',i:'<span class=ic-ear></span>',c:'fr',w:1060,h:600,init(b){ARD('hom',b)}});
+T('temps',{t:'Temps du verbe',i:'<span class=ic-clock></span>',c:'fr',w:1060,h:600,init(b){ARD('tps',b)}});
+T('natures',{t:'Natures',i:'<span class=ic-shapes></span>',c:'fr',w:1060,h:600,init(b){ARD('nat',b)}});
+T('ponct',{t:'Ponctuation',i:'<span class=ic-text-cursor-input></span>',c:'fr',w:1060,h:600,init(b){ARD('pon',b)}});
+
 /* ================= MATHS ================= */
 function rN(nd,dec){let i=rnd(nd>1?10**(nd-1):1,10**nd-1);if(!dec)return i;let d=rnd(1,10**dec-1);if(d%10==0)d+=1;return R6(i+d/10**dec)}
 function poseRows(rows,alignDec){ // rows:[{s:'opérateur',n:number,line:bool,hid:bool,shift:int}]
@@ -1485,7 +1551,7 @@ T('nav',{t:'Navigateur',i:'<span class=ic-compass></span>',c:'cl',w:1300,h:780,i
  zm();wv.src=HOME;u.value=HOME}});
 
 ['numeration','glisse','fractions','fdec','droite'].forEach(k=>TOOLS[k]&&(TOOLS[k].fit=1));
-const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','dico','roue'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles']};
+const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','homo','temps','natures','ponct','dico','roue'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles']};
 const menu=$('#menu');let curM=null;
 function showMenu(m){if(curM==m){menu.classList.remove('open');curM=null;return}if(cv.classList.contains('on'))toggleDraw(false);curM=m;
  if(m=='fond'){const FK=Math.min(store.get('subfond',0),2),FL=[[['blanc','<span class=fsw-b></span> Blanc'],['seyes','<span class=ic-notebook></span> Seyes'],['lignage','<span class=fsw-l></span> Lignage adapté'],['quad','<span class=ic-grid-3x3></span> Quadrillage'],['points','<span class=ic-grip></span> Pointillés'],['vert','<span class=fsw-v></span> Tableau vert'],['noir','<span class=fsw-n></span> Noir']],FD2L.c,FD2L.p][FK];menu.innerHTML=`<div class="tabs">${['<span class=ic-notebook></span> Fonds','<span class=ic-brush></span> Coloriages','<span class=ic-image></span> Paysages'].map((t,i)=>`<button data-sub="${i}" data-sm="fond" class="${i==FK?'on':''}">${t}</button>`).join('')}</div>`+FL.map(([k,l])=>`<button data-bg="${k}">${l}</button>`).join('')+(FK>0?`<div class="lab">${(FK==1?FD2L.c:FD2L.p).length?'':'Aucune image. '}Ajoutez vos images (PNG, JPG, SVG…) dans le dossier de données › Fonds › ${FK==1?'Coloriages':'Paysages'} : le nom du fichier devient le nom du fond.</div>`:'')+(FK==0&&window._infMB?window._infMB():'')+(FK==0?`<div class="lab">Taille des carreaux <input type="range" id="usz" min="8" max="30" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14}"></div>`:'');
