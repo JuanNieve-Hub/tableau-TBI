@@ -1496,3 +1496,34 @@ body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhi
 .ar-ft button:disabled{opacity:.4;cursor:default}
 .win.max .ar-p{font-size:4em}.win.max .ar-j{font-size:1.25em}
 .ar .ar-p.pt+.ar-r{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0 1.2em}
+/* 23-12 lot 3 : plusieurs minuteurs, métiers de la classe */
+.mnr .mnom{width:10.5em;font:inherit;padding:.35em .7em;border:1px solid var(--t-ln,#c9d1dc);border-radius:.7em;background:var(--t-sf,#fff);color:var(--t-tx,#1d2433)}
+.ep .epn{font-size:20px;font-weight:600;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me{display:flex;flex-direction:column}.me>*{flex:none}
+.me-s{display:inline-flex;gap:.3em}
+#wins .win .wb.me .me-s button.on{background:#007aff!important;border-color:#007aff;color:#fff!important}
+.me-i{margin:.35em 0 .6em;font-size:.8em;color:var(--t-mu,#5b6472)}.me-i.nv{color:var(--t-ac,#2f6fd0);font-weight:700}
+.me-e{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),auto);gap:0 1.6em}
+.me-e>div{display:flex;align-items:center;justify-content:space-between;gap:.6em;min-height:2em;padding:.12em .2em;border-bottom:1px solid var(--t-ln,#dde2ea)}
+.me-e b{white-space:nowrap}.me-e span{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3em;min-width:0}
+.me-e i{font-style:normal;font-weight:700;padding:.12em .7em;border-radius:.6em;background:color-mix(in srgb,var(--t-ac,#2f6fd0) 16%,transparent);white-space:nowrap}
+.me-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:.6em}
+.me-c>div{display:flex;flex-direction:column;align-items:center;gap:.15em;padding:.6em;border-radius:.8em;background:var(--t-sf2,#eef2f7)}
+.me-c span{font-size:.85em;color:var(--t-mu,#5b6472);text-align:center}.me-c b{font-size:1.25em}
+.me b.abs{opacity:.45}
+.me-o{gap:.4em 1.4em;margin:.4em 0}.me-o label{font-size:1em}.me-o select{font:inherit;padding:.25em .5em;border-radius:.5em}
+.tmo .tmo-n{font-size:.6em}
+.me-l{margin:.5em auto;display:grid;gap:.35em}
+.me-l>div{display:flex;align-items:center;gap:.4em}
+.me-l input{font:inherit;width:13em;padding:.3em .6em;border:1px solid var(--t-ln,#c9d1dc);border-radius:.6em;background:var(--t-sf,#fff);color:var(--t-tx,#1d2433)}
+.me-l button:disabled{opacity:.3;cursor:default}.me-k{min-width:4.6em;text-align:center}
+.me-av i{animation:me-av .35s}.me-rec i{animation:me-rec .35s}.me-t i,.me-t .me-c b{animation:me-t .5s both}
+@keyframes me-av{from{transform:translateY(-2em);opacity:0}}
+@keyframes me-rec{from{transform:translateY(2em);opacity:0}}
+@keyframes me-t{from{transform:scale(.6);opacity:0}}
+/* 23-12 : zone de vacances (Réglages, et question dans tirage et métiers) */
+#rzon{display:flex;gap:6px}
+#rzon button{flex:1 1 0;min-width:0;display:grid!important;place-items:center;text-align:center!important;padding:0!important;height:42px;border:0;border-radius:10px;background:var(--t-sf,#fff);color:var(--t-tx,#1c1c1e);font:600 16px Hyperlegible,system-ui,sans-serif;cursor:pointer}
+#rzon button.on{background:#007aff;color:#fff}
+.rzt{margin:6px 14px 0;font-size:13px;line-height:1.35;color:var(--t-mu,#6d6d72)}
+.zonq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em;margin:.5em 0;font-size:.85em}

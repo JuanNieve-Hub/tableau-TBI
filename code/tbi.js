@@ -12,7 +12,7 @@ const R6=n=>+(+n).toFixed(6);
 const ndec=n=>{const s=String(R6(n));return s.includes('.')?s.split('.')[1].length:0};
 function fmt(n,dec){n=R6(n);if(dec==null)dec=ndec(n);let[i,d]=Math.abs(n).toFixed(dec).split('.');i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return(n<0?'−':'')+i+(d?','+d:'')}
 const parseN=s=>parseFloat(String(s).replace(/[\s ]/g,'').replace(',','.'));
-function timeUp(){document.querySelector('.tmo')?.remove();const o=document.createElement('div');o.className='tmo';o.innerHTML='<div><span class=ic-alarm-clock></span><br>Temps écoulé !</div><small>Touchez l\'écran pour fermer</small>';o.onclick=()=>o.remove();document.body.appendChild(o);
+function timeUp(nom){/* 23-12 lot 3 : plusieurs minuteurs, les noms des minuteurs terminés s'ajoutent */const av=document.querySelector('.tmo'),N=(av&&av._n||[]).concat(nom?[nom]:[]);av?.remove();const o=document.createElement('div');o.className='tmo';o._n=N;o.innerHTML='<div><span class=ic-alarm-clock></span><br>'+(N.length?'<b class="tmo-n">'+N.map(esc).join(' · ')+'</b><br>':'')+'Temps écoulé !</div><small>Touchez l\'écran pour fermer</small>';o.onclick=()=>o.remove();document.body.appendChild(o);
  try{const c=new(window.AudioContext||window.webkitAudioContext)();for(let k=0;k<3;k++)[[988,0],[784,.22],[988,.44],[1319,.66]].forEach(([f,t])=>{const T0=c.currentTime+k*1.3+t,os=c.createOscillator(),g=c.createGain();os.type='triangle';os.frequency.value=f;os.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,T0);g.gain.exponentialRampToValueAtTime(.7,T0+.02);g.gain.exponentialRampToValueAtTime(.001,T0+.21);os.start(T0);os.stop(T0+.22)})}catch(e){}}
 function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.3,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.3);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}}
 
@@ -89,22 +89,32 @@ const chk=(k,l,on)=>`<label><input type="checkbox" data-k="${k}" ${on?'checked':
 const getChk=(b,keys)=>keys.filter(k=>$(`[data-k="${k}"]`,b)?.checked);
 
 /* ================= CLASSE ================= */
+/* 23-12 lot 3 : premier « Minuteur N » libre, fenêtres et encadrés confondus */
+function minNom(){const P=store.get('ep',{}),K=Object.keys(P).filter(k=>k.split('~')[0]=='minuteur'&&P[k].on),L=$$('#wins .win').filter(x=>x._id=='minuteur'&&x._etat).map(x=>x._etat().nom).concat(K.map(k=>(store.get('epmin'+k.slice(8),null)||{}).nom));for(let i=2;;i++)if(!L.includes('Minuteur '+i))return'Minuteur '+i}
 T('minuteur',{t:'Minuteur',i:'<span class=ic-hourglass></span>',c:'cl',w:430,h:560,init(b,w,arg){
  b.innerHTML=`<div class="col"><svg viewBox="0 0 100 100" style="width:9em"><circle cx="50" cy="50" r="48" fill="#f3f3f3" stroke="#bbb"/><path class="sec" fill="#e53935"/><circle cx="50" cy="50" r="4" fill="#333"/></svg><div class="huge disp" style="font-size:3.2em">05:00</div>
  <div class="row center">${[1,2,3,5,10,15,20].map(m=>`<button data-s="${m*60}">${m} min</button>`).join('')}</div>
  <div class="row center"><button data-d="-60">−1 min</button><button data-d="60">+1 min</button><button data-d="-10">−10 s</button><button data-d="10">+10 s</button></div>
- <div class="row center"><button class="pri go"><span class=ic-play></span> Démarrer</button><button class="rs"><span class=ic-rotate-ccw></span> Remettre</button></div></div>`;
+ <div class="row center"><button class="pri go"><span class=ic-play></span> Démarrer</button><button class="rs"><span class=ic-rotate-ccw></span> Remettre</button></div>
+ <div class="row center mnr"><input class="mnom" maxlength="24" placeholder="Nom (facultatif)" aria-label="Nom du minuteur" autocomplete="off" spellcheck="false"><button class="mplus" title="Ouvrir un autre minuteur à côté"><span class=ic-plus></span> Autre minuteur</button></div></div>`;
+ /* 23-12 lot 3 : plusieurs minuteurs, chacun sa fenêtre et son nom ; un nouveau se place à côté des autres */
+ const ni=$('.mnom',b),nom=()=>ni.value.trim(),ti=arg&&arg.t||'Minuteur',titre=()=>$('.wt',w).innerHTML='<span class=ic-hourglass></span> '+esc(nom()||ti);ni.oninput=titre;
+ const frr=$$('#wins .win').filter(x=>x!=w&&x._id=='minuteur'&&!x.classList.contains('ed-anc'));
+ if(frr.length||arg&&arg.n){if(!(arg&&(arg.t||arg.ep)))ni.value=minNom();const V=frr.filter(x=>!x.classList.contains('mn')&&x.offsetWidth).map(x=>x.getBoundingClientRect());
+  if(V.length){const F=freeR(),W=w.offsetWidth,H=w.offsetHeight,x0=w.offsetLeft,y=Math.max(F.t,Math.min(V[0].top,F.b-H-6)),ok=x=>V.every(q=>x>=q.right+6||x+W<=q.left-6||y>=q.bottom+6||y+H<=q.top-6),C=[x0,F.l+6,F.r-W-6,...V.flatMap(q=>[q.right+8,q.left-W-8])].filter(x=>x>=F.l&&x+W<=F.r&&ok(x)).sort((p,q)=>Math.abs(p-x0)-Math.abs(q-x0));
+   if(C.length){w.style.left=C[0]+'px';w.style.top=y+'px'}else{const d=36*V.length;w.style.left=Math.max(F.l,Math.min(F.r-W,x0+d))+'px';w.style.top=Math.max(F.t,Math.min(F.b-H,y+d))+'px'}}}
+ $('.mplus',b).onclick=()=>{w.classList.remove('max');const n=openTool('minuteur',{n:1});n.classList.remove('max')};
  let total=300,left=300,end=0,iv=null;const disp=$('.disp',b),sec=$('.sec',b),go=$('.go',b);
  const draw=()=>{const c=Math.ceil(left);disp.textContent=String(Math.floor(c/60)).padStart(2,'0')+':'+String(c%60).padStart(2,'0');
   const f=total?left/total:0,a=f*2*Math.PI;sec.setAttribute('d',f>.9999?'M50,2 A48,48 0 1,1 49.99,2 Z':`M50,50 L50,2 A48,48 0 ${a>Math.PI?1:0},1 ${50+48*Math.sin(a)},${50-48*Math.cos(a)} Z`);w.classList.toggle('alarm',left<=0&&total>0)};
  const stop=()=>{clearInterval(iv);iv=null;go.innerHTML='<span class=ic-play></span> Démarrer'};
  const set=s=>{stop();total=left=Math.max(0,s);draw()};
  b.addEventListener('click',e=>{const d=e.target.dataset;if(d.s)set(+d.s);if(d.d){const n=Math.max(0,left+ +d.d);if(iv){end+= +d.d*1000;total=Math.max(total,n)}else{total=left=n}draw()}});
- go.onclick=()=>{if(iv){stop();return}if(left<=0)return;end=Date.now()+left*1000;go.innerHTML='<span class=ic-pause></span> Pause';iv=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);draw();if(left<=0){stop();timeUp()}},100)};
+ go.onclick=()=>{if(iv){stop();return}if(left<=0)return;end=Date.now()+left*1000;go.innerHTML='<span class=ic-pause></span> Pause';iv=setInterval(()=>{left=Math.max(0,(end-Date.now())/1000);draw();if(left<=0){stop();timeUp(nom())}},100)};
  $('.rs',b).onclick=()=>set(total);w._clean=stop;w._mini={txt:()=>disp.textContent,on:()=>!!iv,tog:()=>go.click()};draw();if(arg&&arg.p)set(+arg.p)/* 14-12 : préréglé sans démarrer (outil ancré) */;if(arg&&arg.s){w._go=x=>{set(x);go.click()};w._go(arg.s)}
  /* 23-12 lot 1 : état repris de / rendu à l'encadré épinglé */
- w._etat=()=>({tot:total,left:iv?Math.max(0,(end-Date.now())/1000):left,end:iv?end:0});
- if(arg&&arg.ep){total=arg.ep.tot;left=arg.ep.end?Math.max(0,(arg.ep.end-Date.now())/1000):arg.ep.left;draw();if(arg.ep.end&&left>0)go.click()}}});
+ w._etat=()=>({nom:nom(),tot:total,left:iv?Math.max(0,(end-Date.now())/1000):left,end:iv?end:0});
+ if(arg&&arg.ep){ni.value=arg.ep.nom||'';total=arg.ep.tot;left=arg.ep.end?Math.max(0,(arg.ep.end-Date.now())/1000):arg.ep.left;draw();if(arg.ep.end&&left>0)go.click()}titre()}});
 
 T('chrono',{t:'Chronomètre',i:'<span class=ic-timer></span>',c:'cl',w:460,h:330,init(b,w){
  b.innerHTML=`<div class="huge disp">00:00,0</div><div class="row center"><button class="pri go"><span class=ic-play></span> Démarrer</button><button class="tour"><span class=ic-flag></span> Temps</button><button class="rs"><span class=ic-rotate-ccw></span></button></div><div class="tours list" style="font-size:.9em"></div>`;
@@ -148,9 +158,13 @@ function bindListe(b,after){const ta=$('.ta',b),ab=$('.abs',b);
 /* 23-12 lot 1 : tirage qui se souvient. Journal des tirages de la période (store 'tir') :
    {k: période, h:[{n: prénom, d: date, x:[absents], q: début du tour avant ce tirage}], e:{prénom: rang du 1er tirage où il était dans la liste}, r: début du tour}.
    Tout se recalcule depuis le journal : annuler = retirer la dernière ligne. Remise à zéro à chaque période (la précédente reste lisible, store 'tirp'). */
-const TIR=(()=>{const PER={C:['2026-09-01','2026-11-02','2027-01-04','2027-02-22','2027-04-19'],A:['2026-09-01','2026-11-02','2027-01-04','2027-03-01','2027-04-26'],B:['2026-09-01','2026-11-02','2027-01-04','2027-03-08','2027-05-03']};
- const zone=()=>PER[store.get('zone','C')]?store.get('zone','C'):'C';
- const per=()=>{const d=today();return d<'2026-08-25'||d>'2027-07-10'?null:'2026-P'+Math.max(1,PER[zone()].filter(x=>x<=d).length)};
+/* 23-12 : calendrier par zone (Réglages › Zone de vacances). Une ligne = rentrée puis reprises de Toussaint, Noël, hiver, printemps ; ajouter une ligne par zone et par an. X = Corse, outre-mer : pas de calendrier. */
+const TIR=(()=>{const PER={
+  A:['2026-09-01','2026-11-02','2027-01-04','2027-03-01','2027-04-26','2027-09-02','2027-11-08','2028-01-03','2028-03-06','2028-05-09'],
+  B:['2026-09-01','2026-11-02','2027-01-04','2027-03-08','2027-05-03','2027-09-02','2027-11-08','2028-01-03','2028-02-21','2028-04-24'],
+  C:['2026-09-01','2026-11-02','2027-01-04','2027-02-22','2027-04-19','2027-09-02','2027-11-08','2028-01-03','2028-02-28','2028-05-02'],X:[]};
+ const choisie=()=>!!PER[store.get('zone',null)],zone=()=>choisie()?store.get('zone','C'):'C';
+ const per=()=>{const d=today(),y=+d.slice(0,4)-(d.slice(5)<'08-25'?1:0),L=PER[zone()].filter(x=>x>=y+'-08-25'&&x<(y+1)+'-08-25');return!L.length||d>(y+1)+'-07-10'?null:y+'-P'+Math.max(1,L.filter(x=>x<=d).length)};
  const neuf=()=>({k:per(),h:[],e:{},r:0});
  const sauve=t=>{store.set('tir',t);document.dispatchEvent(new Event('tbi-tir'))};
  const lit=()=>{let t=store.get('tir',null);if(!t||!Array.isArray(t.h))return neuf();if(!t.h.length)return{...t,k:per()};
@@ -169,17 +183,24 @@ const TIR=(()=>{const PER={C:['2026-09-01','2026-11-02','2027-01-04','2027-02-22
   occ=true;const D=presents();let k=0;const iv=setInterval(()=>{if(++k<=14)return anime(pick(D),false);clearInterval(iv);occ=false;
    const t=lit(),q=t.r;let U=urne(t);if(!U.length){t.r=t.h.length;U=urne(t)}if(!U.length)return;const n=choix(t,U);
    eleves().forEach(x=>{if(t.e[x]==null)t.e[x]=t.h.length});t.h.push({n,d:today(),x:absToday().filter(x=>x!=n),q});sauve(t);anime(n,true)},70)};
+ /* 23-12 lot 3 : semaine de vacances ? (lundi 'AAAA-MM-JJ' ; semaines entières avant chaque reprise de PER, et l'été) */
+ const vac=l=>{const m=l.slice(5);if(m>='07-04'&&m<='08-28')return true;const J=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};return PER[zone()].some(s=>s.slice(5,7)!='09'&&l>=J(s,-16)&&J(l,4)<s)};
  const dernier=()=>{const h=lit().h,z=h[h.length-1];return z&&z.d==today()?z.n:null};
  const annule=()=>{if(occ||!dernier())return null;const t=lit(),z=t.h.pop();t.r=Math.min(z.q||0,t.h.length);for(const n in t.e)if(t.e[n]>t.h.length)t.e[n]=t.h.length;sauve(t);return z.n};
  const renomme=(o,v)=>['tir','tirp'].forEach(c=>{const t=store.get(c,null);if(!t||!t.h)return;t.h.forEach(z=>{if(z.n==o)z.n=v;if(z.x)z.x=z.x.map(n=>n==o?v:n)});if(t.e&&t.e[o]!=null){t.e[v]=t.e[o];delete t.e[o]}store.set(c,t)});
- return{lit,bilan,tire,annule,dernier,renomme,urne,unTour,zone,
+ return{vac,choisie,lit,bilan,tire,annule,dernier,renomme,urne,unTour,zone,
   setTour:v=>{store.set('tirsr',!!v);const t=lit();t.r=t.h.length;sauve(t)},setZone:z=>{const t=lit();store.set('zone',z);t.k=per();sauve(t)},zero:()=>sauve(neuf()),nouveauTour:()=>{const t=lit();t.r=t.h.length;sauve(t)}}})();
+/* zone pas encore choisie : la question s'affiche dans les outils qui en dépendent, puis disparaît */
+const ZON={A:'Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon, Poitiers',B:'Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, Normandie, Orléans-Tours, Reims, Rennes, Strasbourg',C:'Créteil, Montpellier, Paris, Toulouse, Versailles',X:'Corse et outre-mer : les vacances ne sont pas prises en compte'};
+const zonB=()=>Object.keys(ZON).map(z=>`<button type="button" data-zone="${z}" title="${ZON[z]}" class="${TIR.choisie()&&z==TIR.zone()?'on':''}">${z=='X'?'Autre':z}</button>`).join('');
+const zonQ=()=>TIR.choisie()?'':`<div class="zonq">Votre zone de vacances ? ${zonB()}</div>`;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-zone]');if(t)TIR.setZone(t.dataset.zone)});
 T('tirage',{t:'Tirage',i:'<span class=ic-target></span>',c:'cl',w:640,h:460,init(b,w){
- b.innerHTML=`<div class="row center"><button class="pri go"><span class=ic-target></span> Tirer au sort</button><button class="tan" title="Le dernier tirage du jour ne compte plus"><span class=ic-undo-2></span> Annuler ce tirage</button><button class="tpb"><span class=ic-chart-column></span> Participation</button><button class="edb"><span class=ic-pencil></span> Liste</button></div><div class="row center tsr">${chk('sr','chacun passe une fois avant de recommencer',TIR.unTour())}<button class="reset"><span class=ic-rotate-ccw></span> Nouveau tour</button></div>${listeEd}<div class="huge nm" style="margin:.3em 0;font-size:3.5em">?</div><div class="center rest" style="font-size:.7em;color:var(--t-mu,#666)"></div><div class="center deja" style="font-size:.75em;color:var(--t-mu,#666)"></div><div class="tpa" hidden></div>`;
+ b.innerHTML=`<div class="row center"><button class="pri go"><span class=ic-target></span> Tirer au sort</button><button class="tan" title="Le dernier tirage du jour ne compte plus"><span class=ic-undo-2></span> Annuler ce tirage</button><button class="tpb"><span class=ic-chart-column></span> Participation</button><button class="edb"><span class=ic-pencil></span> Liste</button></div><div class="row center tsr">${chk('sr','chacun passe une fois avant de recommencer',TIR.unTour())}<button class="reset"><span class=ic-rotate-ccw></span> Nouveau tour</button></div>${listeEd}<div class="huge nm" style="margin:.3em 0;font-size:3.5em">?</div><div class="center rest" style="font-size:.7em;color:var(--t-mu,#666)"></div><div class="center deja" style="font-size:.75em;color:var(--t-mu,#666)"></div><div class="tpa" hidden></div><div class="zoni"></div>`;
  const nm=$('.nm',b),pa=$('.tpa',b);let anc=false;
  const panneau=()=>{if(pa.hidden)return;const old=store.get('tirp',null),t=anc&&old?old:TIR.lit(),B=TIR.bilan(t,eleves()).sort((x,y)=>y.a-x.a||x.n.localeCompare(y.n,'fr')),N=t.h.length;
-  pa.innerHTML=`<div class="tph"><b>${anc&&old?'Période précédente':'Depuis le début de la période'} : ${N} tirage${N>1?'s':''}</b>${old&&old.h.length?`<button class="tpo">${anc?'Période en cours':'Période précédente'}</button>`:''}${anc&&old?'':`<label>Zone <select class="tpz">${['A','B','C'].map(z=>`<option ${z==TIR.zone()?'selected':''}>${z}</option>`).join('')}</select></label><button class="tp0"><span class=ic-rotate-ccw></span> Remettre à zéro</button>`}</div><div class="tpl">${B.map(x=>`<div><b>${esc(x.n)}</b><span>${x.c} fois</span><span>${x.o?Math.round(100*x.c/x.o)+' %':'–'}</span><i style="--v:${x.o?Math.round(100*x.c/x.o):0}%"></i></div>`).join('')}</div><div class="tpn">En tête : ceux qui attendent depuis le plus longtemps. % = part des tirages où l'élève est sorti quand il était présent.</div>`};
- const upd=()=>{const t=TIR.lit(),j=today(),J=t.h.filter(z=>z.d==j).map(z=>z.n),na=absToday().length,T1=TIR.unTour();
+  pa.innerHTML=`<div class="tph"><b>${anc&&old?'Période précédente':'Depuis le début de la période'} : ${N} tirage${N>1?'s':''}</b>${old&&old.h.length?`<button class="tpo">${anc?'Période en cours':'Période précédente'}</button>`:''}${anc&&old?'':`<button class="tp0"><span class=ic-rotate-ccw></span> Remettre à zéro</button>`}</div><div class="tpl">${B.map(x=>`<div><b>${esc(x.n)}</b><span>${x.c} fois</span><span>${x.o?Math.round(100*x.c/x.o)+' %':'–'}</span><i style="--v:${x.o?Math.round(100*x.c/x.o):0}%"></i></div>`).join('')}</div><div class="tpn">En tête : ceux qui attendent depuis le plus longtemps. % = part des tirages où l'élève est sorti quand il était présent.</div>`};
+ const upd=()=>{$('.zoni',b).innerHTML=zonQ();const t=TIR.lit(),j=today(),J=t.h.filter(z=>z.d==j).map(z=>z.n),na=absToday().length,T1=TIR.unTour();
   $('.rest',b).textContent=[T1?`${TIR.urne(t).length} restant(s) dans ce tour`:'Plus un élève attend, plus il a de chances',na?`${na} absent${na>1?'s':''}`:''].filter(Boolean).join(' · ');
   $('.deja',b).textContent=J.length?'Aujourd\'hui : '+J.join(' · ')+'.':'';$('.tan',b).disabled=!J.length;$('.reset',b).style.display=T1?'':'none';panneau()};
  $('.go',b).onclick=()=>TIR.tire(n=>nm.textContent=n);
@@ -187,8 +208,57 @@ T('tirage',{t:'Tirage',i:'<span class=ic-target></span>',c:'cl',w:640,h:460,init
  $('.tpb',b).onclick=()=>{pa.hidden=!pa.hidden;$('.tpb',b).classList.toggle('on',!pa.hidden);panneau()};
  $('[data-k=sr]',b).onchange=e=>TIR.setTour(e.target.checked);$('.reset',b).onclick=()=>TIR.nouveauTour();
  pa.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.classList.contains('tpo')){anc=!anc;panneau()}if(t.classList.contains('tp0'))askYes(t,'Effacer les tirages de la période ?',()=>{TIR.zero();nm.textContent='?'})});
- pa.addEventListener('change',e=>{if(e.target.classList.contains('tpz'))TIR.setZone(e.target.value)});
  tantQue(w,'tbi-tir',upd);bindListe(b,()=>document.dispatchEvent(new Event('tbi-tir')));upd()}});
+
+/* 23-12 lot 3 : métiers de la classe. store 'met' = {L:[{id,n: nom,k: nombre d'élèves}], mode:'rot'|'tir', auto, vue:'el'|'met',
+   w: lundi du dernier calcul, a: élève qui a le 1er métier (rotation), i: son rang, al:{id métier:[élèves]} et alw: lundi du tirage, c:{élève: fois servi avant ce tirage}, p:{élève: métier précédent}}.
+   Rotation : liste d'élèves fixe, les étiquettes descendent d'un cran par semaine de classe (lundi, vacances sautées par TIR.vac). */
+const MET=(()=>{const iso=d=>d.toLocaleDateString('sv'),plus=(l,n)=>{const d=new Date(l+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+ const lundi=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+ const DEF=[['Distribution',2],['Tableau',1],['Date',1],['Chef de rang',2],['Lumières et portes',1],['Bibliothèque',1],['Balayage',2],['Messager',1]];
+ const sauve=m=>{store.set('met',m);document.dispatchEvent(new Event('tbi-met'))};
+ const cale=m=>{const E=eleves();if(!E.length)return 0;let i=E.indexOf(m.a);if(i<0)i=Math.min(m.i||0,E.length-1);m.a=E[i];m.i=i;return i};
+ const decale=(m,n)=>{const N=eleves().length;if(!N)return;const i=((cale(m)+n)%N+N)%N;m.i=i;m.a=eleves()[i]};
+ const lit=()=>{let m=store.get('met',null);const l=lundi();if(!m||!Array.isArray(m.L)){m={L:DEF.map(([n,k],i)=>({id:i+1,n,k})),mode:'rot',auto:true,vue:'el',w:l,a:null,i:0,al:{},alw:null,c:{},p:{}};cale(m);store.set('met',m);return m}
+  if(m.w<l){let n=0;for(let x=plus(m.w,7);x<=l;x=plus(x,7))if(!TIR.vac(x))n++;m.w=l;if(m.auto&&m.mode=='rot'&&n)decale(m,n);store.set('met',m)}
+  cale(m);return m};
+ const prochain=()=>{let x=plus(lundi(),7);for(let i=0;i<12&&TIR.vac(x);i++)x=plus(x,7);return x};
+ /* une place par élève demandé : [{m: métier, e: élève ou null}] */
+ const places=m=>{const E=eleves(),i=cale(m);let j=0;return m.L.flatMap(x=>Array.from({length:x.k},(_,q)=>{const e=m.mode=='rot'?(E.length?E[(i+j)%E.length]:null):((m.al[x.id]||[])[q]||null);j++;return{m:x,e:e&&E.includes(e)?e:null}}))};
+ /* tirage : d'abord ceux qui ont eu le moins de métiers, en évitant de redonner le même. Retirer dans la même semaine remplace le tirage. */
+ const tire=()=>{const m=lit(),E=eleves(),l=lundi();if(!E.length)return;if(m.alw&&m.alw!=l){m.p={};for(const id in m.al)m.al[id].forEach(n=>{m.c[n]=(m.c[n]||0)+1;m.p[n]=+id})}
+  const S=m.L.flatMap(x=>Array(x.k).fill(x.id)),O=shuffle(E).sort((a,b)=>(m.c[a]||0)-(m.c[b]||0));let best=null;const Q=S.map((_,j)=>O[j%O.length]);
+  for(let t=0;t<60;t++){const R=shuffle(Q),r=R.filter((n,j)=>m.p[n]==S[j]).length;if(!best||r<best.r)best={r,R};if(!r)break}
+  m.al={};S.forEach((id,j)=>(m.al[id]=m.al[id]||[]).push(best.R[j]));m.alw=l;sauve(m)};
+ const renomme=(o,v)=>{const m=store.get('met',null);if(!m)return;if(m.a==o)m.a=v;for(const id in m.al)m.al[id]=m.al[id].map(n=>n==o?v:n);['c','p'].forEach(k=>{if(m[k]&&m[k][o]!=null){m[k][v]=m[k][o];delete m[k][o]}});store.set('met',m)};
+ return{lit,sauve,decale,places,tire,renomme,lundi,prochain}})();
+T('metiers',{t:'Métiers',i:'<span class=ic-briefcase></span>',c:'cl',w:820,h:640,init(b,w){b.classList.add('me');let cfg=false,anim='';
+ const jour=l=>new Date(l+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}).replace(/^1 /,'1er ');
+ const seg=(k,v,L)=>`<span class="me-s">${L.map(([x,t])=>`<button data-${k}="${x}" class="${x==v?'on':''}">${t}</button>`).join('')}</span>`;
+ const r=()=>{const m=MET.lit(),E=eleves(),A=absToday(),l=MET.lundi(),V=TIR.vac(l),rot=m.mode=='rot';
+  if(!E.length){b.innerHTML='<div class="center" style="margin:auto"><p>Il faut d\'abord la liste des élèves.</p><button class="pri" data-x="classe"><span class=ic-users></span> Ma classe</button></div>';return}
+  const nom=n=>`<b class="${A.includes(n)?'abs':''}" ${A.includes(n)?'title="Absent aujourd\'hui"':''}>${esc(n)}</b>`;
+  if(cfg){b.innerHTML=`<div class="row center">${seg('mode',m.mode,[['rot','Rotation'],['tir','Tirage au sort']])}<button class="pri" data-x="cfg"><span class=ic-check></span> Terminé</button></div>
+   ${rot?`<div class="row center me-o">${chk('auto','avancer d\'un cran chaque lundi de classe',m.auto)}<label>Premier métier chez <select class="me-a">${E.map(n=>`<option ${n==m.a?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>`:''}
+   <div class="me-l">${m.L.map((x,i)=>`<div data-i="${i}"><button data-x="up" title="Monter" ${i?'':'disabled'}><span class=ic-chevron-up></span></button><input class="me-n" value="${esc(x.n)}" maxlength="30" aria-label="Métier" autocomplete="off"><button data-x="moins" title="Un élève de moins" ${x.k<2?'disabled':''}><span class=ic-minus></span></button><span class="me-k">${x.k} élève${x.k>1?'s':''}</span><button data-x="plus" title="Un élève de plus" ${x.k>9?'disabled':''}><span class=ic-plus></span></button><button data-x="sup" title="Supprimer"><span class=ic-trash-2></span></button></div>`).join('')}</div>
+   <div class="row center"><button data-x="add"><span class=ic-plus></span> Ajouter un métier</button></div>`;return}
+  const P=MET.places(m),vide=!rot&&!P.some(p=>p.e),nv=!rot&&!vide&&!V&&m.alw!=l;
+  const info=rot?(m.auto?(V?'Vacances · ':'')+'Prochain changement : lundi '+jour(MET.prochain()):'Changement à la main'):vide?'Aucun tirage pour l\'instant':nv?'Nouvelle semaine : tirage à refaire':'Tirage de la semaine du '+jour(m.alw);
+  let H;if(m.vue=='met')H=`<div class="me-c">${m.L.map(x=>`<div><span>${esc(x.n)}</span>${P.filter(p=>p.m==x).map(p=>p.e?nom(p.e):'<b>…</b>').join('')}</div>`).join('')}</div>`;
+  else H=`<div class="me-e" style="--n:${Math.ceil(E.length/(E.length>12?2:1))}">${E.map(n=>`<div>${nom(n)}<span>${P.filter(p=>p.e==n).map(p=>`<i>${esc(p.m.n)}</i>`).join('')}</span></div>`).join('')}</div>`;
+  b.innerHTML=`<div class="row center">${rot?'<button data-x="rec" title="Remonter les métiers d\'un cran"><span class=ic-chevron-up></span> Reculer</button><button data-x="av" title="Descendre les métiers d\'un cran"><span class=ic-chevron-down></span> Avancer</button>':'<button class="pri" data-x="tire"><span class=ic-dices></span> Tirer au sort</button>'}${seg('vue',m.vue,[['el','Par élève'],['met','Par métier']])}<button data-x="cfg"><span class=ic-settings></span> Régler</button></div><div class="center me-i${nv?' nv':''}">${info}</div>${zonQ()}<div class="${anim}">${H}</div>`;anim=''};
+ b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const m=MET.lit(),x=t.dataset.x,d=t.closest('[data-i]'),i=d?+d.dataset.i:-1;
+  if(t.dataset.mode){m.mode=t.dataset.mode;return MET.sauve(m)}if(t.dataset.vue){m.vue=t.dataset.vue;return MET.sauve(m)}
+  if(x=='classe')return openTool('classe');if(x=='cfg'){cfg=!cfg;return r()}
+  if(x=='av'||x=='rec'){MET.decale(m,x=='av'?1:-1);anim='me-'+x;return MET.sauve(m)}
+  if(x=='tire'){const go=()=>{anim='me-t';MET.tire()};return m.alw==MET.lundi()&&MET.places(m).some(p=>p.e)?askYes(t,'Refaire le tirage de cette semaine ?',go):go()}
+  if(x=='plus')m.L[i].k++;else if(x=='moins')m.L[i].k--;else if(x=='up')m.L.splice(i-1,0,m.L.splice(i,1)[0]);
+  else if(x=='sup')return askYes(t,'Supprimer « '+esc(m.L[i].n)+' » ?',()=>{const z=MET.lit(),id=m.L[i].id;z.L=z.L.filter(q=>q.id!=id);delete z.al[id];MET.sauve(z)});
+  else if(x=='add'){m.L.push({id:Math.max(0,...m.L.map(q=>q.id))+1,n:'Nouveau métier',k:1});MET.sauve(m);const n=$$('.me-n',b).pop();if(n){n.focus();n.select()}return}
+  else return;MET.sauve(m)});
+ b.addEventListener('change',e=>{const m=MET.lit(),t=e.target;if(t.dataset.k=='auto')m.auto=t.checked;else if(t.classList.contains('me-a')){m.a=t.value;m.i=eleves().indexOf(t.value)}
+  else if(t.classList.contains('me-n')){const x=m.L[+t.closest('[data-i]').dataset.i],v=t.value.trim();if(!v){t.value=x.n;return}x.n=v;store.set('met',m);return}else return;MET.sauve(m)});
+ tantQue(w,'tbi-met',r);tantQue(w,'tbi-tir',r);tantQue(w,'visibilitychange',()=>{if(!cfg)r()});r()}});
 
 T('groupes',{t:'Groupes',i:'<span class=ic-users></span>',c:'cl',w:720,h:520,init(b){
  b.innerHTML=`<div class="row"><select class="md"><option value="t">Groupes de</option><option value="n">Nombre de groupes :</option></select><input type="number" class="k" value="4" min="1" max="12"><button class="pri go"><span class=ic-shuffle></span> Former</button><button class="edb"><span class=ic-pencil></span> Liste</button></div>${listeEd}<div class="grpcards out"></div>`;
@@ -1551,13 +1621,13 @@ T('nav',{t:'Navigateur',i:'<span class=ic-compass></span>',c:'cl',w:1300,h:780,i
  zm();wv.src=HOME;u.value=HOME}});
 
 ['numeration','glisse','fractions','fdec','droite'].forEach(k=>TOOLS[k]&&(TOOLS[k].fit=1));
-const MENU={cl:['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','homo','temps','natures','ponct','dico','roue'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles']};
+const MENU={cl:['minuteur','chrono','tirage','groupes','metiers','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','homo','temps','natures','ponct','dico','roue'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles']};
 const menu=$('#menu');let curM=null;
 function showMenu(m){if(curM==m){menu.classList.remove('open');curM=null;return}if(cv.classList.contains('on'))toggleDraw(false);curM=m;
  if(m=='fond'){const FK=Math.min(store.get('subfond',0),2),FL=[[['blanc','<span class=fsw-b></span> Blanc'],['seyes','<span class=ic-notebook></span> Seyes'],['lignage','<span class=fsw-l></span> Lignage adapté'],['quad','<span class=ic-grid-3x3></span> Quadrillage'],['points','<span class=ic-grip></span> Pointillés'],['vert','<span class=fsw-v></span> Tableau vert'],['noir','<span class=fsw-n></span> Noir']],FD2L.c,FD2L.p][FK];menu.innerHTML=`<div class="tabs">${['<span class=ic-notebook></span> Fonds','<span class=ic-brush></span> Coloriages','<span class=ic-image></span> Paysages'].map((t,i)=>`<button data-sub="${i}" data-sm="fond" class="${i==FK?'on':''}">${t}</button>`).join('')}</div>`+FL.map(([k,l])=>`<button data-bg="${k}">${l}</button>`).join('')+(FK>0?`<div class="lab">${(FK==1?FD2L.c:FD2L.p).length?'':'Aucune image. '}Ajoutez vos images (PNG, JPG, SVG…) dans le dossier de données › Fonds › ${FK==1?'Coloriages':'Paysages'} : le nom du fichier devient le nom du fond.</div>`:'')+(FK==0&&window._infMB?window._infMB():'')+(FK==0?`<div class="lab">Taille des carreaux <input type="range" id="usz" min="8" max="30" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14}"></div>`:'');
   if($('#usz'))$('#usz').oninput=e=>{document.documentElement.style.setProperty('--u',e.target.value+'px');store.set('u',e.target.value)}}
  else if(m=='ln')menu.innerHTML='<div class="lab">Raccourcis (s\'ouvrent dans le tableau)</div>'+liens().map((l,i)=>`<button data-ln="${i}"><b>${icoH(l.i)}</b>${esc(l.t)}</button>`).join('')+'<button data-tool="liens"><b><span class=ic-plus></span></b>Ajouter / gérer</button>';
- else if(m=='cl'){const SUB=[['<span class=ic-wrench></span> Classe',['minuteur','chrono','tirage','groupes','travail','bruit','des','date','score','texte','mental','webcam']],['<span class=ic-book-open></span> Français',MENU.fr],['<span class=ic-calculator></span> Maths',[...MENU.ma,'polygones','angles','solides']],['<span class=ic-earth></span> Monde et arts',['cartes','avent','musee','nav']]],k=Math.min(store.get('subcl',0),SUB.length-1);
+ else if(m=='cl'){const SUB=[['<span class=ic-wrench></span> Classe',['minuteur','chrono','tirage','groupes','metiers','travail','bruit','des','date','score','texte','mental','webcam']],['<span class=ic-book-open></span> Français',MENU.fr],['<span class=ic-calculator></span> Maths',[...MENU.ma,'polygones','angles','solides']],['<span class=ic-earth></span> Monde et arts',['cartes','avent','musee','nav']]],k=Math.min(store.get('subcl',0),SUB.length-1);
   SUB[0][1]=SUB[0][1].concat(MENU.clx||[]);SUB[3][1]=SUB[3][1].concat(MENU.mdx||[]);const vis=window._mvis||(()=>1);
   menu.innerHTML=`<div class="tabs">${SUB.map((t,i)=>`<button data-sub="${i}" data-sm="cl" class="${i==k?'on':''}">${t[0]}</button>`).join('')}</div>`+SUB[k][1].filter(vis).map(id=>`<button data-tool="${id}"><b>${TOOLS[id].i}</b>${TOOLS[id].t}</button>`).join('')}
  else menu.innerHTML=MENU[m].filter(window._mvis||(()=>1)).map(id=>`<button data-tool="${id}"><b>${TOOLS[id].i}</b>${TOOLS[id].t}</button>`).join('');if(m=='cl'||m=='jx')menu.insertAdjacentHTML('beforeend','<button class="xadd" data-xadd><b><span class=ic-plus></span></b>'+(m=='jx'?'Ajouter un jeu':'Ajouter un outil')+'</button>');menu.insertAdjacentHTML('afterbegin','<button class="xcl" title="Fermer"><span class=ic-x></span></button>');menu.classList.add('open')}
@@ -2825,38 +2895,41 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
  const ferme=b=>{if(!b.classList.contains('epo-on'))return;b.classList.remove('epo-on');clearTimeout(b._t);put(b.dataset.ep)};
  const ouvre=b=>{b.classList.add('epo-on');clearTimeout(b._t);b._t=setTimeout(()=>ferme(b),7000);put(b.dataset.ep)};
  /* contenu de chaque encadré */
+ /* 23-12 lot 3 : plusieurs minuteurs épinglés, clés 'minuteur', 'minuteur~2'… 'minuteur~6' (états 'epmin', 'epmin~2'…) */
+ const base=id=>id.split('~')[0];
+ const mLibre=()=>{const k=['','~2','~3','~4','~5','~6'].map(x=>'minuteur'+x).find(k=>!epOn(k));if(!k)toast('6 minuteurs épinglés au maximum');return k};
  const MK={
   date(c){c.innerHTML='<span class=epv></span>';const v=$('.epv',c),f=()=>{const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(v.textContent!=t)v.textContent=t};f();const iv=setInterval(f,1000);return{fin:()=>clearInterval(iv)}},
   tirage(c){c.innerHTML='<button class=epb title="Tirer un élève au sort"><span class=ic-target></span></button><span class=epv>?</span>';const v=$('.epv',c);let anim=false;
    const f=()=>{if(!anim)v.textContent=TIR.dernier()||'?';put('tirage')};$('.epb',c).onclick=()=>TIR.tire((n,ok)=>{anim=!ok;v.textContent=n;if(ok)put('tirage')});
    document.addEventListener('tbi-tir',f);f();return{fin:()=>document.removeEventListener('tbi-tir',f)}},
-  minuteur(c,b){let s=store.get('epmin',null)||{tot:300,left:300,end:0};if(s.end&&s.end<Date.now())s={tot:s.tot,left:s.tot,end:0};
-   c.innerHTML='<button class=epb></button><span class=epv></span>';const v=$('.epv',c),g=$('.epb',c),sv=()=>store.set('epmin',s),reste=()=>s.end?Math.max(0,(s.end-Date.now())/1000):s.left;let on=null;
-   const f=()=>{const r=reste();if(s.end&&r<=0){s.end=0;s.left=0;sv();timeUp()}const t=mmss(s.end?r:s.left);if(v.textContent!=t)v.textContent=t;if(on!==!!s.end){on=!!s.end;g.innerHTML=on?'<span class=ic-pause></span>':'<span class=ic-play></span>';g.title=on?'Pause':'Démarrer'}b.classList.toggle('ep-fin',!s.end&&s.left<=0)};
+  minuteur(c,b,id){const K='epmin'+id.slice(8);let s=store.get(K,null)||{tot:300,left:300,end:0};if(s.end&&s.end<Date.now())s={...s,left:s.tot,end:0};
+   c.innerHTML='<button class=epb></button>'+(s.nom?`<small class=epn>${esc(s.nom)}</small>`:'')+'<span class=epv></span>';const v=$('.epv',c),g=$('.epb',c),sv=()=>store.set(K,s),reste=()=>s.end?Math.max(0,(s.end-Date.now())/1000):s.left;let on=null;
+   const f=()=>{const r=reste();if(s.end&&r<=0){s.end=0;s.left=0;sv();timeUp(s.nom)}const t=mmss(s.end?r:s.left);if(v.textContent!=t)v.textContent=t;if(on!==!!s.end){on=!!s.end;g.innerHTML=on?'<span class=ic-pause></span>':'<span class=ic-play></span>';g.title=on?'Pause':'Démarrer'}b.classList.toggle('ep-fin',!s.end&&s.left<=0)};
    g.onclick=()=>{if(s.end){s.left=reste();s.end=0}else{if(s.left<=0)s.left=s.tot;if(s.left<=0)return;s.end=Date.now()+s.left*1000}sv();f()};
    const plus=d=>{const n=Math.max(0,reste()+d);if(s.end){s.end=Date.now()+n*1000;s.tot=Math.max(s.tot,n)}else s.tot=s.left=n;sv();f()};
    f();const iv=setInterval(f,200);
-   return{fin:()=>clearInterval(iv),etat:()=>({...s,left:reste()}),opt:[['−1 min',()=>plus(-60)],['+1 min',()=>plus(60)],['<span class=ic-rotate-ccw></span>',()=>{s={tot:s.tot,left:s.tot,end:0};sv();f()},'Remettre au départ']]}},
+   return{fin:()=>clearInterval(iv),etat:()=>({...s,left:reste()}),opt:[['−1 min',()=>plus(-60)],['+1 min',()=>plus(60)],['<span class=ic-rotate-ccw></span>',()=>{s={...s,left:s.tot,end:0};sv();f()},'Remettre au départ'],['<span class=ic-plus></span>',()=>{const k=mLibre();if(!k)return;store.set('epmin'+k.slice(8),{nom:minNom(),tot:s.tot,left:s.tot,end:0});ajoute(k)},'Ajouter un autre minuteur']]}},
   score(c){const f=()=>{const E=store.get('equipes',['Équipe 1','Équipe 2','Équipe 3','Équipe 4']),S=store.get('scores',[]);c.innerHTML=E.map((e,i)=>`<button class="eps" data-i="${i}" title="Ajouter un point : ${esc(e)}"><small>${esc(e)}</small><b>${+S[i]||0}</b></button>`).join('');put('score')};
    const k=e=>{const t=e.target.closest('.eps');if(!t)return;const S=store.get('scores',[]),i=+t.dataset.i;for(let j=0;j<=i;j++)S[j]=+S[j]||0;S[i]++;store.set('scores',S);document.dispatchEvent(new Event('tbi-score'))};
    c.addEventListener('click',k);document.addEventListener('tbi-score',f);f();return{fin:()=>document.removeEventListener('tbi-score',f)}}};
- const cree=id=>{const[ic,nom]=EPN[id],b=document.createElement('div');b.className='ep';b.dataset.ep=id;
+ const cree=id=>{const[ic,nom]=EPN[base(id)],b=document.createElement('div');b.className='ep';b.dataset.ep=id;
   b.innerHTML=`<span class="epi" title="Afficher : ${nom}"><span class=ic-${ic}></span></span><span class="epc" title="Toucher : options · Glisser : déplacer"></span><span class="epo"></span>`;document.body.appendChild(b);EL[id]=b;
-  b.classList.toggle('ep-m',!!(lire()[id]||{}).m);const m=b._m=MK[id]($('.epc',b),b),O=$('.epo',b);
+  b.classList.toggle('ep-m',!!(lire()[id]||{}).m);const m=b._m=MK[base(id)]($('.epc',b),b,id),O=$('.epo',b);
   [...(m.opt||[]).map(x=>[x[0],x[1],x[2],1]),['<span class=ic-maximize></span>',()=>agrandir(id),'Ouvrir en grand'],['<span class=ic-eye-off></span>',()=>mini(id,true),'Masquer (garder l\'icône)'],['<span class=ic-pin-off></span>',()=>retire(id),'Dépingler']].forEach(([h,f,t,reste])=>{const k=document.createElement('button');k.innerHTML=h;k.title=t||k.textContent;k.onclick=()=>{f();if(!b.isConnected)return;reste?ouvre(b):ferme(b)};O.appendChild(k)});
   drag(b,(dx,dy,s)=>{if(!b._mv&&Math.hypot(dx,dy)<7)return;b._mv=1;const[x,y]=pose(b,s.x+dx,s.y+dy);ecr(id,{x:x/innerWidth,y:y/innerHeight})},()=>{b._mv=0;return{x:b.offsetLeft,y:b.offsetTop}});
   b.addEventListener('click',e=>{if(e.target.closest('button')||b._mv)return;if(b.classList.contains('ep-m'))return mini(id,false);b.classList.contains('epo-on')?ferme(b):ouvre(b)});
   b.addEventListener('dblclick',e=>{e.stopPropagation();if(!e.target.closest('button')&&!b._mv){ferme(b);libre(id)}});
   b.style.opacity=opa()/100;put(id)};
  const mini=(id,m)=>{ecr(id,{m});EL[id].classList.toggle('ep-m',m);put(id)};
- const ajoute=id=>{ecr(id,{on:1,m:false});if(EL[id])detruit(id);cree(id);coches()};
+ const ajoute=id=>{ecr(id,{on:1,m:false,...(id.includes('~')&&!epOn(id)?{x:null,y:null}:{})});if(EL[id])detruit(id);cree(id);coches()};
  const detruit=id=>{const b=EL[id];if(!b)return;clearTimeout(b._t);b._m.fin();b.remove();delete EL[id]};
  const retire=id=>{ecr(id,{on:0});detruit(id);coches()};
  /* minuteur ouvert depuis son encadré : l'encadré s'efface, puis reprend l'état de la fenêtre à sa fermeture */
- const agrandir=id=>{if(id!='minuteur'){const o=$$('#wins .win').find(w=>w._id==id&&!w.classList.contains('ed-anc')&&!w.classList.contains('mn'));if(o){o.style.zIndex=++zTop;return}openTool(id);return}
-  const e=EL[id]._m.etat();detruit(id);const w=openTool(id,{ep:e}),c=w._clean,g=()=>{if(w.isConnected)store.set('epmin',w._etat())};addEventListener('pagehide',g);
-  w._clean=()=>{const s=w._etat();c&&c();removeEventListener('pagehide',g);if(w._pris)return;if(epOn(id)&&!EL[id]){store.set('epmin',s);cree(id)}}};
- const epingle=(id,w)=>{if(id=='minuteur')store.set('epmin',w._etat());if(id=='score')store.set('scores',w._etat());
+ const agrandir=id=>{if(base(id)!='minuteur'){const o=$$('#wins .win').find(w=>w._id==id&&!w.classList.contains('ed-anc')&&!w.classList.contains('mn'));if(o){o.style.zIndex=++zTop;return}openTool(id);return}
+  const e=EL[id]._m.etat();detruit(id);const K='epmin'+id.slice(8),w=openTool('minuteur',{ep:e}),c=w._clean,g=()=>{if(w.isConnected)store.set(K,w._etat())};w._epk=id;addEventListener('pagehide',g);
+  w._clean=()=>{const s=w._etat();c&&c();removeEventListener('pagehide',g);if(w._pris)return;if(epOn(id)&&!EL[id]){store.set(K,s);cree(id)}}};
+ const epingle=(id,w)=>{if(id=='minuteur'){id=w._epk||mLibre();if(!id)return;store.set('epmin'+id.slice(8),w._etat())}if(id=='score')store.set('scores',w._etat());
   if(id=='tirage'){/* l'encadré lit le même journal */}
   w._pris=1;w._clean&&w._clean();w.remove();ajoute(id);document.dispatchEvent(new Event('tbi-score'))};
  addEventListener('pointerdown',e=>{Object.values(EL).forEach(b=>{if(!b.contains(e.target))ferme(b)})},true);
@@ -2864,9 +2937,10 @@ T('quiz',{t:'Quiz par équipes',i:'<span class=ic-circle-help></span>',c:'jx',w:
  const SP=$('#rsetp'),op0=$$('#rsetp .rlab').find(x=>x.querySelector('#rbopv')),h='<div class="rlab">Outils épinglés</div>'+Object.keys(EPN).map(id=>`<button data-o="ep:${id}" title="Petit encadré déplaçable">${EPN[id][1]}</button>`).join('')+'<div class="rlab">Opacité des outils épinglés <b id="rclkopv"></b></div><input type="range" id="rclkop" min="20" max="100" step="5" title="Opacité des outils épinglés">';
  op0?op0.insertAdjacentHTML('beforebegin',h):SP.insertAdjacentHTML('beforeend',h);
  const opa=()=>Math.min(100,Math.max(20,+store.get('clkop',100)||100)),r=$('#rclkop'),ap=()=>{r.value=opa();$('#rclkopv').textContent=opa()+' %';Object.values(EL).forEach(b=>b.style.opacity=opa()/100)};ap();r.oninput=()=>{store.set('clkop',+r.value);ap()};
- const coches=()=>$$('#rsetp [data-o^="ep:"]').forEach(k=>k.classList.toggle('on',epOn(k.dataset.o.slice(3))));
- const o=window._opt;window._opt=k=>{if(k&&k.startsWith('ep:')){const id=k.slice(3);epOn(id)?retire(id):ajoute(id);return}o(k);coches()};
- Object.keys(EPN).forEach(id=>{if(epOn(id))try{cree(id)}catch(e){console.warn('épingle',id,e)}});coches();
+ const tous=b=>Object.keys(lire()).filter(k=>base(k)==b&&epOn(k));
+ const coches=()=>$$('#rsetp [data-o^="ep:"]').forEach(k=>k.classList.toggle('on',tous(k.dataset.o.slice(3)).length>0));
+ const o=window._opt;window._opt=k=>{if(k&&k.startsWith('ep:')){const id=k.slice(3),L=tous(id);L.length?L.forEach(retire):ajoute(id);return}o(k);coches()};
+ Object.keys(EPN).flatMap(tous).forEach(id=>{try{cree(id)}catch(e){console.warn('épingle',id,e)}});coches();
  addEventListener('resize',()=>Object.keys(EL).forEach(put));
  window._ep={epingle,retire,ajoute}}
 
@@ -3052,7 +3126,7 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const add=()=>{const ni=$('.cle-ni',cu),v=ni.value.replace(/\s+/g,' ').trim();if(!v)return ni.focus();const L=eleves();if(L.some(n=>n.toLowerCase()==v.toLowerCase()))return toast(v+' est déjà dans la liste');L.push(v);sv(L,'<span class=ic-check></span> '+esc(v)+' ajouté(e)');$('.cle-ni',cu).focus()};
  cu.addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('cle-n'))return;const L=eleves(),i=+t.dataset.i,o=L[i],v=t.value.replace(/\s+/g,' ').trim();if(o==null)return upd();
   if(!v||v==o){t.value=o;return}if(L.some((n,j)=>j!=i&&n.toLowerCase()==v.toLowerCase())){t.value=o;return toast(v+' est déjà dans la liste')}
-  L[i]=v;absMap(l=>l.map(n=>n==o?v:n));TIR.renomme(o,v);sv(L,'<span class=ic-check></span> '+esc(o)+' → '+esc(v))});
+  L[i]=v;absMap(l=>l.map(n=>n==o?v:n));TIR.renomme(o,v);MET.renomme(o,v);sv(L,'<span class=ic-check></span> '+esc(o)+' → '+esc(v))});
  cu.addEventListener('keydown',e=>{if(e.key!='Enter')return;if(e.target.classList.contains('cle-ni')){e.preventDefault();add()}else if(e.target.classList.contains('cle-n')){e.preventDefault();e.target.blur()}});
  cu.addEventListener('click',e=>{const x=e.target.closest('.cle-x');if(x){const L=eleves(),i=+x.dataset.i,o=L[i];if(o==null)return;askYes(x,'Retirer '+esc(o)+' ?',()=>{const L2=eleves(),j=L2.indexOf(o);if(j<0)return;L2.splice(j,1);absMap(l=>l.filter(n=>n!=o));sv(L2,esc(o)+' retiré(e)')});return}if(e.target.closest('.cle-ab'))add()});
  const prev=()=>{const P=elParse(ta.value);pv.innerHTML=ta.value.trim()?(P.length?`${P.length} prénom${P.length>1?'s':''} reconnu${P.length>1?'s':''} : ${P.map(esc).join(' · ')}`:'Aucun prénom reconnu'):''};
@@ -3062,8 +3136,9 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const cl=$('.clr',b);cl.onclick=()=>askYes(cl,'Vider la liste des élèves ?',()=>{store.set('eleves',' ');store.set('abs',{d:today(),l:[]});store.set('elt',Date.now());elSync(true);upd()});
  upd()}});
  const SP=$('#rsetp'),an=$$('#rsetp .rlab').find(x=>x.textContent.trim()=='Annotations')||$$('#rsetp .rlab').find(x=>x.querySelector('#rbopv'));
- const h='<div class="rlab">Classe <b id="clnb"></b></div><button id="clImp" title="Coller la liste des élèves copiée depuis un tableur"><span class=ic-users></span> Importer la classe</button>';
+ const h='<div class="rlab">Classe <b id="clnb"></b></div><button id="clImp" title="Coller la liste des élèves copiée depuis un tableur"><span class=ic-users></span> Importer la classe</button><div class="rlab">Zone de vacances</div><div id="rzon"></div><div class="rzt"></div>';
  an?an.insertAdjacentHTML('beforebegin',h):SP.insertAdjacentHTML('beforeend',h);
+ {const z=()=>{$('#rzon').innerHTML=zonB();$('.rzt',SP).textContent=TIR.choisie()?ZON[TIR.zone()]:'À choisir : sert au tirage et aux métiers'};z();document.addEventListener('tbi-tir',z)}
  $('#clImp').onclick=()=>{SP.classList.remove('open');openTool('classe')};
  {const n=eleves().length;$('#clnb').textContent=n?'('+n+')':''}}
 

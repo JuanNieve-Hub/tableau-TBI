@@ -47,7 +47,8 @@ const ETAPES=[
  {p:'documents',c:'.ios-seg',t:'Le document du jour',x:'Un document nommé avec la date du jour (ex. « Lundi 4 janvier 2027 ») s\'ouvre quand on passe en Diapo. Les PDF du dossier des diaporamas fonctionnent aussi.'},
  {p:'reglages',c:'.rb2 .rset',t:'Réglages',x:'Diaporama, classe, apparence, extensions et cette visite.'},
  {p:'reglages',c:'#rEnf',av:regl,t:'Mode enfant',x:'Quand un élève vient au tableau : les boutons du haut des fenêtres et des jeux passent en bas, à sa portée.'},
-{p:'reglages',c:'#rsetp .th-gr',av:regl,t:'Thème',x:'Change les couleurs de toute l\'appli : fenêtres, menus, quiz, barres.'},
+{p:'reglages',c:'#rzon',av:regl,t:'Zone de vacances',x:'Choisir sa zone (A, B ou C) : le tirage au sort et les métiers suivent alors les bonnes périodes et sautent les vacances.'},
+ {p:'reglages',c:'#rsetp .th-gr',av:regl,t:'Thème',x:'Change les couleurs de toute l\'appli : fenêtres, menus, quiz, barres.'},
  {p:'reglages',c:'#rsetp .th-dl',av:regl,t:'Mode daltonien',x:'Couleurs sûres pour chaque type de daltonisme, avec un sigle sur chaque pastille de couleur.'},
  {p:'reglages',c:'#rExt',av:regl,t:'Outils et extensions',x:'Masquer les outils, jeux et thèmes de quiz inutiles, et ajouter vos extensions (que Claude peut écrire pour vous).'},
  {p:'reglages',c:'#rVis',av:regl,ap:reglF,t:'Rejouer la visite',x:'Rejouer toute la visite ou une seule partie. Bonne utilisation !'}
