@@ -31,7 +31,9 @@ const ETAPES=[
  {p:'barre',c:'#drawbar button[title^="Lasso"]',t:'Lasso et Coller',x:'Entourer une partie du dessin pour la déplacer ou la copier, puis la coller ailleurs.'},
  {p:'barre',c:'.ios-seg',t:'Tableau / Diapo',x:'Passer du tableau blanc au diaporama du jour (touche D). Le document du jour s\'ouvre tout seul.'},
  {p:'barre',c:'#bhid',t:'Masquer la barre',x:'Cache la barre pour libérer tout l\'écran ; la petite flèche reste visible pour la faire revenir.'},
- {p:'barre',c:'.ios-trb',t:'Plein écran',x:'Passer en plein écran ou en revenir (aussi F11).'},
+ /* appli Windows : .bwin = plein écran / fenêtre, .ios-trb = Éteindre ; navigateur : .ios-trb = plein écran */
+ {p:'barre',c:window.tbiApp?'.ios-tr .bwin':'.ios-trb',t:'Plein écran',x:'Passer en plein écran ou en revenir (aussi F11).'},
+ ...(window.tbiApp?[{p:'barre',c:'.ios-trb',t:'Éteindre',x:'Ferme l\'application (une confirmation est demandée).'}]:[]),
  {p:'outils',c:'.rb2 [data-m=cl]',t:'Outils de classe',x:'Minuteur, chrono, tirage au sort, groupes, bruit, carte mentale… ainsi que les outils de français, de maths et « Monde et arts », rangés en onglets.'},
  {p:'outils',c:'#menu',av:menu('cl'),ap:esc,t:'Choisir un outil',x:'Un toucher ouvre l\'outil dans une fenêtre. Les onglets en haut changent de catégorie.'},
  {p:'outils',c:'#wins .win[data-vg] .wh',o:'minuteur',av:()=>ouvrir('minuteur'),ap:fermer,t:'Les fenêtres',x:'Faire glisser la barre de titre pour déplacer la fenêtre. À droite : taille du texte, réduire, plein cadre, fermer. Le bord bas-droit agrandit la fenêtre.'},
