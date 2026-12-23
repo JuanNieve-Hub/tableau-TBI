@@ -43,7 +43,7 @@ function freeR(){const f={l:0,t:0,r:innerWidth,b:innerHeight};document.querySele
 window._freeR=freeR;
 /* 16-12 : une fenêtre agrandie occupe l'espace libre réel (jamais sous une barre) */
 (()=>{let k='';const up=()=>{try{const f=freeR(),r=document.documentElement.style,v=[f.l,f.t,Math.max(200,f.r-f.l),Math.max(150,f.b-f.t)].map(n=>Math.round(n)+'px'),j=v.join();if(j==k)return;k=j;['--frl','--frt','--frw','--frh'].forEach((n,i)=>r.setProperty(n,v[i]))}catch(e){}};setInterval(up,600);addEventListener('resize',()=>setTimeout(up,60));setTimeout(up,300)})();
-const FIT_NO=new Set(['quiz','cartes','musee','nav','web','webcam','liens','avent','captures','dico','texte','classe','roue']);
+const FIT_NO=new Set(['quiz','cartes','musee','nav','web','webcam','liens','avent','captures','dico','texte','classe','roue','places']);
 function openTool(id,arg){if(typeof cv!='undefined'&&cv.classList.contains('on'))toggleDraw(false);const T=TOOLS[id];const w=document.createElement('div');w.className='win c-'+T.c+(id=='web'||id=='nav'||id=='liens'||id=='webcam'?' wnav':'');w._id=id;w._arg=!!arg;
  const FR=freeR(),S=store.get('win_'+id,{}),W=Math.min(S.w||T.w||560,FR.r-FR.l-12),H=Math.min(S.h||T.h||460,FR.b-FR.t-12),off=(nOpen++%6)*32;
  const L0=S.l!=null?Math.max(0,Math.min(innerWidth-160,S.l)):Math.max(6,(innerWidth-W)/2-80+off),T0=S.t!=null?Math.max(0,Math.min(innerHeight-80,S.t)):Math.max(6,(innerHeight-70-H)/2-40+off);
@@ -274,13 +274,13 @@ T('metiers',{t:'Métiers',i:'<span class=ic-briefcase></span>',c:'cl',w:820,h:64
   addEventListener('pointermove',mv);addEventListener('pointerup',fin);addEventListener('pointercancel',fin)});
  tantQue(w,'tbi-met',r);tantQue(w,'tbi-tir',r);tantQue(w,'visibilitychange',()=>{if(!cfg)r()});r()}});
 
-T('groupes',{t:'Groupes',i:'<span class=ic-users></span>',c:'cl',w:720,h:520,init(b){
- b.innerHTML=`<div class="row"><select class="md"><option value="t">Groupes de</option><option value="n">Nombre de groupes :</option></select><input type="number" class="k" value="4" min="1" max="12"><button class="pri go"><span class=ic-shuffle></span> Former</button><button class="edb"><span class=ic-pencil></span> Liste</button></div>${listeEd}<div class="grpcards out"></div>`;
- const go=()=>{if(!eleves().length)return openTool('classe');const L=shuffle(presents()),k=Math.max(1,+$('.k',b).value),n=$('.md',b).value=='t'?Math.max(1,Math.round(L.length/k)):k,G=Array.from({length:n},()=>[]);L.forEach((e,i)=>G[i%n].push(e));
+T('groupes',{t:'Groupes',i:'<span class=ic-users></span>',c:'cl',w:720,h:520,init(b,w,arg){
+ b.innerHTML=`<div class="row"><select class="md"><option value="t">Groupes de</option><option value="n">Nombre de groupes :</option></select><input type="number" class="k" value="4" min="1" max="12"><button class="pri go"><span class=ic-shuffle></span> Former</button><button class="ilp" title="Groupes d'après les tables du plan de classe"><span class=ic-layout-grid></span> Îlots du plan</button><button class="edb"><span class=ic-pencil></span> Liste</button></div>${listeEd}<div class="grpcards out"></div>`;
+ const go=()=>{if(!eleves().length)return openTool('classe');const L=shuffle(presents()),k=Math.max(1,+$('.k',b).value),n=$('.md',b).value=='t'?Math.max(1,Math.round(L.length/k)):k,G=Array.from({length:n},()=>[]);L.forEach((e,i)=>G[i%n].push(e));mt(G)},mt=G=>{
   $('.out',b).innerHTML=G.map((g,i)=>`<div><b>Groupe ${i+1}</b><br>${g.map(esc).join('<br>')}<span class="gsc"><button data-g="-" title="Retirer un point"><span class=ic-minus></span></button><b>0</b><button data-g="+" title="Ajouter un point"><span class=ic-plus></span></button></span></div>`).join('')};
  $('.out',b).addEventListener('click',e=>{const t=e.target.closest('[data-g]');if(!t)return;const v=$('b',t.parentNode),n=Math.max(0,+v.textContent+(t.dataset.g=='+'?1:-1));v.textContent=n;
   const S=$$('.gsc b',b).map(x=>+x.textContent),M=Math.max(...S);$$('.gsc',b).forEach((x,i)=>x.classList.toggle('top',M>0&&S[i]==M))});
- $('.go',b).onclick=go;bindListe(b,go);go()}});
+ $('.go',b).onclick=go;bindListe(b,go);$('.ilp',b).onclick=()=>{const G=plcGroupes(presents());G&&mt(G)};arg&&arg.G?mt(arg.G):go()}});
 
 /* 23-12 lot 4 (pour les collègues) : ateliers, appel, sac. Outils partagés : segments, impression (cadre caché, boîte d'impression du système → papier ou PDF). */
 const l4seg=(k,v,L)=>`<span class="l4-s">${L.map(([x,t])=>`<button data-${k}="${x}" class="${x==v?'on':''}">${t}</button>`).join('')}</span>`;
@@ -303,7 +303,7 @@ T('ateliers',{t:'Ateliers',i:'<span class=ic-repeat></span>',c:'cl',w:900,h:640,
   if(cfg){const sg=E.filter(n=>!m.G.some(g=>g.includes(n))),et=n=>`<button class="atl-e${n==sel?' on':''}${A.includes(n)?' abs':''}" data-n="${esc(n)}">${esc(n)}</button>`;
    b.innerHTML=`<div class="row center">${l4seg('cfg',cfg,[['at','Ateliers'],['gr','Groupes']])}<button class="pri" data-x="fin"><span class=ic-check></span> Terminé</button></div>`+(cfg=='at'
     ?`<div class="l4-l">${m.A.map((x,i)=>`<div data-i="${i}"><button data-x="up" title="Monter" ${i?'':'disabled'}><span class=ic-chevron-up></span></button><input data-f="n" value="${esc(x.n)}" maxlength="40" aria-label="Atelier" autocomplete="off"><input data-f="c" class="lg" value="${esc(x.c)}" maxlength="160" placeholder="Consigne (facultatif)" aria-label="Consigne" autocomplete="off"><button data-x="sup" title="Supprimer" ${m.A.length<2?'disabled':''}><span class=ic-trash-2></span></button></div>`).join('')}</div><div class="row center"><button data-x="add" ${m.A.length>9?'disabled':''}><span class=ic-plus></span> Ajouter un atelier</button></div>`
-    :`<div class="row center"><button data-x="gm" title="Un groupe de moins" ${m.N<2?'disabled':''}><span class=ic-minus></span></button><b class="l4-k">${m.N} groupe${m.N>1?'s':''}</b><button data-x="gp" title="Un groupe de plus" ${m.N>9?'disabled':''}><span class=ic-plus></span></button><button data-x="forme"><span class=ic-shuffle></span> Former au hasard</button></div>
+    :`<div class="row center"><button data-x="gm" title="Un groupe de moins" ${m.N<2?'disabled':''}><span class=ic-minus></span></button><b class="l4-k">${m.N} groupe${m.N>1?'s':''}</b><button data-x="gp" title="Un groupe de plus" ${m.N>9?'disabled':''}><span class=ic-plus></span></button><button data-x="forme"><span class=ic-shuffle></span> Former au hasard</button><button data-x="ilp" title="Groupes d'après les tables du plan de classe"><span class=ic-layout-grid></span> Îlots du plan</button></div>
      ${E.length?`<div class="center l4-i">${sel?'Touchez le groupe où placer '+esc(sel):'Pour déplacer un élève, touchez son prénom puis un groupe'}</div><div class="atl-g">${m.G.map((_,g)=>`<div data-g="${g}"><b>Groupe ${g+1}</b><div>${gr(g).map(et).join('')}</div></div>`).join('')}${sg.length||sel?`<div data-g="-1" class="sg"><b>Sans groupe</b><div>${sg.map(et).join('')}</div></div>`:''}</div>`:'<div class="center l4-i">Sans liste d\'élèves, le planning affiche seulement les numéros de groupes.</div><div class="center"><button data-x="classe"><span class=ic-users></span> Ma classe</button></div>'}`);return}
   const H=m.vue=='plan'?`<table class="l4-t"><tr><th></th>${Array.from({length:K},(_,t)=>`<th class="${t==m.t?'ici':''}">Tour ${t+1}</th>`).join('')}</tr>${m.G.map((_,g)=>`<tr><th>Groupe ${g+1}</th>${Array.from({length:K},(_,t)=>{const x=ATL.at(m,g,t);return`<td class="${t==m.t?'ici':''}">${x?esc(x.n):'–'}</td>`}).join('')}</tr>`).join('')}</table>`
    :`<div class="atl-c">${m.G.map((_,g)=>{const x=ATL.at(m,g,m.t);return`<div><i>Groupe ${g+1}</i><b>${x?esc(x.n):'Pas d\'atelier'}</b>${x&&x.c?`<em>${esc(x.c)}</em>`:''}${gr(g).length?`<p>${gr(g).map(nom).join(', ')}</p>`:''}</div>`}).join('')}</div>`;
@@ -318,6 +318,7 @@ T('ateliers',{t:'Ateliers',i:'<span class=ic-repeat></span>',c:'cl',w:900,h:640,
   if(x=='pr')m.t--;else if(x=='sv')m.t++;else if(x=='t0')m.t=0;
   else if(x=='gp')m.N++;else if(x=='gm')m.N--;
   else if(x=='forme'){if(!presents().length)return toast(eleves().length?'Tout le monde est absent':'Aucun élève dans la liste');const go=()=>{const z=ATL.lit();ATL.forme(z);sel=null;ATL.sauve(z)};return m.G.some(g=>g.length)?askYes(t,'Refaire tous les groupes ?',go):go()}
+  else if(x=='ilp'){const go=()=>{sel=null;plcAteliers()};return m.G.some(g=>g.length)?askYes(t,'Remplacer les groupes ?',go):go()}
   else if(x=='up')m.A.splice(i-1,0,m.A.splice(i,1)[0]);
   else if(x=='sup')return askYes(t,'Supprimer « '+esc(m.A[i].n)+' » ?',()=>{const z=ATL.lit();z.A=z.A.filter(q=>q.id!=m.A[i].id);ATL.sauve(z)});
   else if(x=='add'){m.A.push({id:Math.max(0,...m.A.map(q=>q.id))+1,n:'Nouvel atelier',c:''});ATL.sauve(m);const n=$$('[data-f=n]',b).pop();if(n){n.focus();n.select()}return}
@@ -325,6 +326,193 @@ T('ateliers',{t:'Ateliers',i:'<span class=ic-repeat></span>',c:'cl',w:900,h:640,
   else return;ATL.sauve(m)});
  b.addEventListener('change',e=>{const t=e.target,d=t.closest('[data-i]');if(!t.dataset.f||!d)return;const m=ATL.lit(),x=m.A[+d.dataset.i],v=t.value.trim();if(t.dataset.f=='n'&&!v){t.value=x.n;return}x[t.dataset.f]=v;store.set('atl',m)});
  tantQue(w,'tbi-atl',r);tantQue(w,'tbi-cl',()=>{sel=null;r()});r()}});
+
+/* 23-12 lot 5 : plan de classe. store 'plc' = {c: n° du plan ouvert, P:[plan], sep:[[a,b]] paires à séparer (jamais affichées sur le plan)}.
+   plan = {id, n: nom, W, H: taille de la salle (unités libres), f: 1 = vu du bureau (demi-tour), M:[meubles], S:{'<id meuble>.<n° de place>': prénom}, L:[prénoms qui gardent leur place]}
+   meuble = {i: id, k: type (PLC.K), x, y: CENTRE, w, h, r: degrés, n: nom, c: couleur, p: nombre de places, g: n° d'îlot, v: 1 = verrouillé}
+   Ajouter un type de meuble = une ligne dans K : [libellé, largeur, hauteur, places, couleur, plan de dessin (0 = au sol, 1 = meuble, 2 = table)]. */
+const PLC=(()=>{const K={t1:['Table',90,60,1,'bois',2],t2:['Table double',180,60,2,'bois',2],tr:['Table ronde',170,150,4,'bois',2],
+  tab:['Tableau',360,20,0,'blanc',1],bur:['Bureau',160,70,0,'bleu',1],arm:['Armoire',120,50,0,'gris',1],bib:['Bibliothèque',180,40,0,'vert',1],meu:['Meuble bas',150,40,0,'gris',1],ord:['Ordinateur',80,60,0,'bleu',1],evi:['Évier',90,50,0,'bleu',1],
+  coin:['Coin',240,180,0,'jaune',0],porte:['Porte',90,90,0,'blanc',1],fen:['Fenêtre',160,16,0,'bleu',1],aut:['Autre',100,60,0,'rose',1]};
+ const C={bois:'#ecdcc0',blanc:'#ffffff',gris:'#dde1e7',bleu:'#cde0f7',vert:'#cbe7d1',jaune:'#f8eab0',rose:'#f6d3da'};
+ const F={l:[1200,800,'Large'],c:[1000,1000,'Carrée'],h:[800,1100,'Profonde']};
+ const rot=(x,y,a)=>{a*=Math.PI/180;return[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]},r2=n=>Math.round(n*100)/100;
+ const boite=(x,y,w,h,r)=>{const a=r*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),u=(w*c+h*s)/2,v=(w*s+h*c)/2;return[x-u,y-v,x+u,y+v]};
+ const bm=m=>boite(m.x,m.y,m.w,m.h,m.r),union=L=>L.reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]);
+ const touche=(a,b,e=0)=>a[0]<b[2]+e-.5&&b[0]<a[2]+e-.5&&a[1]<b[3]+e-.5&&b[1]<a[3]+e-.5;
+ const places=m=>{if(!m.p)return[];const R=m.p>3||(m.k=='tr'&&m.p>2)?2:1,N=Math.ceil(m.p/R),w=m.w/N,h=m.h/R;return Array.from({length:m.p},(_,s)=>{const l=Math.floor(s/N),nb=l==R-1?m.p-N*(R-1):N,cx=(s%N-(nb-1)/2)*w,[dx,dy]=rot(cx,(l-(R-1)/2)*h,m.r);return{k:m.i+'.'+s,m,x:m.x+dx,y:m.y+dy,w,h,r:m.r}})};
+ const sieges=p=>p.M.flatMap(places),nid=p=>Math.max(0,...p.M.map(m=>m.i))+1,ngr=p=>Math.max(0,...p.M.map(m=>m.g||0))+1;
+ const meuble=(p,k,x,y,o)=>{const d=K[k],m={i:nid(p),k,x,y,w:d[1],h:d[2],r:0,n:d[3]?'':d[0],c:d[4],p:d[3],...o};p.M.push(m);return m};
+ const borne=(p,L)=>{if(!L.length)return;const b=union(L.map(bm)),dx=b[2]-b[0]>p.W?p.W/2-(b[0]+b[2])/2:b[0]<0?-b[0]:b[2]>p.W?p.W-b[2]:0,dy=b[3]-b[1]>p.H?p.H/2-(b[1]+b[3])/2:b[1]<0?-b[1]:b[3]>p.H?p.H-b[3]:0;L.forEach(m=>{m.x=r2(m.x+dx);m.y=r2(m.y+dy)})};
+ const net=p=>{const ok=new Set(sieges(p).map(s=>s.k));for(const k in p.S)if(!ok.has(k))delete p.S[k];const N=Object.values(p.S);p.L=p.L.filter(n=>N.includes(n));return p};
+ /* dispositions de départ : remplacent les tables, gardent les autres meubles */
+ const D={rang:'Rangées',i4:'Îlots de 4',i6:'Îlots de 6',u:'En U'};
+ const dispo=(p,t,n)=>{p.M=p.M.filter(m=>!m.p);p.S={};p.L=[];n=Math.max(1,n);const T0=150,av=p.H-T0-30;
+  if(t=='rang'){const B=Math.max(1,Math.min(Math.ceil(n/4),n>30?4:3,Math.floor((p.W-20)/240))),gx=Math.min(90,(p.W-40-B*180)/Math.max(1,B-1)),R=Math.ceil(n/(2*B)),py=Math.min(130,(av-60)/Math.max(1,R-1)),x0=p.W/2-(B*180+(B-1)*gx)/2;
+   for(let i=0;i<n;i++){const l=Math.floor(i/(2*B)),c=i%(2*B);meuble(p,'t1',r2(x0+45+c*90+Math.floor(c/2)*gx),r2(T0+30+l*py))}}
+  else if(t=='u'){let q=n;for(let l=0;q>0&&l<4;l++){const bm=Math.max(1,Math.floor((p.W-120)/90)-3*l),Y=p.H-70-l*130,sm=Math.max(0,Math.floor((Y-30-T0)/90)),X=bm*45;let b=l?Math.min(q,bm):Math.min(bm,Math.max(1,q-2*Math.min(sm,Math.round(q/4)))),c=Math.min(q-b,2*sm);
+    for(let i=0;i<b;i++)meuble(p,'t1',p.W/2+(i-(b-1)/2)*90,Y);const Xb=l?X:b*45;for(let i=0;i<c;i++)meuble(p,'t1',p.W/2+(i%2?1:-1)*(Xb-30),Y-75-Math.floor(i/2)*90,{r:90});q-=b+c}}
+  else{const s=t=='i6'?6:4,co=s/2,k=Math.ceil(n/s),iw=co*90,cx=Math.max(1,Math.min(k,Math.ceil(Math.sqrt(k*1.4)),Math.floor((p.W-20)/(iw+30)))),L=Math.ceil(k/cx),px=Math.min(iw+140,(p.W-40-iw)/Math.max(1,cx-1)),py=Math.min(280,(av-120)/Math.max(1,L-1));let r=n;
+   for(let i=0;i<k;i++){const z=Math.ceil(r/(k-i));r-=z;const l=Math.floor(i/cx),nb=l==L-1?k-cx*(L-1):cx,X=p.W/2+(i%cx-(nb-1)/2)*px,Y=T0+60+l*py,g=ngr(p);for(let j=0;j<z;j++)meuble(p,'t1',r2(X+(j%co-(co-1)/2)*90),r2(Y-30+Math.floor(j/co)*60),{g})}}
+  p.M.forEach(m=>borne(p,[m]))};
+ const neuf=(m,n)=>{const p={id:Math.max(0,...m.P.map(q=>q.id))+1,n,W:1200,H:800,f:0,M:[],S:{},L:[]};meuble(p,'tab',600,20);meuble(p,'bur',120,80);meuble(p,'porte',1145,55);dispo(p,'rang',eleves().length||24);return p};
+ const lit=()=>{let m=store.get('plc',null);if(!m||!Array.isArray(m.P)||!m.P.length){m={c:0,P:[],sep:[]};m.P.push(neuf(m,'Plan 1'))}m.sep=m.sep||[];m.c=Math.max(0,Math.min(m.c||0,m.P.length-1));return m};
+ const sauve=m=>{store.set('plc',m);document.dispatchEvent(new Event('tbi-plc'))};
+ const renomme=(o,v)=>{const m=store.get('plc',null);if(!m||!m.P)return;const f=n=>n==o?v:n;m.P.forEach(p=>{for(const k in p.S)p.S[k]=f(p.S[k]);p.L=p.L.map(f)});m.sep=(m.sep||[]).map(c=>c.map(f));sauve(m)};
+ /* voisins : même îlot, ou tables à moins de 30 unités (côte à côte ; pas d'un rang à l'autre) */
+ const voisins=p=>{const L=sieges(p),B=L.map(s=>boite(s.x,s.y,s.w,s.h,s.r)),V={};L.forEach(s=>V[s.k]=[]);for(let i=0;i<L.length;i++)for(let j=0;j<i;j++)if((L[i].m.g&&L[i].m.g==L[j].m.g)||L[i].m==L[j].m||touche(B[i],B[j],30)){V[L[i].k].push(L[j].k);V[L[j].k].push(L[i].k)}return V};
+ /* groupes d'après les tables : même îlot ou tables collées, de haut en bas puis de gauche à droite */
+ const ilots=(p,N)=>{const T=p.M.filter(m=>m.p),B=T.map(bm),G=T.map((_,i)=>i),z=i=>G[i]==i?i:G[i]=z(G[i]);for(let i=0;i<T.length;i++)for(let j=0;j<i;j++)if((T[i].g&&T[i].g==T[j].g)||touche(B[i],B[j],8))G[z(i)]=z(j);
+  const R={};T.forEach((m,i)=>{const g=R[z(i)]=R[z(i)]||{b:B[i],e:[]};g.b=union([g.b,B[i]]);places(m).forEach(s=>{const n=p.S[s.k];if(n&&N.includes(n))g.e.push(n)})});
+  return Object.values(R).filter(g=>g.e.length).sort((a,b)=>Math.abs(a.b[1]-b.b[1])>40?a.b[1]-b.b[1]:a.b[0]-b.b[0]).map(g=>g.e)};
+ /* placement au hasard : places gardées intactes, puis échanges tant qu'une paire à séparer est voisine. Renvoie [élèves sans place, paires encore voisines] */
+ const hasard=(m,p)=>{const E=eleves(),V=voisins(p),K0=Object.keys(V),S={};for(const k in p.S)if(p.L.includes(p.S[k])&&E.includes(p.S[k]))S[k]=p.S[k];const G=Object.values(S),lib=shuffle(K0.filter(k=>!S[k])),r=shuffle(E.filter(n=>!G.includes(n)));
+  const cp={};m.sep.forEach(([a,b])=>{(cp[a]=cp[a]||[]).push(b);(cp[b]=cp[b]||[]).push(a)});const A={...S};lib.forEach((k,i)=>{if(r[i])A[k]=r[i]});
+  const nb=k=>A[k]&&cp[A[k]]?V[k].filter(v=>cp[A[k]].includes(A[v])).length:0,tot=()=>K0.reduce((s,k)=>s+nb(k),0)/2;let t=tot();
+  for(let i=0;t&&i<6000&&lib.length>1;i++){const bad=lib.filter(nb),a=bad.length?pick(bad):pick(lib),b=pick(lib);if(a==b)continue;[A[a],A[b]]=[A[b],A[a]];const u=tot();if(u<=t||Math.random()<.01)t=u;else[A[a],A[b]]=[A[b],A[a]]}
+  p.S={};for(const k in A)if(A[k])p.S[k]=A[k];return[Math.max(0,r.length-lib.length),t]};
+ /* dessin : attributs dans le SVG (pas de CSS) pour que l'impression soit identique */
+ const taille=(t,L,mx)=>Math.max(9,Math.min(mx,L/(Math.max(3,t.length)*.58)));
+ const dessin=(p,o={})=>{const E=eleves(),dem=p.f?180:0,sel=o.sel||[],txt=(x,y,a,t,fs,c)=>`<text transform="translate(${r2(x)} ${r2(y)}) rotate(${r2(a+dem)})" text-anchor="middle" dominant-baseline="central" font-family="Hyperlegible,Arial,sans-serif" font-weight="700" font-size="${r2(fs)}" fill="${c||'#1d2433'}" pointer-events="none">${esc(t)}</text>`;
+  const un=m=>{const x=-m.w/2,y=-m.h/2,on=sel.includes(m.i),st=on?'stroke="#007aff" stroke-width="4"':'stroke="#4a5260" stroke-width="1.6"',f=C[m.c]||C.gris;let s;
+   if(m.k=='porte')s=`<rect x="${x}" y="${y}" width="${m.w}" height="${m.h}" fill="#fff" fill-opacity="0" ${on?st:'stroke="none"'}/><path d="M${x} ${y}V${-y}A${m.w} ${m.h} 0 0 0 ${-x} ${y}Z" fill="#f4f6f9" stroke="#4a5260" stroke-width="1.6"/><path d="M${x} ${y}V${-y}" stroke="#4a5260" stroke-width="5"/>`;
+   else if(m.k=='tr')s=`<ellipse rx="${m.w/2}" ry="${m.h/2}" fill="${f}" ${st}/>`;
+   else s=`<rect x="${x}" y="${y}" width="${m.w}" height="${m.h}" rx="${m.k=='coin'?14:m.p?7:4}" fill="${f}" ${m.k=='coin'?'fill-opacity=".6" '+(on?st:'stroke="#4a5260" stroke-width="1.6" stroke-dasharray="8 6"'):st}/>`;
+   if(m.k!='tr'&&m.p>1){const R=m.p>3?2:1,N=Math.ceil(m.p/R);for(let i=1;i<N;i++)s+=`<path d="M${r2(x+i*m.w/N)} ${y}V${-y}" stroke="#4a5260" stroke-opacity=".35" stroke-width="1.4"/>`;if(R>1)s+=`<path d="M${x} 0H${-x}" stroke="#4a5260" stroke-opacity=".35" stroke-width="1.4"/>`}
+   if(m.v&&o.salle)s+=`<g transform="translate(${-x-11} ${y+11})"><circle r="9" fill="#4a5260"/><path d="M-4 0h8v5h-8zM-2.5 0v-2.5a2.5 2.5 0 0 1 5 0V0" fill="none" stroke="#fff" stroke-width="1.5"/></g>`;
+   s=`<g data-m="${m.i}" transform="translate(${m.x} ${m.y}) rotate(${m.r})">${s}</g>`;
+   if(m.n&&!m.p){let a=((m.r+(m.h>m.w*1.15?90:0))%180+180)%180;if(a>90)a-=180;const L=Math.max(m.w,m.h)-12,l=Math.min(m.w,m.h),fs=taille(m.n,L,Math.min(22,Math.max(11,l*.8)));
+    s+=txt(m.x,m.y,a,m.n,fs)}
+   places(m).forEach(q=>{const n=p.S[q.k],ok=n&&E.includes(n),a=q.r*Math.PI/180,c=Math.abs(Math.cos(a)),d=Math.abs(Math.sin(a)),L=Math.min(c>.02?q.w/c:1e4,d>.02?q.h/d:1e4)-(m.k=='tr'?22:8),el=o.eleves;
+    if(el)s+=`<rect data-s="${q.k}" x="${-q.w/2+2}" y="${-q.h/2+2}" width="${q.w-4}" height="${q.h-4}" rx="6" transform="translate(${r2(q.x)} ${r2(q.y)}) rotate(${q.r})" fill="${ok&&n==o.pe?'#007aff':'#fff'}" fill-opacity="${ok&&n==o.pe?1:0}" ${o.pe&&!(ok&&n==o.pe)?'stroke="#007aff" stroke-width="2" stroke-dasharray="6 5"':''} style="cursor:${ok?'grab':'pointer'}"/>`;
+    if(ok)s+=txt(q.x,q.y,0,n,taille(n,L,22),n==o.pe?'#fff':'');
+    if(ok&&el&&p.L.includes(n)){const[u,v]=rot(q.w/2-10,-q.h/2+10,q.r);s+=`<g transform="translate(${r2(q.x+u)} ${r2(q.y+v)}) rotate(${dem})" pointer-events="none"><circle r="8" fill="#4a5260"/><path d="M-3.5 0h7v4h-7zM-2 0v-2a2 2 0 0 1 4 0V0" fill="none" stroke="#fff" stroke-width="1.4"/></g>`}});return s};
+  let g='';if(o.salle)g=`<path d="${Array.from({length:Math.floor(p.W/50)},(_,i)=>`M${i*50+50} 0V${p.H}`).join('')}${Array.from({length:Math.floor(p.H/50)},(_,i)=>`M0 ${i*50+50}H${p.W}`).join('')}" stroke="#e6eaf0" stroke-width="1"/>`;
+  g+=[0,1,2].map(z=>p.M.filter(m=>K[m.k][5]==z).map(un).join('')).join('');
+  if(o.salle&&sel.length){const L=p.M.filter(m=>sel.includes(m.i)),b=union(L.map(bm)),v=L.some(m=>m.v);if(L.length>1)g+=`<rect x="${b[0]-8}" y="${b[1]-8}" width="${b[2]-b[0]+16}" height="${b[3]-b[1]+16}" rx="8" fill="none" stroke="#007aff" stroke-width="2" stroke-dasharray="8 6"/>`;
+   if(!v){const bas=b[1]<70,ry=bas?b[3]+38:b[1]-38,rx=(b[0]+b[2])/2;g+=`<path d="M${rx} ${bas?b[3]:b[1]}V${ry}" stroke="#007aff" stroke-width="2"/><g data-h="rot" style="cursor:grab"><circle cx="${rx}" cy="${ry}" r="24" fill="#007aff" fill-opacity="0"/><circle cx="${rx}" cy="${ry}" r="16" fill="#007aff"/><path transform="translate(${rx-9} ${ry-9}) scale(.75)" d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    if(L.length==1){const m=L[0],[u,w]=rot(m.w/2,m.h/2,m.r);g+=`<g data-h="tai" style="cursor:nwse-resize"><circle cx="${m.x+u}" cy="${m.y+w}" r="22" fill="#007aff" fill-opacity="0"/><circle cx="${m.x+u}" cy="${m.y+w}" r="10" fill="#fff" stroke="#007aff" stroke-width="4"/></g>`}}}
+  (o.gd||[]).forEach(([d,v])=>g+=d=='x'?`<path d="M${v} 0V${p.H}" stroke="#ff3b30" stroke-width="1.5"/>`:`<path d="M0 ${v}H${p.W}" stroke="#ff3b30" stroke-width="1.5"/>`);
+  if(o.cad)g+=`<rect x="${Math.min(o.cad[0],o.cad[2])}" y="${Math.min(o.cad[1],o.cad[3])}" width="${Math.abs(o.cad[2]-o.cad[0])}" height="${Math.abs(o.cad[3]-o.cad[1])}" fill="#007aff" fill-opacity=".12" stroke="#007aff" stroke-width="1.5"/>`;
+  return`<rect data-sol="1" x="2" y="2" width="${p.W-4}" height="${p.H-4}" rx="10" fill="#fff" stroke="#4a5260" stroke-width="4"/><g ${p.f?`transform="rotate(180 ${p.W/2} ${p.H/2})"`:''}>${g}</g>`};
+ const svg=(p,o,att='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${p.W} ${p.H}" ${att}>${dessin(p,o)}</svg>`;
+ return{K,C,F,D,rot,r2,bm,union,touche,places,sieges,nid,ngr,meuble,borne,net,dispo,neuf,lit,sauve,renomme,ilots,hasard,dessin,svg,clip:null}})();
+/* groupes tirés du plan ouvert, pour Groupes et Ateliers (null + message si rien d'utilisable) */
+const plcGroupes=N=>{const m=store.get('plc',null),G=m&&m.P&&m.P[m.c||0]?PLC.ilots(m.P[m.c||0],N):[];if(!G.length){toast('Placez d\'abord les élèves dans « Plan de classe »');return null}return G};
+const plcAteliers=()=>{const G=plcGroupes(eleves());if(!G)return false;if(G.length>10){toast('Plus de 10 îlots : trop pour les ateliers',3000);return false}const a=ATL.lit();a.N=G.length;a.G=G;a.t=0;ATL.sauve(a);return true};
+T('places',{t:'Plan de classe',i:'<span class=ic-layout-grid></span>',c:'cl',w:1240,h:820,init(b,w){b.classList.add('l4','plc');
+ let D=PLC.lit(),md=store.get('plcmd','el'),sel=[],pe=null,multi=false,pan='',vue=false,gd=[],cad=null,H=[],R=[],dg=null;const P=()=>D.P[D.c],ins=()=>JSON.stringify([D.P,D.c]);
+ const S=()=>P().M.filter(m=>sel.includes(m.i)),av=L=>{const G=new Set(L.map(m=>m.g).filter(Boolean));return P().M.filter(m=>L.includes(m)||(m.g&&G.has(m.g)))};
+ let moi=false;const garde=()=>{moi=true;PLC.sauve(D);moi=false};
+ const fait=(f,q)=>{const a=ins();f(P());PLC.net(P());if(ins()!=a){H.push(a);if(H.length>80)H.shift();R=[]}garde();q||r()};
+ const temps=(A,B)=>{if(!A.length)return;B.push(ins());[D.P,D.c]=JSON.parse(A.pop());sel=[];pe=null;garde();r()};
+ const bt=(x,ic,t,o='')=>`<button data-x="${x}" ${o}><span class=ic-${ic}></span> ${t}</button>`;
+ const etiq=n=>`<button class="atl-e${n==pe?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`;
+ const attente=()=>{const N=Object.values(P().S);return eleves().filter(n=>!N.includes(n))};
+ const d=()=>{const s=$('.plc-s>svg',b);if(s)s.innerHTML=PLC.dessin(P(),{salle:!vue&&md=='sa',eleves:!vue&&md=='el',sel,pe,gd,cad})};
+ const cote=()=>{const p=P();if(md=='el'){const A=attente(),E=eleves();
+   if(pan=='sep'){const op='<option value="">Choisir…</option>'+E.map(n=>`<option>${esc(n)}</option>`).join('');return`<b>Paires à séparer</b><small>Jamais affichées sur le plan. À régler hors de la vue des élèves.</small><select class="sa" aria-label="Premier élève">${op}</select><select class="sb" aria-label="Deuxième élève">${op}</select>${bt('sadd','plus','Ajouter')}${D.sep.map(([x,y],i)=>`<div class="plc-p"><span>${esc(x)} / ${esc(y)}</span><button data-x="sdel" data-i="${i}" title="Retirer"><span class=ic-x></span></button></div>`).join('')}${bt('sfin','check','Terminé','class="pri"')}`}
+   if(!E.length)return`<b>Élèves</b><small>Il faut d'abord la liste des élèves.</small>${bt('classe','users','Ma classe','class="pri"')}`;
+   return`<b>${A.length?'À placer ('+A.length+')':'Tous placés'}</b><small>${pe?'Touchez une table pour '+esc(pe)+'.':'Glissez un prénom sur une table. Sur une table occupée : échange.'}</small><div class="plc-n">${A.map(etiq).join('')}</div>`}
+  const L=S();if(L.length){const m=L.length==1?L[0]:null,ta=L.filter(x=>x.p);return`<b>${m?esc(PLC.K[m.k][0]):L.length+' éléments'}</b>${m&&!m.p?`<input data-f="n" value="${esc(m.n)}" maxlength="30" placeholder="Nom" aria-label="Nom" autocomplete="off">`:''}${m&&m.p?`<div class="plc-p"><button data-x="pm" title="Une place de moins" ${m.p<2?'disabled':''}><span class=ic-minus></span></button><span>${m.p} place${m.p>1?'s':''}</span><button data-x="pp" title="Une place de plus" ${m.p>7?'disabled':''}><span class=ic-plus></span></button></div>`:''}
+   <div class="plc-c">${Object.keys(PLC.C).map(c=>`<button data-c="${c}" title="Couleur" class="${L.every(x=>x.c==c)?'on':''}" style="--c:${PLC.C[c]}"></button>`).join('')}</div>${bt('fin','check','Terminé','class="pri"')}`}
+  const T=z=>Object.entries(PLC.K).filter(([,v])=>!!v[3]==z).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+  return`<small>Touchez ou glissez un élément dans la salle.</small><b>Tables</b><div class="plc-m">${T(true)}<button data-k="i4">Îlot de 4</button><button data-k="i6">Îlot de 6</button></div><b>Meubles</b><div class="plc-m">${T(false)}</div><b>Disposition toute faite</b><div class="plc-m">${Object.entries(PLC.D).map(([k,v])=>`<button data-d="${k}">${v}</button>`).join('')}</div><b>Forme de la salle</b><div class="plc-m">${Object.entries(PLC.F).map(([k,v])=>`<button data-sf="${k}" class="${p.W==v[0]&&p.H==v[1]?'on':''}">${v[2]}</button>`).join('')}</div>`};
+ const r=()=>{const p=P(),L=S(),z=L.length?'':'disabled',y=pe&&Object.values(p.S).includes(pe);sel=L.map(m=>m.i);const as=$('.plc-a',b),st=as?as.scrollTop:0;
+  b.classList.toggle('vue',vue);
+  b.innerHTML=(vue?'':`<div class="row center">${l4seg('md',md,[['el','Élèves'],['sa','Salle']])}<select class="pl" aria-label="Plan">${D.P.map((q,i)=>`<option value="${i}" ${i==D.c?'selected':''}>${esc(q.n)}</option>`).join('')}</select>${bt('plans','settings','Plans',pan=='plans'?'class="on"':'')}${bt('flip','flip-vertical-2','Retourner','title="Demi-tour : vu des élèves / vu du bureau"')}${bt('imp','printer','Imprimer')}${bt('vue','eye','Afficher','title="Le plan seul, en grand"')}</div>
+   ${pan=='plans'?`<div class="row center"><input data-f="plan" value="${esc(p.n)}" maxlength="40" aria-label="Nom du plan" autocomplete="off">${bt('pn','plus','Nouveau')}${bt('pd','copy','Dupliquer')}${bt('ps','trash-2','Supprimer',D.P.length<2?'disabled':'')}</div>`:''}
+   <div class="row center">${bt('undo','undo-2','Annuler',H.length?'':'disabled')}${bt('redo','redo-2','Rétablir',R.length?'':'disabled')}${md=='sa'
+    ?bt('multi','square-dashed','Sélection multiple',multi?'class="on"':'')+bt('tour','rotate-cw','Tourner',z)+bt('dup','copy-plus','Dupliquer',z)+bt('cop','copy','Copier',z)+bt('col','clipboard-paste','Coller',PLC.clip?'':'disabled')+(L.length>1&&L.every(m=>m.g&&m.g==L[0].g)?bt('degr','ungroup','Dissocier'):bt('gr','group','Grouper',L.length>1?'':'disabled'))+bt('ver',L.length&&L.every(m=>m.v)?'lock-open':'lock',L.length&&L.every(m=>m.v)?'Déverrouiller':'Verrouiller',z)+bt('del','trash-2','Supprimer',z)
+    :bt('has','shuffle','Placer au hasard','class="pri"')+bt('gar',pe&&p.L.includes(pe)?'lock-open':'lock',pe&&p.L.includes(pe)?'Libérer la place':'Garder la place',y?'':'disabled')+bt('ret','x','Retirer',y?'':'disabled')+bt('vid','brush-cleaning','Tout retirer')+bt('sep','split','À séparer',pan=='sep'?'class="on"':'')+bt('vg','users','Vers Groupes')+bt('va','repeat','Vers Ateliers')}</div>`)
+   +`<div class="plc-z">${vue?'':`<div class="plc-a">${cote()}</div>`}<div class="plc-s">${PLC.svg(p,{},'')}</div>${vue?`<button class="plc-v" data-x="vue"><span class=ic-pencil></span> Modifier</button>`:''}</div>`;
+  const a2=$('.plc-a',b);if(a2)a2.scrollTop=st;d()};
+ /* coordonnées dans la salle (demi-tour compris) */
+ const pt=e=>{const s=$('.plc-s>svg',b),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse()),p=P();return p.f?[p.W-q.x,p.H-q.y]:[q.x,q.y]};
+ const dans=e=>{const s=$('.plc-s>svg',b).getScreenCTM(),q=$('.plc-s [data-sol]',b).getBoundingClientRect();return s&&e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom};
+ /* place libre la plus proche d'un point */
+ const libre=(p,L,x,y)=>{const O=p.M.filter(m=>!L.includes(m)&&m.k!='coin').map(PLC.bm),b0=PLC.union(L.map(PLC.bm)),w0=b0[2]-b0[0],h0=b0[3]-b0[1],cx=(b0[0]+b0[2])/2,cy=(b0[1]+b0[3])/2;let bo=null;
+  for(let X=Math.ceil(w0/20)*10+10;X<=p.W-w0/2-10;X+=10)for(let Y=Math.ceil(h0/20)*10+10;Y<=p.H-h0/2-10;Y+=10){const q=Math.hypot(X-x,Y-y);if(bo&&q>=bo[0])continue;const c=[X-w0/2,Y-h0/2,X+w0/2,Y+h0/2];if(!O.some(o=>PLC.touche(o,c)))bo=[q,X,Y]}
+  if(!bo)bo=[0,x,y];L.forEach(m=>{m.x=PLC.r2(m.x+bo[1]-cx);m.y=PLC.r2(m.y+bo[2]-cy)});PLC.borne(p,L)};
+ const ajoute=(k,at)=>fait(p=>{let L;if(k=='i4'||k=='i6'){const c=k=='i4'?2:3,g=PLC.ngr(p);L=Array.from({length:c*2},(_,j)=>PLC.meuble(p,'t1',(j%c)*90,Math.floor(j/c)*60,{g}))}else L=[PLC.meuble(p,k,0,0)];
+  if(at){const u=PLC.union(L.map(PLC.bm)),dx=Math.round((at[0]-(u[0]+u[2])/2)/10)*10,dy=Math.round((at[1]-(u[1]+u[3])/2)/10)*10;L.forEach(m=>{m.x+=dx;m.y+=dy});PLC.borne(p,L)}else libre(p,L,p.W/2,p.H/2);sel=L.map(m=>m.i)});
+ const colle=(src,prox)=>fait(p=>{const G={},L=src.map(s=>{const m={...s,i:PLC.nid(p)};delete m.v;if(m.g)m.g=G[m.g]=G[m.g]||PLC.ngr(p);p.M.push(m);return m}),u=PLC.union(L.map(PLC.bm));libre(p,L,prox?(u[0]+u[2])/2:p.W/2,prox?(u[1]+u[3])/2:p.H/2);sel=L.map(m=>m.i)});
+ const tourne=(L0,a)=>{const u=PLC.union(L0.map(PLC.bm)),cx=(u[0]+u[2])/2,cy=(u[1]+u[3])/2;return L0.map(m=>{const[x,y]=PLC.rot(m.x-cx,m.y-cy,a);return{...m,x:PLC.r2(cx+x),y:PLC.r2(cy+y),r:((Math.round(m.r+a)%360)+360)%360}})};
+ const libres=()=>{const L=S().filter(m=>!m.v);if(!L.length&&sel.length)toast('Élément verrouillé');return L};
+ const pose=(n,k)=>{const p=P(),o=p.S[k];if(o==n)return r();if(o&&eleves().includes(o)&&p.L.includes(o)){toast('La place de '+o+' est gardée');return r()}fait(p=>{const a=Object.keys(p.S).find(x=>p.S[x]==n);if(a){if(o)p.S[a]=o;else delete p.S[a]}p.S[k]=n})};
+ const retire=n=>fait(p=>{for(const k in p.S)if(p.S[k]==n)delete p.S[k]});
+ const act=(x,t)=>{const p=P();
+  if(x=='undo')return temps(H,R);if(x=='redo')return temps(R,H);
+  if(x=='classe')return openTool('classe');if(x=='vue'){vue=!vue;sel=[];pe=null;pan='';return r()}
+  if(x=='flip')return fait(p=>{p.f=p.f?0:1});
+  if(x=='imp')return imprime(p.n,PLC.svg(p,{},`style="display:block;margin:0 auto;max-width:100%;height:${p.W>p.H?165:235}mm"`),p.W>p.H);
+  if(x=='plans'){pan=pan=='plans'?'':'plans';return r()}
+  if(x=='pn'||x=='pd'){fait(()=>{const q=x=='pn'?PLC.neuf(D,'Plan '+(D.P.length+1)):{...JSON.parse(JSON.stringify(p)),id:Math.max(...D.P.map(z=>z.id))+1,n:(p.n+' (copie)').slice(0,40)};D.P.push(q);D.c=D.P.length-1},1);sel=[];pe=null;r();const n=$('[data-f=plan]',b);if(n){n.focus();n.select()}return}
+  if(x=='ps')return askYes(t,'Supprimer « '+esc(p.n)+' » ?',()=>{sel=[];pe=null;const i=D.P.findIndex(q=>q.id==p.id);if(i<0||D.P.length<2)return;fait(()=>{D.P.splice(i,1);D.c=Math.max(0,i-1)})});
+  if(x=='multi'){multi=!multi;return r()}if(x=='fin'){sel=[];return r()}
+  if(x=='tour'){const L=libres();if(!L.length)return;return fait(p=>{tourne(L,L.length==1||L.every(m=>m.g)?45:90).forEach(m=>Object.assign(p.M.find(q=>q.i==m.i),m));PLC.borne(p,p.M.filter(m=>L.some(q=>q.i==m.i)))})}
+  if(x=='cop'){if(!sel.length)return;PLC.clip=JSON.parse(JSON.stringify(S()));toast('Copié');return r()}
+  if(x=='col')return PLC.clip&&colle(PLC.clip,true);if(x=='dup')return sel.length&&colle(JSON.parse(JSON.stringify(S())),true);
+  if(x=='del'){const L=libres();if(!L.length)return;return fait(p=>{p.M=p.M.filter(m=>!L.includes(m));sel=[]})}
+  if(x=='gr')return fait(p=>{const g=PLC.ngr(p);S().forEach(m=>m.g=g)});if(x=='degr')return fait(()=>S().forEach(m=>delete m.g));
+  if(x=='ver')return fait(()=>{const L=S(),v=!L.every(m=>m.v);L.forEach(m=>{if(v)m.v=1;else delete m.v})});
+  if(x=='pp'||x=='pm')return fait(()=>{const m=S()[0],R0=q=>q>3||(m.k=='tr'&&q>2)?2:1,c0=Math.ceil(m.p/R0(m.p)),l0=R0(m.p);m.p+=x=='pp'?1:-1;if(m.k!='tr'){m.w=Math.max(60,Math.round(m.w/c0*Math.ceil(m.p/R0(m.p))/10)*10);m.h=Math.max(40,Math.round(m.h/l0*R0(m.p)/10)*10)}PLC.borne(P(),[m])});
+  if(x=='has'){if(!eleves().length)return openTool('classe');const go=()=>{let z;pe=null;fait(p=>{z=PLC.hasard(D,p)});if(z[0])toast('Il manque '+z[0]+' place'+(z[0]>1?'s':'')+' : ajoutez des tables dans « Salle »',3500);else if(z[1])toast('Consignes de placement pas toutes respectées : réessayez ou espacez les tables',3500)};return Object.values(p.S).some(n=>eleves().includes(n)&&!p.L.includes(n))?askYes(t,'Refaire le placement ?',go):go()}
+  if(x=='vid')return askYes(t,'Retirer les élèves du plan ? Les places gardées restent.',()=>{pe=null;fait(p=>{for(const k in p.S)if(!p.L.includes(p.S[k]))delete p.S[k]})});
+  if(x=='gar')return fait(p=>{p.L=p.L.includes(pe)?p.L.filter(n=>n!=pe):p.L.concat(pe)});if(x=='ret'){const n=pe;pe=null;return retire(n)}
+  if(x=='sep'){pan=pan=='sep'?'':'sep';return r()}if(x=='sfin'){pan='';return r()}
+  if(x=='sadd'){const u=$('.sa',b).value,v=$('.sb',b).value;if(!u||!v||u==v)return toast('Choisissez deux élèves différents');if(!D.sep.some(c=>c.includes(u)&&c.includes(v)))D.sep.push([u,v]);garde();return r()}
+  if(x=='sdel'){D.sep.splice(+t.dataset.i,1);garde();return r()}
+  if(x=='vg'){garde();const G=plcGroupes(presents());if(G)openTool('groupes',{t:'Groupes',G});return}
+  if(x=='va'){garde();const go=()=>{if(plcAteliers()){const o=$$('#wins .win').find(q=>q._id=='ateliers');if(o)o.style.zIndex=++zTop;else openTool('ateliers')}};return ATL.lit().G.some(g=>g.length)?askYes(t,'Remplacer les groupes des ateliers ?',go):go()}};
+ b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled||t.dataset.n!=null||t.dataset.k)return;const q=t.dataset;
+  if(q.x)return act(q.x,t);if(q.md){md=q.md;store.set('plcmd',md);sel=[];pe=null;if(pan=='sep')pan='';return r()}
+  if(q.c)return fait(()=>S().forEach(m=>m.c=q.c));
+  if(q.sf)return fait(p=>{const o=[p.W,p.H],f=PLC.F[q.sf];p.W=f[0];p.H=f[1];p.M.forEach(m=>{m.x=PLC.r2(m.x*p.W/o[0]);m.y=PLC.r2(m.y*p.H/o[1]);PLC.borne(p,[m])})});
+  if(q.d){const go=()=>{pe=null;sel=[];fait(p=>{PLC.dispo(p,q.d,eleves().length||24)})};return P().M.some(m=>m.p)?askYes(t,'Remplacer toutes les tables ? Les élèves seront à replacer.',go):go()}});
+ b.addEventListener('change',e=>{const t=e.target,v=t.value.trim();if(t.classList.contains('pl')){D.c=+t.value;sel=[];pe=null;garde();return r()}
+  if(t.dataset.f=='plan'){if(v)fait(p=>{p.n=v});else t.value=P().n}if(t.dataset.f=='n')fait(()=>{const m=S()[0];if(m)m.n=v})});
+ b.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.f){e.preventDefault();e.target.blur()}});
+ /* étiquette qui suit le doigt (prénom ou meuble de la palette) */
+ const suit=(e,txt,lache,tape)=>{const x0=e.clientX,y0=e.clientY,id=e.pointerId;let g=null;const mv=v=>{if(v.pointerId!=id)return;if(!g){if(Math.hypot(v.clientX-x0,v.clientY-y0)<8)return;g=document.createElement('div');g.className='plc-g';g.textContent=txt;document.body.appendChild(g)}g.style.left=v.clientX+'px';g.style.top=v.clientY+'px'},
+  fin=v=>{if(v.pointerId!=id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',fin);removeEventListener('pointercancel',fin);const m=!!g;g&&g.remove();if(!w.isConnected||v.type=='pointercancel')return;m?lache(v):tape()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',fin);addEventListener('pointercancel',fin)};
+ const surPlace=(n,v)=>{const el=document.elementFromPoint(v.clientX,v.clientY),s=el&&el.closest&&b.contains(el)&&el.closest('[data-s]');pe=null;if(s)return pose(n,s.dataset.s);if(!dans(v)&&Object.values(P().S).includes(n))return retire(n);r()};
+ b.addEventListener('pointerdown',e=>{if(e.button||vue||dg)return;const t=e.target,n=t.closest('[data-n]'),k=t.closest('[data-k]');
+  if(k){e.preventDefault();return suit(e,k.textContent,v=>{if(dans(v))ajoute(k.dataset.k,pt(v))},()=>ajoute(k.dataset.k))}
+  if(n){const N=n.dataset.n;return suit(e,N,v=>surPlace(N,v),()=>{pe=pe==N?null:N;r()})}
+  if(!t.closest('.plc-s>svg'))return;e.preventDefault();if(document.activeElement&&b.contains(document.activeElement))document.activeElement.blur();
+  if(md=='el'){const s=t.closest('[data-s]');if(!s){if(pe){pe=null;r()}return}const q=s.dataset.s,o=P().S[q],N=o&&eleves().includes(o)?o:null;const tape=()=>{if(pe&&pe!=N){const z=pe;pe=null;return pose(z,q)}pe=pe==N?null:N;r()};return N?suit(e,N,v=>surPlace(N,v),tape):tape()}
+  salle(e)});
+ const salle=e=>{const p=P(),h=e.target.closest('[data-h]'),g=e.target.closest('[data-m]'),s=$('.plc-s>svg',b),[x0,y0]=pt(e),av0=ins();try{s.setPointerCapture(e.pointerId)}catch(_){}
+  const add=multi||e.shiftKey||e.ctrlKey;let mode,L0,B0,bouge=false,ote=null,avant=sel.slice();
+  if(h){mode=h.dataset.h;L0=S().map(m=>({...m}))}
+  else if(g){const m=p.M.find(q=>q.i==+g.dataset.m),G=av([m]).map(q=>q.i);if(add){if(sel.includes(m.i))ote=G;else sel=[...new Set(sel.concat(G))]}else if(!sel.includes(m.i))sel=G;mode='dep';L0=S().map(q=>({...q}));if(L0.some(q=>q.v))mode='fixe'}
+  else{mode='cad';if(!add)sel=[]}
+  if(L0&&L0.length)B0=PLC.union(L0.map(PLC.bm));dg=1;d();const id=e.pointerId;
+  const remet=N=>N.forEach(m=>Object.assign(p.M.find(q=>q.i==m.i),m));
+  const mv=v=>{if(v.pointerId!=id)return;const[x,y]=pt(v);let dx=x-x0,dy=y-y0;if(!bouge){if(Math.hypot(v.clientX-e.clientX,v.clientY-e.clientY)<6)return;bouge=true}
+   if(mode=='cad'){cad=[x0,y0,x,y];return d()}if(mode=='fixe')return;gd=[];
+   if(mode=='rot'){const cx=(B0[0]+B0[2])/2,cy=(B0[1]+B0[3])/2,a=(Math.atan2(y-cy,x-cx)-Math.atan2(y0-cy,x0-cx))*180/Math.PI,b0=L0[0].r;remet(tourne(L0,Math.round((b0+a)/15)*15-b0));return d()}
+   if(mode=='tai'){const m=L0[0],[ux,uy]=PLC.rot(-m.w/2,-m.h/2,m.r),fx=m.x+ux,fy=m.y+uy,[a,c]=PLC.rot(x-fx,y-fy,-m.r),W=Math.min(p.W,Math.max(m.p?40:20,Math.round(a/10)*10)),H1=Math.min(p.H,Math.max(m.p?40:10,Math.round(c/10)*10)),[mx,my]=PLC.rot(W/2,H1/2,m.r);remet([{...m,w:W,h:H1,x:PLC.r2(fx+mx),y:PLC.r2(fy+my)}]);return d()}
+   /* déplacement : aimanté aux bords et aux milieux des autres meubles, sinon à la grille de 10 */
+   const O=p.M.filter(m=>!sel.includes(m.i)).map(PLC.bm),aim=(a,c,del,i)=>{let bo=null;const A=[a+del,(a+c)/2+del,c+del];O.forEach(o=>[o[i],(o[i]+o[i+2])/2,o[i+2]].forEach((t,j)=>A.forEach((q,z)=>{if((j==1)!=(z==1))return;const f=t-q;if(Math.abs(f)<=7&&(!bo||Math.abs(f)<Math.abs(bo[0])))bo=[f,t]})));if(bo){gd.push([i?'y':'x',bo[1]]);return del+bo[0]}return Math.round((a+del)/10)*10-a};
+   dx=Math.max(-B0[0],Math.min(p.W-B0[2],dx));dy=Math.max(-B0[1],Math.min(p.H-B0[3],dy));dx=aim(B0[0],B0[2],dx,0);dy=aim(B0[1],B0[3],dy,1);
+   remet(L0.map(m=>({...m,x:PLC.r2(m.x+dx),y:PLC.r2(m.y+dy)})));d()};
+  const fin=v=>{if(v.pointerId!=id)return;s.removeEventListener('pointermove',mv);s.removeEventListener('pointerup',fin);s.removeEventListener('pointercancel',fin);dg=null;gd=[];
+   if(mode=='cad'&&cad){const c=[Math.min(cad[0],cad[2]),Math.min(cad[1],cad[3]),Math.max(cad[0],cad[2]),Math.max(cad[1],cad[3])];sel=[...new Set((add?avant:[]).concat(av(p.M.filter(m=>{const q=PLC.bm(m);return m.k=='coin'?q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3]:PLC.touche(q,c)})).map(m=>m.i)))]}
+   cad=null;if(ote&&!bouge)sel=sel.filter(i=>!ote.includes(i));if(mode=='fixe'&&bouge)toast('Élément verrouillé');
+   if(L0&&bouge&&mode!='fixe'){PLC.borne(p,S());PLC.net(p);if(ins()!=av0){H.push(av0);if(H.length>80)H.shift();R=[];garde()}}r()};
+  s.addEventListener('pointermove',mv);s.addEventListener('pointerup',fin);s.addEventListener('pointercancel',fin)};
+ /* clavier : seulement si le dernier appui était dans cette fenêtre, et avant les raccourcis généraux */
+ let actif=true;const ou=e=>{if(!w.isConnected)return removeEventListener('pointerdown',ou,true);actif=w.contains(e.target)};addEventListener('pointerdown',ou,true);
+ const kd=e=>{if(!w.isConnected)return removeEventListener('keydown',kd,true);if(!actif||vue||dg||w.classList.contains('mn')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),A={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];let f=null;
+  if(c&&k=='z')f=()=>act(e.shiftKey?'redo':'undo');else if(c&&k=='y')f=()=>act('redo');else if(md=='sa'){if(c&&k=='c'&&sel.length)f=()=>act('cop');else if(c&&k=='v'&&PLC.clip)f=()=>act('col');else if(c&&k=='d')f=()=>act('dup');else if(c&&k=='a')f=()=>{sel=P().M.map(m=>m.i);r()};else if((k=='delete'||k=='backspace')&&sel.length)f=()=>act('del');else if(k=='escape'&&sel.length)f=()=>act('fin');
+   else if(A&&sel.length)f=()=>{const L=libres(),s=(P().f?-1:1)*(e.shiftKey?50:10);if(L.length)fait(p=>{L.forEach(m=>{m.x+=A[0]*s;m.y+=A[1]*s});PLC.borne(p,L)})}}
+  else if((k=='delete'||k=='backspace')&&pe&&Object.values(P().S).includes(pe))f=()=>act('ret');else if(k=='escape'&&pe)f=()=>{pe=null;r()};
+  if(f){e.preventDefault();e.stopImmediatePropagation();f()}};addEventListener('keydown',kd,true);
+ w._clean=()=>{removeEventListener('keydown',kd,true);removeEventListener('pointerdown',ou,true)};
+ tantQue(w,'tbi-plc',()=>{if(moi||dg)return;D=PLC.lit();H=[];R=[];sel=[];pe=null;r()});tantQue(w,'tbi-cl',()=>{D=PLC.lit();pe=null;r()});r()}});
 
 /* Appel : store 'appel' = {S:[{id,n}] services, J:{'AAAA-MM-JJ':{m|a:{f: terminé,p:[présents],x:[absents]}, s:{id service:[prénoms]}}}}, gardé 400 jours.
    Appel terminé aujourd'hui → store 'abs' (absents exclus du tirage, des groupes…) d'après la dernière demi-journée terminée. */
@@ -1744,13 +1932,13 @@ T('nav',{t:'Navigateur',i:'<span class=ic-compass></span>',c:'cl',w:1300,h:780,i
  zm();wv.src=HOME;u.value=HOME}});
 
 ['numeration','glisse','fractions','fdec','droite'].forEach(k=>TOOLS[k]&&(TOOLS[k].fit=1));
-const MENU={cl:['minuteur','chrono','tirage','groupes','metiers','ateliers','appel','sac','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','homo','temps','natures','ponct','dico','roue'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles']};
+const MENU={cl:['minuteur','chrono','tirage','groupes','places','metiers','ateliers','appel','sac','travail','bruit','des','date','score','texte','mental','webcam','cartes','avent','musee','nav'],fr:['phrase','conj','homo','temps','natures','ponct','dico','roue'],ma:['ops','cm','numeration','glisse','conversion','fractions','fdec','droite','ndj'],ge:['polygones','angles','solides'],jx:['quiz','sudoku','laby','croises','morpion','p4','p4x','motsmeles']};
 const menu=$('#menu');let curM=null;
 function showMenu(m){if(curM==m){menu.classList.remove('open');curM=null;return}if(cv.classList.contains('on'))toggleDraw(false);curM=m;
  if(m=='fond'){const FK=Math.min(store.get('subfond',0),2),FL=[[['blanc','<span class=fsw-b></span> Blanc'],['seyes','<span class=ic-notebook></span> Seyes'],['lignage','<span class=fsw-l></span> Lignage adapté'],['quad','<span class=ic-grid-3x3></span> Quadrillage'],['points','<span class=ic-grip></span> Pointillés'],['vert','<span class=fsw-v></span> Tableau vert'],['noir','<span class=fsw-n></span> Noir']],FD2L.c,FD2L.p][FK];menu.innerHTML=`<div class="tabs">${['<span class=ic-notebook></span> Fonds','<span class=ic-brush></span> Coloriages','<span class=ic-image></span> Paysages'].map((t,i)=>`<button data-sub="${i}" data-sm="fond" class="${i==FK?'on':''}">${t}</button>`).join('')}</div>`+FL.map(([k,l])=>`<button data-bg="${k}">${l}</button>`).join('')+(FK>0?`<div class="lab">${(FK==1?FD2L.c:FD2L.p).length?'':'Aucune image. '}Ajoutez vos images (PNG, JPG, SVG…) dans le dossier de données › Fonds › ${FK==1?'Coloriages':'Paysages'} : le nom du fichier devient le nom du fond.</div>`:'')+(FK==0&&window._infMB?window._infMB():'')+(FK==0?`<div class="lab">Taille des carreaux <input type="range" id="usz" min="8" max="30" value="${parseInt(getComputedStyle(document.documentElement).getPropertyValue('--u'))||14}"></div>`:'');
   if($('#usz'))$('#usz').oninput=e=>{document.documentElement.style.setProperty('--u',e.target.value+'px');store.set('u',e.target.value)}}
  else if(m=='ln')menu.innerHTML='<div class="lab">Raccourcis (s\'ouvrent dans le tableau)</div>'+liens().map((l,i)=>`<button data-ln="${i}"><b>${icoH(l.i)}</b>${esc(l.t)}</button>`).join('')+'<button data-tool="liens"><b><span class=ic-plus></span></b>Ajouter / gérer</button>';
- else if(m=='cl'){const SUB=[['<span class=ic-wrench></span> Classe',['minuteur','chrono','tirage','groupes','metiers','ateliers','appel','sac','travail','bruit','des','date','score','texte','mental','webcam']],['<span class=ic-book-open></span> Français',MENU.fr],['<span class=ic-calculator></span> Maths',[...MENU.ma,'polygones','angles','solides']],['<span class=ic-earth></span> Monde et arts',['cartes','avent','musee','nav']]],k=Math.min(store.get('subcl',0),SUB.length-1);
+ else if(m=='cl'){const SUB=[['<span class=ic-wrench></span> Classe',['minuteur','chrono','tirage','groupes','places','metiers','ateliers','appel','sac','travail','bruit','des','date','score','texte','mental','webcam']],['<span class=ic-book-open></span> Français',MENU.fr],['<span class=ic-calculator></span> Maths',[...MENU.ma,'polygones','angles','solides']],['<span class=ic-earth></span> Monde et arts',['cartes','avent','musee','nav']]],k=Math.min(store.get('subcl',0),SUB.length-1);
   SUB[0][1]=SUB[0][1].concat(MENU.clx||[]);SUB[3][1]=SUB[3][1].concat(MENU.mdx||[]);const vis=window._mvis||(()=>1);
   menu.innerHTML=`<div class="tabs">${SUB.map((t,i)=>`<button data-sub="${i}" data-sm="cl" class="${i==k?'on':''}">${t[0]}</button>`).join('')}</div>`+SUB[k][1].filter(vis).map(id=>`<button data-tool="${id}"><b>${TOOLS[id].i}</b>${TOOLS[id].t}</button>`).join('')}
  else menu.innerHTML=MENU[m].filter(window._mvis||(()=>1)).map(id=>`<button data-tool="${id}"><b>${TOOLS[id].i}</b>${TOOLS[id].t}</button>`).join('');if(m=='cl'||m=='jx')menu.insertAdjacentHTML('beforeend','<button class="xadd" data-xadd><b><span class=ic-plus></span></b>'+(m=='jx'?'Ajouter un jeu':'Ajouter un outil')+'</button>');menu.insertAdjacentHTML('afterbegin','<button class="xcl" title="Fermer"><span class=ic-x></span></button>');menu.classList.add('open')}
@@ -3249,7 +3437,7 @@ addEventListener('keydown',e=>{if(e.key!='Escape')return;let done=false;const c=
  const add=()=>{const ni=$('.cle-ni',cu),v=ni.value.replace(/\s+/g,' ').trim();if(!v)return ni.focus();const L=eleves();if(L.some(n=>n.toLowerCase()==v.toLowerCase()))return toast(v+' est déjà dans la liste');L.push(v);sv(L,'<span class=ic-check></span> '+esc(v)+' ajouté(e)');$('.cle-ni',cu).focus()};
  cu.addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('cle-n'))return;const L=eleves(),i=+t.dataset.i,o=L[i],v=t.value.replace(/\s+/g,' ').trim();if(o==null)return upd();
   if(!v||v==o){t.value=o;return}if(L.some((n,j)=>j!=i&&n.toLowerCase()==v.toLowerCase())){t.value=o;return toast(v+' est déjà dans la liste')}
-  L[i]=v;absMap(l=>l.map(n=>n==o?v:n));TIR.renomme(o,v);MET.renomme(o,v);ATL.renomme(o,v);APP.renomme(o,v);sv(L,'<span class=ic-check></span> '+esc(o)+' → '+esc(v))});
+  L[i]=v;absMap(l=>l.map(n=>n==o?v:n));TIR.renomme(o,v);MET.renomme(o,v);ATL.renomme(o,v);PLC.renomme(o,v);APP.renomme(o,v);sv(L,'<span class=ic-check></span> '+esc(o)+' → '+esc(v))});
  cu.addEventListener('keydown',e=>{if(e.key!='Enter')return;if(e.target.classList.contains('cle-ni')){e.preventDefault();add()}else if(e.target.classList.contains('cle-n')){e.preventDefault();e.target.blur()}});
  cu.addEventListener('click',e=>{const x=e.target.closest('.cle-x');if(x){const L=eleves(),i=+x.dataset.i,o=L[i];if(o==null)return;askYes(x,'Retirer '+esc(o)+' ?',()=>{const L2=eleves(),j=L2.indexOf(o);if(j<0)return;L2.splice(j,1);absMap(l=>l.filter(n=>n!=o));sv(L2,esc(o)+' retiré(e)')});return}if(e.target.closest('.cle-ab'))add()});
  const prev=()=>{const P=elParse(ta.value);pv.innerHTML=ta.value.trim()?(P.length?`${P.length} prénom${P.length>1?'s':''} reconnu${P.length>1?'s':''} : ${P.map(esc).join(' · ')}`:'Aucun prénom reconnu'):''};
