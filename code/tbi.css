@@ -1527,3 +1527,36 @@ body.bhide #rail,body.bhide #rail *,body.bhide #rnav,body.bhide #rnav *,body.bhi
 #rzon button.on{background:#007aff;color:#fff}
 .rzt{margin:6px 14px 0;font-size:13px;line-height:1.35;color:var(--t-mu,#6d6d72)}
 .zonq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em;margin:.5em 0;font-size:.85em}
+/* 23-12 lot 4 : ateliers, appel, sac */
+.l4{display:flex;flex-direction:column}.l4>*{flex:none}
+.l4-s{display:inline-flex;flex-wrap:wrap;gap:.3em}
+#wins .win .wb.l4 .l4-s button.on,#wins .win .wb.l4 .atl-e.on{background:#007aff!important;border-color:#007aff;color:#fff!important}
+.l4 button:disabled{opacity:.35;cursor:default}
+.l4-k{min-width:6em;text-align:center}.l4-i{font-size:.8em;color:var(--t-mu,#5b6472)}.l4-v{margin:auto;padding:1.5em}
+.l4 .abs{opacity:.45}
+.l4-l{margin:.5em auto;display:grid;gap:.35em}.l4-l>div{display:flex;align-items:center;gap:.4em}
+.l4-l input{font:inherit;width:12em;padding:.3em .6em;border:1px solid var(--t-ln,#c9d1dc);border-radius:.6em;background:var(--t-sf,#fff);color:var(--t-tx,#1d2433)}.l4-l input.lg{width:20em}
+.l4-t{border-collapse:collapse;width:100%;margin-top:.5em}.l4-t th,.l4-t td{border:1px solid var(--t-ln,#c9d1dc);padding:.5em .6em;text-align:center}
+.l4-t th:first-child,.l4-t td:first-child{text-align:left;white-space:nowrap}.l4-t .ici{background:color-mix(in srgb,#007aff 16%,transparent);font-weight:700}
+.l4-t.pt{width:auto;margin:.5em auto 0;font-size:.75em}.l4-t.pt th,.l4-t.pt td{padding:.15em .4em}.l4-t.pt td.aa{font-weight:700;background:color-mix(in srgb,#d93a36 18%,transparent)}
+.atl-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:.6em;margin-top:.5em}
+.atl-c>div{display:flex;flex-direction:column;gap:.2em;padding:.7em .9em;border-radius:.8em;background:var(--t-sf2,#eef2f7)}
+.atl-c i{font-style:normal;color:var(--t-mu,#5b6472)}.atl-c b{font-size:1.4em;line-height:1.15}.atl-c em{font-style:normal}.atl-c p{margin:.3em 0 0;font-size:.85em;line-height:1.35}
+.atl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:.6em;margin-top:.4em}
+.atl-g>div{padding:.5em .6em;border-radius:.8em;background:var(--t-sf2,#eef2f7);cursor:pointer}.atl-g>.sg{background:none;border:1px solid var(--t-ln,#c9d1dc)}
+.atl-g>div>div{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.35em;min-height:2em}
+.app-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:.45em;margin:.5em 0}
+#wins .win .wb.l4 .app-g button{font-size:1em;font-weight:700;min-height:2.7em;border-radius:.7em;padding:.2em .5em}
+#wins .win .wb.l4 .app-g button.on{background:#237a3b!important;border-color:#237a3b;color:#fff!important}
+#wins .win .wb.l4 .app-g button.ab{opacity:.6}.app-g small{display:block;font-weight:400;font-size:.7em}
+.sac-z{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;margin-top:.5em;flex:1 0 auto!important}
+.sac-z>div{display:flex;flex-direction:column;min-height:13em;padding:.7em;border-radius:1em;text-align:center}
+.sac-z>div>div{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;align-content:flex-start;margin-top:.6em}
+.sac-r{border:1px solid var(--t-ln,#c9d1dc)}
+.sac-s{position:relative;margin-top:1.3em;background:#2f5f9e;color:#fff;border-radius:3em 3em 1.2em 1.2em!important;padding-bottom:1em!important}
+.sac-s>i{position:absolute;left:50%;top:-1.3em;width:5em;height:1.3em;box-sizing:border-box;transform:translateX(-50%);border:.35em solid #234a7d;border-bottom:0;border-radius:1em 1em 0 0}
+.sac-s em{font-style:normal;padding:2em 1em}
+#wins .win .wb.l4 .sac-i,.sac-g{display:flex;align-items:center;justify-content:center;width:7em;height:6.2em;padding:.4em .4em .4em .9em;border:0;border-radius:.35em .7em .7em .35em;background:linear-gradient(90deg,rgba(0,0,0,.28) .5em,transparent .5em),var(--c)!important;box-shadow:0 2px 5px rgba(0,0,0,.3);touch-action:none;cursor:grab;font-size:1em}
+.sac-i span{background:#fff;color:#1d2433;font-weight:700;font-size:.85em;line-height:1.15;border-radius:.3em;padding:.35em .3em;width:100%;overflow-wrap:break-word}
+.sac-g{position:fixed;z-index:3000;pointer-events:none;box-sizing:border-box;font-family:inherit}
+#wins .win .wb.l4 .sac-c{width:2.4em;height:2.1em;background:var(--c)!important;border-radius:.5em}
